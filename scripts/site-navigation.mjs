@@ -2,10 +2,10 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&
 
 export const navigationItems = [
   { path: 'research', section: 'research', homeKey: 'btn_research', key: 'nav_research', en: 'Research', zh: '研究' },
-  { path: 'projects', section: 'projects', homeKey: 'btn_projects', key: 'nav_projects', en: 'Projects', zh: '项目' },
-  { path: 'publications', section: 'publications', homeKey: 'btn_publications', key: 'nav_publications', en: 'Publications', zh: '论文' },
-  { path: 'blog', section: 'writing', homeKey: 'btn_blog', key: 'nav_blog', en: 'Blog', zh: '博客' },
-  { path: 'resume', section: 'profile', homeKey: 'btn_profile', key: 'nav_profile', en: 'Resume', zh: '履历' }
+  { path: 'projects', section: 'projects', homeKey: 'btn_projects', key: 'nav_projects', en: 'Engineering', zh: '工程' },
+  { path: 'blog', section: 'writing', homeKey: 'btn_blog', key: 'nav_blog', en: 'Writing', zh: '写作' },
+  { path: 'teaching', section: 'teaching', homeKey: 'btn_teaching', key: 'nav_teaching', en: 'Teaching', zh: '教学' },
+  { path: 'resume', section: 'profile', homeKey: 'btn_profile', key: 'nav_profile', en: 'About', zh: '关于我' }
 ];
 
 export function renderSiteHeader({ link, language = 'en', homepage = false, fixedLanguage = true, languageControl, current = () => '' }) {
@@ -26,7 +26,7 @@ export function renderSiteHeader({ link, language = 'en', homepage = false, fixe
   const themeOptions = [['neon', 'theme_neon', 'theme_default', 'Default', '默认'], ['warm', 'theme_warm', 'theme_warm', 'Warm', '暖色'], ['mono', 'theme_mono', 'theme_mono', 'Black & White', '黑白极简']]
     .map(([value, homeKey, key, en, cn]) => `<option value="${value}"${translated(homeKey, key)}>${escapeHtml(zh ? cn : en)}</option>`).join('');
   return `<header class="${homepage ? 'topbar' : 'blog-topbar'} site-header">
-    <a class="${homepage ? 'brand' : 'blog-brand'}" href="${escapeHtml(link(`${prefix}index.html`))}"${routes('index.html', 'zh/index.html')} aria-label="${zh ? 'wcx12 首页' : 'wcx12 Home'}"${homepage ? translated('aria_home', 'nav_home', '-aria') : ''}>wcx12</a>
+    <a class="${homepage ? 'brand' : 'blog-brand'}" href="${escapeHtml(link(`${prefix}index.html`))}"${routes('index.html', 'zh/index.html')} aria-label="${zh ? 'wcx12 首页' : 'wcx12 Home'}"${translated('aria_home', 'nav_brand', '-aria')}>wcx12</a>
     <details class="site-menu ${homepage ? 'utility-menu' : 'blog-menu'}" open>
       <summary class="site-menu-toggle ${homepage ? 'utility-menu-toggle' : 'blog-menu-toggle'}" aria-controls="${navId}"${translated('btn_settings', 'nav_menu')}>${zh ? '菜单' : 'Menu'}</summary>
       <nav id="${navId}" class="site-navigation ${homepage ? 'top-actions-nav' : 'blog-nav'}" aria-label="${zh ? '主导航' : 'Primary navigation'}"${translated('aria_primary_navigation', 'nav_landmark', '-aria')}>

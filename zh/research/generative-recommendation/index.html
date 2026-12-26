@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN" data-content-lang="zh-CN" data-ui-lang="zh" data-fixed-language="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'" />
+  <title>生成式推荐研究 | Chenxu Wang (wcx12)</title>
+  <meta name="description" content="更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。" />
+  <meta name="author" content="Chenxu Wang" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#fffefa" />
+  <meta name="color-scheme" content="light" />
+  <link rel="canonical" href="https://wcx12.github.io/wcx12/zh/research/generative-recommendation/" />
+
+  <link rel="alternate" hreflang="en" href="https://wcx12.github.io/wcx12/research/generative-recommendation/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://wcx12.github.io/wcx12/zh/research/generative-recommendation/" />
+  <link rel="alternate" hreflang="x-default" href="https://wcx12.github.io/wcx12/research/generative-recommendation/" />
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
+  <meta property="og:title" content="生成式推荐研究 | Chenxu Wang (wcx12)" />
+  <meta property="og:description" content="更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wcx12.github.io/wcx12/zh/research/generative-recommendation/" />
+  <meta property="og:site_name" content="Chenxu Wang 研究主页" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://wcx12.github.io/wcx12/assets/og-research-zh.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="wcx12 研究方向与公开成果索引页面" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="生成式推荐研究 | Chenxu Wang (wcx12)" />
+  <meta name="twitter:description" content="更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。" />
+  <meta name="twitter:image" content="https://wcx12.github.io/wcx12/assets/og-research-zh.png" />
+  <meta name="twitter:image:alt" content="wcx12 研究方向与公开成果索引页面" />
+  <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
+  <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
+  <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="../../../theme-init.js?v=2891cae426f3"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../content.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=2891cae426f3" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://wcx12.github.io/wcx12/zh/research/generative-recommendation/#page","name":"生成式推荐","description":"更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。","url":"https://wcx12.github.io/wcx12/zh/research/generative-recommendation/","inLanguage":"zh-CN","about":{"@type":"DefinedTerm","termCode":"generative-recommendation","name":"生成式推荐","description":"更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。"},"mainEntity":{"@id":"https://wcx12.github.io/wcx12/zh/research/generative-recommendation/#evidence"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-research-zh.png","width":1200,"height":630,"caption":"wcx12 研究方向与公开成果索引页面"}},{"@type":"ItemList","@id":"https://wcx12.github.io/wcx12/zh/research/generative-recommendation/#evidence","numberOfItems":2,"itemListElement":[{"@type":"BlogPosting","@id":"https://wcx12.github.io/wcx12/blog/posts/tiger-generative-retrieval-reading/#article","headline":"TIGER：从语义 ID 到生成式推荐","description":"从传统 ANN 检索到参数化生成，重新梳理 TIGER、RQ-VAE 与 Semantic ID 的完整链路，并区分冷启动、多样性、层次性和扩展性中哪些结论真正得到了实验支持。","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-generative-retrieval-reading/","datePublished":"2026-08-30","dateModified":"2026-09-07","inLanguage":"zh","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}},{"@type":"BlogPosting","@id":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity/#article","headline":"当推荐系统开始‘写’商品：TIGER 的语义 ID 为什么会坍缩","description":"从首层 256 个码字只剩 1 个的异常出发，在五个 Amazon 类目上分析 TIGER 的码本坍缩、hard-ST 修复与任务依赖的层级容量分配。","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity/","datePublished":"2026-07-18","dateModified":"2026-07-18","inLanguage":"zh","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}}]}]}</script>
+
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=2891cae426f3" />
+
+
+
+
+  <link rel="stylesheet" href="../../../assets/semantic-comparison.css?v=2891cae426f3" />
+
+  <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
+</head>
+<body class="blog-body editorial-content">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
+  <header class="blog-topbar site-header">
+    <a class="blog-brand" href="../../" aria-label="wcx12 首页">wcx12</a>
+    <details class="site-menu blog-menu" open>
+      <summary class="site-menu-toggle blog-menu-toggle" aria-controls="blogSiteNav">菜单</summary>
+      <nav id="blogSiteNav" class="site-navigation blog-nav" aria-label="主导航">
+        <a class="site-nav-link" data-site-section="research" href="../" aria-current="location">研究</a>
+        <a class="site-nav-link" data-site-section="projects" href="../../projects/">工程</a>
+        <a class="site-nav-link" data-site-section="writing" href="../../../blog/">写作</a>
+        <a class="site-nav-link" data-site-section="teaching" href="../../teaching/">教学</a>
+        <a class="site-nav-link" data-site-section="profile" href="../../resume/">关于我</a>
+        <select id="blogThemeSelect" class="site-theme" aria-label="页面色调"><option value="neon">默认</option><option value="warm">暖色</option><option value="mono">黑白极简</option></select>
+        <a id="blogLangLink" class="blog-nav-button" href="../../../research/generative-recommendation/" hreflang="en" lang="en" title="View this page in English">EN</a>
+      </nav>
+    </details>
+  </header>
+  <main id="main-content" class="blog-shell">
+<header class="research-header" data-topic-tier="exploring">
+      <p class="blog-kicker">探索中</p>
+      <h1>生成式推荐</h1>
+      <p>更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。</p>
+      <div class="blog-hero-actions">
+        <a class="btn btn-outline" href="../">全部研究方向</a>
+        <a class="btn btn-primary" href="#evidence-BlogPosting">阅读笔记</a>
+      </div>
+    </header>
+    <figure id="figure" class="sid-figure" data-semantic-comparison lang="zh-CN">
+    <figcaption>商品编码不变，预测顺序会影响推荐吗？</figcaption>
+    <p>每件商品都有一个三段式编码。L0 表示最粗的分组，L2 补充最细的差别。我们固定每件商品的编码，只改变训练时模型预测这三段的顺序。</p>
+    <fieldset class="sid-choices">
+      <legend class="sr-only">Amazon 商品类目</legend>
+      <label>
+        <input type="radio" name="sid-category" value="sports" data-semantic-category="sports" checked>
+        <span>运动</span>
+      </label><label>
+        <input type="radio" name="sid-category" value="toys" data-semantic-category="toys">
+        <span>玩具</span>
+      </label><label>
+        <input type="radio" name="sid-category" value="office" data-semantic-category="office">
+        <span>办公</span>
+      </label><label>
+        <input type="radio" name="sid-category" value="video" data-semantic-category="video">
+        <span>游戏</span>
+      </label><label>
+        <input type="radio" name="sid-category" value="musical" data-semantic-category="musical">
+        <span>乐器</span>
+      </label>
+    </fieldset>
+    <p class="sid-metric">测试集 NDCG@10 · 目标商品在前十名里排得越靠前，得分越高。</p>
+    <div class="sid-results" aria-live="polite" aria-atomic="true">
+      <div data-semantic-panel="sports">
+        <div class="sid-row">
+      <div class="sid-order">从粗到细<span><b>L0</b> → <b>L1</b> → <b>L2</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.307" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.3070</strong>
+    </div>
+        <div class="sid-row">
+      <div class="sid-order">从细到粗<span><b>L2</b> → <b>L1</b> → <b>L0</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.2824" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.2824</strong>
+    </div>
+        <div class="sid-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span></div>
+        <p class="sid-result">运动类目中，从粗到细的得分高出 <strong data-semantic-gap>0.0246</strong>。</p>
+      </div><div data-semantic-panel="toys">
+        <div class="sid-row">
+      <div class="sid-order">从粗到细<span><b>L0</b> → <b>L1</b> → <b>L2</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.3185" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.3185</strong>
+    </div>
+        <div class="sid-row">
+      <div class="sid-order">从细到粗<span><b>L2</b> → <b>L1</b> → <b>L0</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.2674" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.2674</strong>
+    </div>
+        <div class="sid-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span></div>
+        <p class="sid-result">玩具类目中，从粗到细的得分高出 <strong data-semantic-gap>0.0511</strong>。</p>
+      </div><div data-semantic-panel="office">
+        <div class="sid-row">
+      <div class="sid-order">从粗到细<span><b>L0</b> → <b>L1</b> → <b>L2</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.2976" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.2976</strong>
+    </div>
+        <div class="sid-row">
+      <div class="sid-order">从细到粗<span><b>L2</b> → <b>L1</b> → <b>L0</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.2807" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.2807</strong>
+    </div>
+        <div class="sid-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span></div>
+        <p class="sid-result">办公类目中，从粗到细的得分高出 <strong data-semantic-gap>0.0169</strong>。</p>
+      </div><div data-semantic-panel="video">
+        <div class="sid-row">
+      <div class="sid-order">从粗到细<span><b>L0</b> → <b>L1</b> → <b>L2</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.4292" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.4292</strong>
+    </div>
+        <div class="sid-row">
+      <div class="sid-order">从细到粗<span><b>L2</b> → <b>L1</b> → <b>L0</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.3927" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.3927</strong>
+    </div>
+        <div class="sid-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span></div>
+        <p class="sid-result">游戏类目中，从粗到细的得分高出 <strong data-semantic-gap>0.0365</strong>。</p>
+      </div><div data-semantic-panel="musical">
+        <div class="sid-row">
+      <div class="sid-order">从粗到细<span><b>L0</b> → <b>L1</b> → <b>L2</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.3087" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.3087</strong>
+    </div>
+        <div class="sid-row">
+      <div class="sid-order">从细到粗<span><b>L2</b> → <b>L1</b> → <b>L0</b></span></div>
+      <svg class="sid-track" viewBox="0 0 0.5 1" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="0.2984" height="1" fill="currentColor"/>
+      </svg>
+      <strong>0.2984</strong>
+    </div>
+        <div class="sid-axis" aria-hidden="true"><span>0</span><span>0.25</span><span>0.50</span></div>
+        <p class="sid-result">乐器类目中，从粗到细的得分高出 <strong data-semantic-gap>0.0103</strong>。</p>
+      </div>
+    </div>
+    <p class="sid-source"><a href="../../../blog/posts/tiger-semantic-id-codebook-capacity/">TIGER 实验笔记</a> · 五个类目中，玩具的差距最大，乐器最小。实验只用了一个随机种子和 T5 解码器，换用其他种子或模型仍需验证。</p>
+  </figure>
+
+    <section class="research-section" aria-labelledby="evidence-BlogPosting">
+      <div class="research-section-head"><h2 id="evidence-BlogPosting">阅读与研究笔记</h2><span>2</span></div>
+      <div class="research-evidence-list"><article class="research-evidence" data-evidence-type="BlogPosting" data-evidence-key="post:tiger-generative-retrieval-reading" lang="zh">
+    <h3 class="research-evidence-title"><a href="../../../blog/posts/tiger-generative-retrieval-reading/">TIGER：从语义 ID 到生成式推荐</a></h3>
+
+    <p>从传统 ANN 检索到参数化生成，重新梳理 TIGER、RQ-VAE 与 Semantic ID 的完整链路，并区分冷启动、多样性、层次性和扩展性中哪些结论真正得到了实验支持。</p>
+    <dl class="research-meta">
+      <div><dt>发布于</dt><dd>2026-08-30</dd></div>
+      <div><dt>类别</dt><dd>Research Notes</dd></div>
+    </dl>
+  </article><article class="research-evidence" data-evidence-type="BlogPosting" data-evidence-key="post:tiger-semantic-id-codebook-capacity" lang="zh">
+    <h3 class="research-evidence-title"><a href="../../../blog/posts/tiger-semantic-id-codebook-capacity/">当推荐系统开始‘写’商品：TIGER 的语义 ID 为什么会坍缩</a></h3>
+
+    <p>从首层 256 个码字只剩 1 个的异常出发，在五个 Amazon 类目上分析 TIGER 的码本坍缩、hard-ST 修复与任务依赖的层级容量分配。</p>
+    <dl class="research-meta">
+      <div><dt>发布于</dt><dd>2026-07-18</dd></div>
+      <div><dt>类别</dt><dd>Research Notes</dd></div>
+    </dl>
+  </article></div>
+    </section>
+  </main>
+  <footer class="blog-footer">
+    <span>&copy; 2026 wcx12</span>
+    <a id="blogDraftStudioLink" href="../../../blog/drafts/" hidden>草稿工作台</a>
+    <nav aria-label="个人资料链接">
+      <a href="../../">主页</a>
+      <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12">网站源码</a>
+      <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="查看 ORCID 记录 0009-0005-6139-4327">ORCID</a>
+    </nav>
+  </footer>
+
+
+
+  <script type="module" src="../../../blog/assets/blog.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../site-motion.js?v=2891cae426f3"></script>
+</body>
+</html>

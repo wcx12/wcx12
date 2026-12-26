@@ -15,7 +15,7 @@ export const profileData = {
     period: { en: 'Sep 2022–Jun 2026', zh: '2022.09–2026.06' }
   },
   about: {
-    en: 'I study how visual models match places and learn from limited labels, and build tools for exploring data.',
-    zh: '我研究视觉模型如何辨认地点、利用有限的标注学习，也开发用于探索数据的工具。'
+    en: 'I study visual recognition and generative recommendation. I’m also interested in how missing and duplicate records affect what a search system retrieves and ranks.',
+    zh: '我研究视觉识别与生成式推荐，也关注缺失和重复的数据如何影响检索系统的召回与排序。'
   }
 };

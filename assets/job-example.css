@@ -1,0 +1,87 @@
+.job-example {
+  container-type:inline-size;
+  max-width:52rem;
+  min-width:0;
+  margin:0;
+  font:400 1rem/1.68 var(--sans);
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.job-example h3 {
+  font:550 clamp(1.35rem,2.1vw,1.78rem)/1.3 var(--serif);
+  margin:0;
+  letter-spacing:-.014em;
+  text-wrap:pretty;
+}
+.job-example:lang(zh) h3 { font-weight:700;line-height:1.45; }
+.job-example p { margin:.8rem 0 0;text-wrap:pretty; }
+.job-example:lang(zh) p { line-height:1.86; }
+.job-example:lang(en) .job-intro { font:400 1.15rem/1.55 var(--serif); }
+.job-example .job-note { color:var(--muted);font-size:.93rem; }
+.job-cases {
+  display:none;
+  padding:0;
+  margin:.6rem 0 1rem;
+  gap:0 clamp(.9rem,3vw,1.6rem);
+  flex-wrap:wrap;
+  border:0;
+  border-bottom:1px solid var(--rule);
+  min-width:0;
+}
+.job-cases label {
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  font:600 .95rem/1.4 var(--sans);
+  color:var(--muted);
+}
+.job-cases label span {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  border-bottom:2px solid transparent;
+}
+.job-cases input {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  margin:0;
+  cursor:pointer;
+}
+.job-cases input:hover + span { color:var(--ink); }
+.job-cases input:checked + span { color:var(--accent);border-color:currentColor; }
+.job-cases input:focus-visible + span { outline:2px solid var(--rust);outline-offset:2px; }
+.job-outcomes { display:grid;gap:1.25rem; }
+.job-pair { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem; }
+.job-listing { padding:1rem 1.25rem;background:var(--soft-bg); }
+.job-listing + .job-listing { background:color-mix(in srgb,var(--rust) 6%,var(--paper)); }
+.job-listing strong { display:block;font-size:1.08rem;margin:.25rem 0; }
+.job-listing span,.job-listing small { display:block;color:var(--muted);font-size:.87rem; }
+.job-result strong { margin-inline-end:.5em;color:var(--accent); }
+
+/* All three cases remain readable in print and in browsers without :has().
+   Overlaying the cases keeps the surrounding text still when the reader switches. */
+@supports selector(:has(input:checked)) {
+  @media screen {
+    .job-cases { display:flex; }
+    .job-outcomes [data-job-panel] { grid-area:1/1;visibility:hidden; }
+    .job-cases:has([data-job-case="url"]:checked) + .job-outcomes [data-job-panel="url"],
+    .job-cases:has([data-job-case="city"]:checked) + .job-outcomes [data-job-panel="city"],
+    .job-cases:has([data-job-case="missing"]:checked) + .job-outcomes [data-job-panel="missing"] {
+      visibility:visible;
+    }
+  }
+}
+@container (max-width:36rem) {
+  .job-pair { grid-template-columns:1fr;gap:.5rem; }
+  .job-listing { padding:.65rem 1rem;line-height:1.55; }
+  .job-listing strong { font-size:1rem;margin:.1rem 0; }
+  .job-result strong { display:block; }
+  .job-cases label { font-size:.9rem; }
+}
+@media print {
+  .job-outcomes { margin-top:1rem; }
+  .job-outcomes [data-job-panel] { break-inside:avoid; }
+}

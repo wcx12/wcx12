@@ -41,16 +41,19 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=cbcd2d125ff3"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../content.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../assets/blog.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=cbcd2d125ff3" />
+  <script src="../../../theme-init.js?v=2891cae426f3"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../content.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../assets/blog.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=2891cae426f3" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"TIGER：从语义 ID 到生成式推荐","description":"从传统 ANN 检索到参数化生成，重新梳理 TIGER、RQ-VAE 与 Semantic ID 的完整链路，并区分冷启动、多样性、层次性和扩展性中哪些结论真正得到了实验支持。","datePublished":"2026-08-30","dateModified":"2026-09-07","inLanguage":"zh","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-generative-retrieval-reading/","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"},"mainEntityOfPage":"https://wcx12.github.io/wcx12/blog/posts/tiger-generative-retrieval-reading/","keywords":["generative-recommendation","semantic-id","rq-vae","tiger"],"image":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-generative-retrieval-reading/media/social-card.png?v=cd98c818dd18","width":1200,"height":630,"caption":"TIGER：从语义 ID 到生成式推荐"}}</script>
-<link rel="stylesheet" href="../../assets/katex.min.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../assets/editorial.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../assets/reading.css?v=cbcd2d125ff3" />
+<link rel="stylesheet" href="../../assets/katex.min.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../assets/reading.css?v=2891cae426f3" />
+
+
+
 
 
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
@@ -59,15 +62,15 @@
   <a class="skip-link" href="#main-content" data-blog-i18n="skip_main">Skip to main content</a>
   <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
   <header class="blog-topbar site-header">
-    <a class="blog-brand" href="../../../" data-blog-nav-en="../../../" data-blog-nav-zh="../../../zh/" aria-label="wcx12 Home">wcx12</a>
+    <a class="blog-brand" href="../../../" data-blog-nav-en="../../../" data-blog-nav-zh="../../../zh/" aria-label="wcx12 Home" data-blog-i18n-aria="nav_brand">wcx12</a>
     <details class="site-menu blog-menu" open>
       <summary class="site-menu-toggle blog-menu-toggle" aria-controls="blogSiteNav" data-blog-i18n="nav_menu">Menu</summary>
       <nav id="blogSiteNav" class="site-navigation blog-nav" aria-label="Primary navigation" data-blog-i18n-aria="nav_landmark">
         <a class="site-nav-link" data-site-section="research" href="../../../research/" data-blog-nav-en="../../../research/" data-blog-nav-zh="../../../zh/research/" data-blog-i18n="nav_research">Research</a>
-        <a class="site-nav-link" data-site-section="projects" href="../../../projects/" data-blog-nav-en="../../../projects/" data-blog-nav-zh="../../../zh/projects/" data-blog-i18n="nav_projects">Projects</a>
-        <a class="site-nav-link" data-site-section="publications" href="../../../publications/" data-blog-nav-en="../../../publications/" data-blog-nav-zh="../../../zh/publications/" data-blog-i18n="nav_publications">Publications</a>
-        <a class="site-nav-link" data-site-section="writing" href="../../" data-blog-nav-en="../../" data-blog-nav-zh="../../" aria-current="location" data-blog-i18n="nav_blog">Blog</a>
-        <a class="site-nav-link" data-site-section="profile" href="../../../resume/" data-blog-nav-en="../../../resume/" data-blog-nav-zh="../../../zh/resume/" data-blog-i18n="nav_profile">Resume</a>
+        <a class="site-nav-link" data-site-section="projects" href="../../../projects/" data-blog-nav-en="../../../projects/" data-blog-nav-zh="../../../zh/projects/" data-blog-i18n="nav_projects">Engineering</a>
+        <a class="site-nav-link" data-site-section="writing" href="../../" data-blog-nav-en="../../" data-blog-nav-zh="../../" aria-current="location" data-blog-i18n="nav_blog">Writing</a>
+        <a class="site-nav-link" data-site-section="teaching" href="../../../teaching/" data-blog-nav-en="../../../teaching/" data-blog-nav-zh="../../../zh/teaching/" data-blog-i18n="nav_teaching">Teaching</a>
+        <a class="site-nav-link" data-site-section="profile" href="../../../resume/" data-blog-nav-en="../../../resume/" data-blog-nav-zh="../../../zh/resume/" data-blog-i18n="nav_profile">About</a>
         <select id="blogThemeSelect" class="site-theme" aria-label="Color theme" data-blog-i18n-aria="theme_title"><option value="neon" data-blog-i18n="theme_default">Default</option><option value="warm" data-blog-i18n="theme_warm">Warm</option><option value="mono" data-blog-i18n="theme_mono">Black &amp; White</option></select>
         <button id="blogLangToggle" class="blog-nav-button" type="button" lang="zh-CN" title="Switch interface language" aria-label="切换到中文界面" data-blog-i18n="lang_button" data-blog-i18n-title="lang_title" data-blog-i18n-aria="lang_target_aria">中文</button>
       </nav>
@@ -1529,12 +1532,14 @@ Decoder 输入（训练时提供正确答案的前缀）：
     <nav aria-label="Profile links" data-blog-i18n-aria="profile_links">
       <a href="../../../" data-blog-nav-en="../../../" data-blog-nav-zh="../../../zh/" data-blog-i18n="nav_home">Home</a>
       <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12" data-blog-i18n="site_source">Site source</a>
       <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="View ORCID record 0009-0005-6139-4327" data-blog-i18n-aria="orcid_title">ORCID</a>
     </nav>
   </footer>
 
 
-  <script type="module" src="../../assets/blog.js?v=cbcd2d125ff3"></script>
-  <script type="module" src="../../../site-motion.js?v=cbcd2d125ff3"></script>
+
+  <script type="module" src="../../assets/blog.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../site-motion.js?v=2891cae426f3"></script>
 </body>
 </html>

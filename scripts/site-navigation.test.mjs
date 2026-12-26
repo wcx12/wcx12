@@ -9,6 +9,8 @@ const read = file => fs.readFile(new URL(`../${file}`, import.meta.url), 'utf8')
 const { posts: sourcePosts } = await loadPosts(fileURLToPath(new URL('../', import.meta.url)));
 
 test('all navigation variants have identical primary order, control order, and native menu structure', () => {
+  assert.deepEqual(navigationItems.map(item => item.en), ['Research', 'Engineering', 'Writing', 'Teaching', 'About']);
+  assert.deepEqual(navigationItems.map(item => item.zh), ['研究', '工程', '写作', '教学', '关于我']);
   for (const language of ['en', 'zh']) for (const homepage of [true, false]) for (const fixedLanguage of [true, false]) {
     const html = renderSiteHeader({ language, homepage, fixedLanguage, link: route => `/${route}`, languageControl: '<a id="testLanguage" href="/zh/">中文</a>' });
     const links = [...html.matchAll(/class="site-nav-link"[^>]*>([^<]+)<\/a>/g)].map(match => match[1]);
@@ -18,19 +20,30 @@ test('all navigation variants have identical primary order, control order, and n
     assert.match(html, /<summary class="site-menu-toggle /);
     assert.ok(html.indexOf('<select') < html.indexOf('id="testLanguage"'));
     assert.doesNotMatch(html, /undefined|openCommand|blogDraftStudioLink/);
-    if (language === 'zh') assert.match(html, /href="\/blog\/index.html"/);
+    const prefix = language === 'zh' ? '/zh/' : '/';
+    assert.ok(html.includes('href="' + prefix + 'index.html"'));
+    const routes = [...html.matchAll(/class="site-nav-link"[^>]*href="([^"]+)"/g)].map(match => match[1]);
+    assert.deepEqual(routes, ['research', 'projects', 'blog', 'teaching', 'resume'].map(path =>
+      (path === 'blog' ? '/' : prefix) + path + '/index.html'));
   }
+});
+
+test('translated writing pages update the brand label and use both language routes for teaching', () => {
+  const html = renderSiteHeader({ fixedLanguage: false, link: route => route, languageControl: '' });
+  assert.match(html, /class="blog-brand"[^>]*data-blog-nav-en="index.html" data-blog-nav-zh="zh\/index.html"[^>]*data-blog-i18n-aria="nav_brand"/);
+  assert.match(html, /data-site-section="teaching"[^>]*data-blog-nav-en="teaching\/index.html" data-blog-nav-zh="zh\/teaching\/index.html" data-blog-i18n="nav_teaching"/);
 });
 
 test('the active page is a semantic attribute and never changes link text', () => {
   const html = renderSiteHeader({ link: route => route, languageControl: '', current: section => section === 'projects' ? ' aria-current="page"' : '' });
   assert.equal((html.match(/aria-current=/g) || []).length, 1);
-  assert.match(html, /href="projects\/index.html" aria-current="page">Projects<\/a>/);
+  assert.match(html, /href="projects\/index.html" aria-current="page">Engineering<\/a>/);
 });
 
 test('every generated surface loads the same navigation stylesheet after page styles', async () => {
   const files = ['index.html', 'zh/index.html', 'research/index.html', 'projects/index.html', 'publications/index.html', 'resume/index.html',
     'zh/research/index.html', 'zh/projects/index.html', 'zh/publications/index.html', 'zh/resume/index.html',
+    'teaching/index.html', 'zh/teaching/index.html',
     'blog/index.html', 'blog/archive/index.html', 'blog/drafts/index.html',
     'projects/major-intel/index.html', 'zh/projects/major-intel/index.html',
     'research/point-cloud-registration/index.html', 'zh/research/vpr/index.html',
@@ -83,7 +96,9 @@ test('current navigation identifies the document or parent section irrespective 
       ['projects/major-intel/', 'projects', 'location'],
       ['research/', 'research', 'page'],
       ['research/vpr/', 'research', 'location'],
-      ['publications/tf-vpr/', 'publications', 'location'],
+      ['publications/', 'research', 'location'],
+      ['publications/tf-vpr/', 'research', 'location'],
+      ['teaching/', 'teaching', 'page'],
       ['resume/', 'profile', 'page']
     ]) {
       const html = await read(prefix + route + 'index.html');

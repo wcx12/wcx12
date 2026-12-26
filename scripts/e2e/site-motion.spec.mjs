@@ -58,7 +58,7 @@ test('ordinary navigation keeps the visible work title in place on Back, with no
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
-  for (const path of ['publications/tf-vpr/', 'projects/major-intel/', 'blog/posts/tiger-generative-retrieval-reading/']) {
+  for (const path of ['publications/tf-vpr/', 'projects/major-intel/', 'blog/posts/tiger-semantic-id-codebook-capacity-en/']) {
     const link = page.locator(`main a[href*="${path}"]`).first();
     await link.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await page.evaluate(() => scrollY);
@@ -79,7 +79,7 @@ test('no decorative or WebGL bootstrap in either motion mode', async ({ page }) 
   for (const reducedMotion of ['reduce', 'no-preference']) {
     await page.emulateMedia({ reducedMotion });
     await page.goto('zh/');
-    const figure = page.locator('[data-alignment]');
+    const figure = page.locator('[data-recall]');
     await expect(figure).toBeVisible();
     await figure.hover();
     await page.locator('footer').last().scrollIntoViewIfNeeded();
@@ -90,5 +90,5 @@ test('no decorative or WebGL bootstrap in either motion mode', async ({ page }) 
       await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
     }
   }
-  expect(requests.filter(url => /\/(?:assets\/vendor\/three\/|hero-scene\.js|featured-posters\.js|research-scanner\.js)/.test(url))).toEqual([]);
+  expect(requests.filter(url => /\/(?:assets\/vendor\/three\/|hero-scene\.js|featured-posters\.js|research-scanner\.js|alignment\.js|bunny\.bin)/.test(url))).toEqual([]);
 });

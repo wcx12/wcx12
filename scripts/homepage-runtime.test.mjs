@@ -44,16 +44,21 @@ for (const [language, html] of Object.entries(home)) {
     assert.doesNotMatch(html, /data-i18n="timeline_2026"|heroPreviewCanvas|id="typeTarget"/);
   });
 
-  test(language + ': the home explainer has a native labelled control and a readable initial value', () => {
-    const figure = body.match(/<figure\b[^>]*data-alignment\b[\s\S]*?<\/figure>/)?.[0];
+  test(language + ': the homepage compares matched descriptors and preserves every observation without JS', () => {
+    const figure = body.match(/<figure\b[^>]*data-recall\b[\s\S]*?<\/figure>/)?.[0];
     assert.ok(figure);
-    assert.match(figure, /<canvas\b[^>]*role="img"[^>]*aria-label="[^"]+"/);
-    assert.match(figure, /<figcaption[\s\S]*?href="https:\/\/graphics\.stanford\.edu\/data\/3Dscanrep\/"/);
-    assert.match(figure, /<input\b[^>]*type="range"[^>]*min="0"[^>]*max="100"[^>]*value="20"/);
-    assert.match(figure, /<button\b[^>]*type="button"[^>]*>[^<]+<\/button>/);
-    assert.match(figure, /<output\b[^>]*for="alignment-range"[^>]*>20%<\/output>/);
-    assert.match(figure, /<label\b[^>]*for="alignment-range"/);
-    assert.doesNotMatch(body, /<(?:iframe|dialog)\b|id="(?:researchScanner|openCommand|repoMap|readmeDrawer|interactiveLab)"/);
+    assert.match(figure, /17 × 768/);
+    assert.match(figure, /CAM \+ CLS[\s\S]*CAM \+ GAM \+ CLS/);
+    assert.ok(figure.includes(staticPublications.find(paper => paper.slug === 'tf-vpr').link));
+    assert.match(figure, /<button\b[^>]*data-set="0"[^>]*aria-pressed="true"/);
+    assert.deepEqual([...figure.matchAll(/<button\b[^>]*data-set="(\d+)"/g)].map(m => m[1]), ['0','1','2','3']);
+    assert.match(figure, /data-series="0"[\s\S]*<details\b[^>]*data-recall-all\b[^>]*>[\s\S]*data-series="1"[\s\S]*data-series="2"[\s\S]*data-series="3"[\s\S]*<\/details>/);
+    const observations = [...figure.matchAll(/data-series="\d+"[\s\S]*?<strong>([\d.]+%)<\/strong>[\s\S]*?<strong>([\d.]+%)<\/strong>[\s\S]*?data-delta[^>]*>([^·<]+)/g)];
+    assert.deepEqual(observations.map(([, before, after, dataset]) => [dataset.trim(), before, after]), [
+      ['SVOX Night', '38.2%', '40.7%'], ['SVOX Sun', '61.7%', '61.7%'],
+      ['SVOX Rain', '57.1%', '57.6%'], ['MSLS-val', '57.4%', '57.7%']
+    ]);
+    assert.doesNotMatch(body, /data-alignment|<(?:iframe|dialog)\b|id="(?:researchScanner|openCommand|repoMap|readmeDrawer|interactiveLab)"/);
     const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
     assert.equal(new Set(ids).size, ids.length);
     for (const [, references] of html.matchAll(/\s(?:aria-labelledby|aria-describedby|aria-controls|for)="([^"]+)"/g)) {
@@ -61,11 +66,40 @@ for (const [language, html] of Object.entries(home)) {
     }
   });
 
+  test(language + ': first-author contributions and companion code are credited separately from exploratory work', () => {
+    const papers = [...body.matchAll(/<article\b[^>]*data-publication="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
+    assert.equal(papers.length, 2);
+    for (const [, slug, row] of papers) {
+      const source = staticPublications.find(paper => paper.slug === slug);
+      assert.ok(source && row.includes(source.link) && row.includes(source.code_url));
+      assert.match(row, zh ? /第一作者[\s\S]*我的贡献/ : /First author[\s\S]*My role/);
+      assert.match(row, /<a\b[^>]+>[^<]*ddfs430<\/a>/);
+    }
+    assert.match(body, zh ? /研究探索[\s\S]*随机种子/ : /Exploratory study[\s\S]*random seed/);
+    assert.match(body, zh ? /本科毕业设计/ : /Undergraduate thesis/);
+  });
+
+  test(language + ': the registration page retains the labelled scan control and attribution', async () => {
+    const topic = await read((zh ? 'zh/' : '') + 'research/point-cloud-registration/index.html');
+    const figure = content(topic).match(/<figure\b[^>]*data-alignment\b[\s\S]*?<\/figure>/)?.[0];
+    assert.ok(figure);
+    assert.match(figure, /<canvas\b[^>]*role="img"[^>]*aria-label="[^"]+"/);
+    assert.match(figure, /<figcaption[\s\S]*?href="https:\/\/graphics\.stanford\.edu\/data\/3Dscanrep\/"/);
+    assert.match(figure, /<input\b[^>]*type="range"[^>]*min="0"[^>]*max="100"[^>]*value="20"/);
+    assert.match(figure, /<button\b[^>]*type="button"[^>]*>[^<]+<\/button>/);
+    assert.match(figure, /<output\b[^>]*for="alignment-range"[^>]*>20%<\/output>/);
+    assert.match(figure, /<label\b[^>]*for="alignment-range"/);
+    assert.match(figure, /<div class="alignment-control" hidden>/);
+    assert.match(topic, /assets\/alignment\.js\?v=[a-f0-9]{12}/);
+  });
+
   test(language + ': local assets have a release stamp and no preview or heavy research module is preloaded', async () => {
     const scripts = [...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(match => match[1]);
     const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]);
     const all = [...scripts, ...styles];
-    assert.ok(scripts.some(src => src.includes('assets/alignment.js?')));
+    assert.ok(scripts.some(src => src.includes('assets/landing.js?')));
+    assert.ok(!scripts.some(src => src.includes('assets/alignment.js?')));
+    assert.ok(styles.some(href => href.includes('assets/job-example.css?')));
     assert.ok(scripts.some(src => src.includes('site-motion.js?')));
     assert.ok(styles.some(href => href.includes('assets/editorial.css?')));
     assert.ok(styles.some(href => href.includes('site-tokens.css?')));
@@ -100,7 +134,6 @@ test('the point cloud uses a local scan, retains a fallback image and never runs
   assert.match(script, /new URL\(['"]\.\/bunny\.bin['"], import\.meta\.url\)/);
   assert.doesNotMatch(script, /\b(?:requestAnimationFrame|setInterval|setTimeout)\s*\(|getBoundingClientRect\(/);
   assert.match(styles, /:not\(\[data-ready="true"\]\)[^{]+\{[^}]*bunny-still\.webp/);
-  for (const html of Object.values(home)) assert.match(html, /<div class="alignment-control" hidden>/);
 });
 
 test('initial settings respect reduced motion, reject unknown themes and purge old credentials even if one store fails', async () => {
@@ -145,7 +178,7 @@ test('research mapping remains bounded and token-free on public pages', async ()
   assert.equal(RESEARCH_CONFIG_LIMITS.itemNameLength, 300);
   assert.equal(RESEARCH_CONFIG_LIMITS.localizedTextLength, 1200);
   assert.equal(WORKFLOW_DISPATCH_INPUT_MAX_LENGTH, 65_535);
-  for (const file of ['site-motion.js', 'assets/alignment.js', 'blog-src/assets/blog.js']) {
+  for (const file of ['site-motion.js', 'assets/landing.js', 'assets/alignment.js', 'blog-src/assets/blog.js']) {
     assert.doesNotMatch(await read(file), /Authorization:\s*[\x60'"]Bearer|github_pat_|api\.github\.com\/(?:repos|users)|raw\.githubusercontent\.com/);
   }
   const workflow = await read('scripts/apply-research-config.mjs');
@@ -208,19 +241,12 @@ test('canonical repository and publication data stays unique and classifiable', 
     true,
     'the manually reviewed core registration topic should remain indexable'
   );
-  assert.deepEqual(researchConfig.repoAssignments.wcx12, []);
-  for (const name of ['codex-pet-battle', 'BIT-The-mathematical-foundation-of-big-Data']) {
-    assert.deepEqual(researchConfig.repoAssignments[name], [], `${name} must remain a project without being counted as research evidence`);
-    assert.deepEqual(localRepos.find((repo) => repo.name === name)?.interests, []);
+  assert.deepEqual(topicIds, new Set(['vpr', 'medical-image-analysis', 'generative-recommendation', 'point-cloud-registration']));
+  for (const { name, interests = [] } of localRepos) {
+    if (name === 'FusionTrack') continue;
+    assert.deepEqual(researchConfig.repoAssignments[name] ?? [], [], name + ' is not a research artifact');
+    assert.deepEqual(interests, [], name + ' must not reappear via an automatic research tag');
   }
-  for (const name of ['hlpp-crossword', 'shuxuepeiyou', 'tetrahedron-visualizer']) {
-    assert.deepEqual(researchConfig.repoAssignments[name], ['ai4edu'], 'teaching practice belongs under Learning Tools');
-    assert.notEqual(localRepos.find((repo) => repo.name === name)?.stage_key, 'research_repository');
-  }
-  assert.match(
-    researchConfig.interests.find((domain) => domain.id === 'ai4edu')?.children[0]?.description?.en || '',
-    /students test a geometric idea by moving a point/
-  );
   assert.deepEqual(
     researchConfig.paperAssignments['Synergistic learning for active learning: A unified training objective for sample-efficient medical image classification'],
     ['medical-image-analysis']

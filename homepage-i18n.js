@@ -1,7 +1,7 @@
 export const homepageSeo = {
   "en": {
     "title": "Chenxu Wang (wcx12) | Machine Learning Researcher",
-    "description": "Research portfolio of Chenxu Wang (wcx12), covering point-cloud registration, visual place recognition, medical image analysis, LLM agents, and AI for Education.",
+    "description": "Chenxu Wang (wcx12) studies visual place recognition, medical image classification and generative recommendation. Explore papers, experiments and retrieval systems.",
     "siteName": "Chenxu Wang Research Portfolio",
     "locale": "en_US",
     "alternateLocale": "zh_CN",
@@ -10,16 +10,16 @@ export const homepageSeo = {
     "profileName": "Chenxu Wang (wcx12) | Machine Learning Research & Engineering",
     "websiteName": "wcx12 Research Portfolio",
     "knowsAbout": [
-      "Point-cloud registration",
       "Visual place recognition",
-      "Medical image analysis",
-      "Large language model agents",
-      "AI for Education"
+      "Medical image classification",
+      "Generative recommendation",
+      "Point-cloud registration",
+      "Information retrieval"
     ]
   },
   "zh": {
     "title": "Chenxu Wang (wcx12) | 机器学习研究者",
-    "description": "Chenxu Wang（wcx12）的研究主页，涵盖点云配准、视觉地点识别、医学影像分析、大模型智能体与 AI4 教育。",
+    "description": "王晨旭（Chenxu Wang，wcx12）的研究主页，收录视觉地点识别和医学图像分类论文、生成式推荐和点云配准实验，以及检索系统实践。",
     "siteName": "Chenxu Wang 研究主页",
     "locale": "zh_CN",
     "alternateLocale": "en_US",
@@ -28,11 +28,11 @@ export const homepageSeo = {
     "profileName": "Chenxu Wang (wcx12) | 机器学习研究者",
     "websiteName": "wcx12 研究主页",
     "knowsAbout": [
-      "点云配准",
       "视觉地点识别",
-      "医学影像分析",
-      "大语言模型智能体",
-      "AI4 教育"
+      "医学图像分类",
+      "生成式推荐",
+      "点云配准",
+      "信息检索"
     ]
   }
 };

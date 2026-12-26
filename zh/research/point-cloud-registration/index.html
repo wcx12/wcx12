@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'" />
   <title>点云配准研究 | Chenxu Wang (wcx12)</title>
-  <meta name="description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
+  <meta name="description" content="旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。" />
   <meta name="author" content="Chenxu Wang" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta name="theme-color" content="#fffefa" />
@@ -18,7 +18,7 @@
   <link rel="alternate" hreflang="x-default" href="https://wcx12.github.io/wcx12/research/point-cloud-registration/" />
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
   <meta property="og:title" content="点云配准研究 | Chenxu Wang (wcx12)" />
-  <meta property="og:description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
+  <meta property="og:description" content="旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/" />
   <meta property="og:site_name" content="Chenxu Wang 研究主页" />
@@ -31,24 +31,27 @@
   <meta property="og:image:alt" content="wcx12 研究方向与公开成果索引页面" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="点云配准研究 | Chenxu Wang (wcx12)" />
-  <meta name="twitter:description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
+  <meta name="twitter:description" content="旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。" />
   <meta name="twitter:image" content="https://wcx12.github.io/wcx12/assets/og-research-zh.png" />
   <meta name="twitter:image:alt" content="wcx12 研究方向与公开成果索引页面" />
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=cbcd2d125ff3"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../content.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=cbcd2d125ff3" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#page","name":"点云配准","description":"两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？","url":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/","inLanguage":"zh-CN","about":{"@type":"DefinedTerm","termCode":"point-cloud-registration","name":"点云配准","description":"两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？"},"mainEntity":{"@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-research-zh.png","width":1200,"height":630,"caption":"wcx12 研究方向与公开成果索引页面"}},{"@type":"ItemList","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence","numberOfItems":1,"itemListElement":[{"@type":"SoftwareSourceCode","@id":"https://github.com/wcx12/FusionTrack#software","name":"FusionTrack","description":"面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。","url":"https://github.com/wcx12/FusionTrack","codeRepository":"https://github.com/wcx12/FusionTrack","sameAs":"https://wcx12.github.io/FusionTrack/","programmingLanguage":"Python","creativeWorkStatus":"研究仓库","dateModified":"2026-06-02T16:16:58Z","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}}]}]}</script>
+  <script src="../../../theme-init.js?v=2891cae426f3"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../content.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=2891cae426f3" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#page","name":"点云配准","description":"旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。","url":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/","inLanguage":"zh-CN","about":{"@type":"DefinedTerm","termCode":"point-cloud-registration","name":"点云配准","description":"旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。"},"mainEntity":{"@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-research-zh.png","width":1200,"height":630,"caption":"wcx12 研究方向与公开成果索引页面"}},{"@type":"ItemList","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence","numberOfItems":1,"itemListElement":[{"@type":"SoftwareSourceCode","@id":"https://github.com/wcx12/FusionTrack#software","name":"FusionTrack","description":"面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。","url":"https://github.com/wcx12/FusionTrack","codeRepository":"https://github.com/wcx12/FusionTrack","sameAs":"https://wcx12.github.io/FusionTrack/","programmingLanguage":"Python","creativeWorkStatus":"研究仓库","dateModified":"2026-06-02T16:16:58Z","contributor":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}}]}]}</script>
 
-  <link rel="stylesheet" href="../../../assets/editorial.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=2891cae426f3" />
 
 
-  <link rel="stylesheet" href="../../../assets/figures.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../assets/figures.css?v=2891cae426f3" />
+
+
+  <link rel="stylesheet" href="../../../assets/portfolio-sections.css?v=2891cae426f3" />
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
 </head>
 <body class="blog-body editorial-content">
@@ -60,10 +63,10 @@
       <summary class="site-menu-toggle blog-menu-toggle" aria-controls="blogSiteNav">菜单</summary>
       <nav id="blogSiteNav" class="site-navigation blog-nav" aria-label="主导航">
         <a class="site-nav-link" data-site-section="research" href="../" aria-current="location">研究</a>
-        <a class="site-nav-link" data-site-section="projects" href="../../projects/">项目</a>
-        <a class="site-nav-link" data-site-section="publications" href="../../publications/">论文</a>
-        <a class="site-nav-link" data-site-section="writing" href="../../../blog/">博客</a>
-        <a class="site-nav-link" data-site-section="profile" href="../../resume/">履历</a>
+        <a class="site-nav-link" data-site-section="projects" href="../../projects/">工程</a>
+        <a class="site-nav-link" data-site-section="writing" href="../../../blog/">写作</a>
+        <a class="site-nav-link" data-site-section="teaching" href="../../teaching/">教学</a>
+        <a class="site-nav-link" data-site-section="profile" href="../../resume/">关于我</a>
         <select id="blogThemeSelect" class="site-theme" aria-label="页面色调"><option value="neon">默认</option><option value="warm">暖色</option><option value="mono">黑白极简</option></select>
         <a id="blogLangLink" class="blog-nav-button" href="../../../research/point-cloud-registration/" hreflang="en" lang="en" title="View this page in English">EN</a>
       </nav>
@@ -71,9 +74,9 @@
   </header>
   <main id="main-content" class="blog-shell">
 <header class="research-header" data-topic-tier="evidence">
-      <p class="blog-kicker">对齐</p>
+      <p class="blog-kicker">FusionTrack · 本科毕业设计</p>
       <h1>点云配准</h1>
-      <p>两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？</p>
+      <p>旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。</p>
       <div class="blog-hero-actions">
         <a class="btn btn-outline" href="../">全部研究方向</a>
 
@@ -103,9 +106,27 @@
     </div>
     <p class="rf-source">二维合成示例。细线连接已知的 28 对点。RMSE 为这些距离的均方根，单位为图中坐标单位。实际配准还需要寻找对应关系。</p>
   </figure>
+    <section class="research-section" data-portfolio-section aria-labelledby="pose-title">
+    <div class="research-section-head"><h2 id="pose-title">同一次扫描，两种位姿</h2></div>
+    <figure class="alignment" data-alignment aria-labelledby="align-caption">
+      <div class="alignment-view">
+        <canvas width="1120" height="592" role="img" aria-label="取自斯坦福兔子的两组点。拖动滑块可撤销施加的旋转和平移。"></canvas>
+        <p class="alignment-key" aria-hidden="true"><span>参考点集</span><span>移动点集</span></p>
+      </div>
+      <div class="alignment-control" hidden>
+        <label for="alignment-range">对齐程度</label>
+        <input type="range" id="alignment-range" min="0" max="100" value="20" step="1" autocomplete="off">
+        <output for="alignment-range">20%</output>
+        <button type="button">对齐</button>
+      </div>
+      <figcaption id="align-caption">拖动滑块，逐步撤销预先施加的旋转和平移。百分比表示滑块进度。实际配准时，算法需要估计未知的位姿。
+        <span>斯坦福兔子扫描数据来自 <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford Computer Graphics Laboratory</a></span>
+      </figcaption>
+    </figure>
+    <p class="role-note"><strong>FusionTrack · 毕业设计实验</strong> 点到平面 ICP 从 5 次迭代增加到 10 次后，平均旋转误差从 5.53° 降至 4.19°，Chamfer 距离却从 0.0314 升到 0.0350。前者衡量角度估计，后者衡量两组点的贴合程度。 <a href="https://github.com/wcx12/FusionTrack/blob/main/code/registration/EXPERIMENT_RECORD.md#L817-L836">实验记录</a></p>
+  </section>
     <section class="research-section" aria-labelledby="evidence-SoftwareSourceCode">
       <div class="research-section-head"><h2 id="evidence-SoftwareSourceCode">研究相关项目</h2><span>1</span></div>
-
       <div class="research-evidence-list"><article id="project-FusionTrack" class="research-evidence" data-evidence-type="SoftwareSourceCode" data-evidence-key="repo:FusionTrack">
       <h3 class="research-evidence-title"><a href="https://github.com/wcx12/FusionTrack" rel="noreferrer">FusionTrack</a></h3>
       <p>面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。</p>
@@ -133,12 +154,14 @@
     <nav aria-label="个人资料链接">
       <a href="../../">主页</a>
       <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12">网站源码</a>
       <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="查看 ORCID 记录 0009-0005-6139-4327">ORCID</a>
     </nav>
   </footer>
 
-  <script type="module" src="../../../assets/figures.js?v=cbcd2d125ff3"></script>
-  <script type="module" src="../../../blog/assets/blog.js?v=cbcd2d125ff3"></script>
-  <script type="module" src="../../../site-motion.js?v=cbcd2d125ff3"></script>
+  <script type="module" src="../../../assets/figures.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../assets/alignment.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../blog/assets/blog.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../site-motion.js?v=2891cae426f3"></script>
 </body>
 </html>

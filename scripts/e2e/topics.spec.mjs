@@ -8,8 +8,10 @@ for (const prefix of ['', 'zh/']) {
   const lang = prefix ? 'zh' : 'en';
 
   test(`research directory links point to distinct documents in ${lang}`, async ({ page }) => {
-    for (const id of [...topics, 'agent', 'ai4edu', 'generative-retrieval']) {
+    const publishedTopics = [...topics, 'generative-recommendation'];
+    for (const id of publishedTopics) {
       await page.goto(prefix + 'research/');
+      await expect(page.locator('main .research-topic-link')).toHaveCount(publishedTopics.length);
       const link = page.locator(`main .research-topic-link[href$="${id}/"]`).first();
       const url = await link.evaluate(a => a.href);
       await link.press('Enter');
@@ -18,7 +20,11 @@ for (const prefix of ['', 'zh/']) {
       await expect(page.locator('.site-navigation [data-site-section="research"]')).toHaveAttribute('aria-current', 'location');
       await expect(page.locator('main a[href*="#research/"]')).toHaveCount(0);
       if (topics.includes(id)) await expect(page.locator(`[data-research-figure="${id}"]`)).toBeVisible();
-      else await expect(page.locator(interactive)).toHaveCount(0);
+      else {
+        const notes = page.locator('main a[href*="blog/posts/tiger-"]');
+        await expect(notes.filter({ hasText: /TIGER/i }).first()).toBeVisible();
+        await expect(page.locator('main a[href*="blog/posts/tiger-semantic-id-codebook-capacity"]').first()).toBeVisible();
+      }
     }
   });
 
@@ -38,6 +44,29 @@ for (const prefix of ['', 'zh/']) {
         return top >= Math.max(0, document.querySelector('.site-header').getBoundingClientRect().bottom) - 1;
       })).toBe(true);
       await expect(page.locator('#researchLab, .research-demo-link[href*="#research"]')).toHaveCount(0);
+    }
+  });
+
+  test(`prediction order compares the same item IDs without scripts (${lang})`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+    try {
+      await page.goto(new URL(prefix + 'research/generative-recommendation/', baseURL).href);
+      const figure = page.locator('[data-semantic-comparison]');
+      const source = 'tiger-semantic-id-codebook-capacity' + (prefix ? '/' : '-en/');
+      await expect(figure.locator(`a[href$="${source}"]`)).toBeVisible();
+      for (const [category, forward, reverse] of [
+        ['sports', 0.3070, 0.2824], ['toys', 0.3185, 0.2674], ['office', 0.2976, 0.2807],
+        ['video', 0.4292, 0.3927], ['musical', 0.3087, 0.2984]
+      ]) {
+        await figure.locator(`[data-semantic-category="${category}"]`).check();
+        const panel = figure.locator('[data-semantic-panel]:visible');
+        await expect(panel).toHaveAttribute('data-semantic-panel', category);
+        await expect(panel.locator('.sid-row strong')).toHaveText([forward.toFixed(4), reverse.toFixed(4)]);
+        await expect(panel.locator('[data-semantic-gap]')).toHaveText((forward - reverse).toFixed(4));
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      }
+    } finally {
+      await page.close();
     }
   });
 

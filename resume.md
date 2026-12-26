@@ -5,45 +5,41 @@
 - **{{EDUCATION_INSTITUTION}}**\
   {{EDUCATION_MAJOR}}, {{EDUCATION_PERIOD}}
 
+[University Island](https://wcx12.github.io/university-island/) is a 3D map of the places I remember from my four years at BIT.
+
 ## Publications
 
 {{PUBLICATIONS}}
 
+As first author on both papers, I contributed to the study design, methods, data preparation and analysis. My co-authors are credited for the software. The companion code is available under ddfs430 for [TF-VPR](https://github.com/ddfs430/TF-VPR) and [Synergistic Learning](https://github.com/ddfs430/Synergistic-Learning).
+
 ## Research Interests
 
-- **3D Geometry**
-  - **[Point-set Registration](../research/point-cloud-registration/)**\
-    Robust alignment under noisy, partial, and imperfect observations
-- **Computer Vision**
-  - **[Visual Place Recognition](../research/vpr/)**\
-    Retrieval and localization-oriented benchmark research
-  - **[Medical Image Analysis](../research/medical-image-analysis/)**\
-    Active learning and sample-efficient image classification
-- **Large Models**
-  - **[Agent Systems](../research/agent/)**\
-    Retrieval, tool use, planning, and evaluation workflows
-  - **[Generative Retrieval](../research/generative-retrieval/)**\
-    Reading notes on semantic IDs, quantization, and recommendation
-- **AI for Education**
-  - **[Learning Tools](../research/ai4edu/)**\
-    Related teaching practice: educational software and mathematics resources, not evidence of AI learning outcomes
+- **Generative recommendation**
+  - **[Semantic IDs and ranking](../research/generative-recommendation/)**\
+    In experiments with TIGER across five Amazon categories, I studied how the capacity and prediction order of each code layer affect ranking.
+- **Computer vision**
+  - **[Visual place recognition](../research/vpr/)**\
+    Comparing visual models under changes in viewpoint and lighting without task-specific fine-tuning.
+  - **[Medical image analysis](../research/medical-image-analysis/)**\
+    Training classifiers with limited annotations after active sample selection.
 
 ## Selected Projects
 
-- **[FusionTrack](https://github.com/wcx12/FusionTrack)**\
-  Thesis repository for target fusion, trajectory completion, and anomaly detection; includes registration code, tests, and experiment records. [Registration module](https://github.com/wcx12/FusionTrack/tree/main/code/registration)
-- **[major-intel](https://github.com/wcx12/major-intel)**\
-  SQL-first retrieval prototype for college-major information, with a Python package, data tools, and tests. [README and setup](https://github.com/wcx12/major-intel#readme)
-- **[shuxuepeiyou](https://github.com/wcx12/shuxuepeiyou)**\
-  LaTeX lecture notes, compiled PDFs, and interactive visualizations for mathematics enrichment. [Teaching resources](https://wcx12.github.io/shuxuepeiyou/)
+- **[FusionTrack](https://github.com/wcx12/FusionTrack) · Undergraduate thesis**\
+  In a [point cloud registration](../research/point-cloud-registration/) experiment, I found that more refinement steps reduced rotation error but increased the distance between the two point sets. [Experiment log](https://github.com/wcx12/FusionTrack/blob/main/code/registration/EXPERIMENT_RECORD.md#L817-L836)
+- **[major-intel](../projects/major-intel/) · Public retrieval prototype**\
+  Two offline examples show how a college admissions search tool checks for missing details before querying its database. [Source](https://github.com/wcx12/major-intel)
+- **[Mathematics teaching materials](../teaching/)**\
+  Lecture notes and interactive diagrams for exploring topics such as inequalities in a tetrahedron.
 
 ## Technical Skills
 
 - **Research stack**\
-  Python, PyTorch, TensorFlow, OpenCV, and Scikit-learn
+  Python, PyTorch, TensorFlow, OpenCV and scikit-learn
 - **Retrieval and data systems**\
-  MySQL, SQL-first retrieval, function-calling agents, and evidence tracking
+  MySQL, SQL retrieval, tool calling and data quality checks
 - **Reproducible experimentation**\
-  Linux, Git, benchmark protocols, strict evaluation audits, and test automation
+  Linux, Git, benchmark design and automated tests
 - **Scientific publishing**\
   LaTeX, GitHub Actions, technical documentation, and interactive visualization

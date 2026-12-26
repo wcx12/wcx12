@@ -2,44 +2,14 @@
   "version": 2,
   "interests": [
     {
-      "id": "point-cloud",
-      "title": {
-        "en": "Point Cloud",
-        "zh": "点云"
-      },
-      "label": {
-        "en": "3D Geometry",
-        "zh": "三维几何"
-      },
-      "children": [
-        {
-          "id": "point-cloud-registration",
-          "title": {
-            "en": "Point cloud registration",
-            "zh": "点云配准"
-          },
-          "label": {
-            "en": "alignment",
-            "zh": "对齐"
-          },
-          "animation": "point-cloud",
-          "indexable": true,
-          "description": {
-            "en": "When two scans overlap only in part, which points can we trust to align them?",
-            "zh": "两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？"
-          }
-        }
-      ]
-    },
-    {
       "id": "computer-vision",
       "title": {
         "en": "Computer Vision",
         "zh": "计算机视觉"
       },
       "label": {
-        "en": "visual matching",
-        "zh": "视觉匹配"
+        "en": "First-author papers",
+        "zh": "第一作者论文"
       },
       "children": [
         {
@@ -49,13 +19,13 @@
             "zh": "视觉地点识别"
           },
           "label": {
-            "en": "Visual Place Recognition",
-            "zh": "视觉地点识别"
+            "en": "TF-VPR · First-author paper",
+            "zh": "TF-VPR · 第一作者论文"
           },
           "animation": "vpr",
           "description": {
-            "en": "Can we find a street in a photo archive when the camera angle or the season changes?",
-            "zh": "换个拍摄角度或季节，还能从图库中找出同一条街吗？"
+            "en": "Can a model recognise the same street at night or in the rain? TF-VPR compares models without fine-tuning them for place recognition.",
+            "zh": "到了夜晚，或是下起了雨，模型还能认出同一条街吗？我们用 TF-VPR 比较不同模型在未经地点识别任务微调时的表现。"
           }
         },
         {
@@ -65,89 +35,73 @@
             "zh": "医学影像分析"
           },
           "label": {
-            "en": "active learning",
-            "zh": "主动学习"
+            "en": "Active learning · First-author paper",
+            "zh": "主动学习 · 第一作者论文"
           },
           "animation": "medical-image",
           "description": {
-            "en": "How can a classifier learn from medical images when only a few have expert labels?",
-            "zh": "只有少量影像经过专家标注，怎样训练分类模型？"
+            "en": "With the same set of labelled images, can a change in the training objective improve classification? We studied how a consistency penalty affects active learning.",
+            "zh": "用同一批标注影像，改变训练目标能提高分类准确率吗？我们研究了在主动学习中加入一致性正则化的效果。"
           }
         }
       ]
     },
     {
-      "id": "llm",
+      "id": "recommendation",
       "title": {
-        "en": "Large Models",
-        "zh": "大模型"
+        "en": "Recommender systems",
+        "zh": "推荐系统"
       },
       "label": {
-        "en": "LLM systems",
-        "zh": "LLM 系统"
+        "en": "Exploratory experiments",
+        "zh": "研究探索"
       },
       "children": [
         {
-          "id": "agent",
+          "id": "generative-recommendation",
           "title": {
-            "en": "Retrieval agents",
-            "zh": "检索智能体"
+            "en": "Generative recommendation",
+            "zh": "生成式推荐"
           },
           "label": {
-            "en": "Agentic Systems",
-            "zh": "智能体系统"
-          },
-          "animation": "agent",
-          "indexable": true,
-          "description": {
-            "en": "When a query lacks context, should the system search or ask a follow-up question?",
-            "zh": "检索条件不全时，系统该直接查询，还是先追问一句？"
-          }
-        },
-        {
-          "id": "generative-retrieval",
-          "title": {
-            "en": "Generative retrieval",
-            "zh": "生成式检索"
-          },
-          "label": {
-            "en": "recommendation & Semantic IDs",
-            "zh": "推荐与语义 ID"
+            "en": "Semantic IDs · Exploratory experiments",
+            "zh": "语义 ID · 研究探索"
           },
           "animation": "none",
           "indexable": true,
           "description": {
-            "en": "How does a recommender generate an item identifier, and why do some codes go unused?",
-            "zh": "推荐系统如何生成物品的语义 ID？为什么有些编码从未被用到？"
+            "en": "Do more distinct item codes improve ranking? My experiments build on TIGER (NeurIPS 2023) and cover five Amazon categories. They use a single random seed, so we still need to check how stable the results are across runs.",
+            "zh": "更多商品拥有唯一编码，推荐排序就会更准吗？我基于 TIGER（NeurIPS 2023）在五个 Amazon 类目上做了对照实验。各组只用了一种随机种子，结果的稳定性还有待验证。"
           }
         }
       ]
     },
     {
-      "id": "ai4edu",
+      "id": "point-cloud",
       "title": {
-        "en": "AI for Education",
-        "zh": "AI4教育"
+        "en": "3D geometry",
+        "zh": "三维几何"
       },
       "label": {
-        "en": "learning systems",
-        "zh": "学习系统"
+        "en": "Undergraduate thesis",
+        "zh": "本科毕业设计"
       },
       "children": [
         {
-          "id": "ai4edu",
+          "id": "point-cloud-registration",
           "title": {
-            "en": "Learning tools",
-            "zh": "学习工具"
+            "en": "Point cloud registration",
+            "zh": "点云配准"
           },
           "label": {
-            "en": "AI4Education",
-            "zh": "AI4教育"
+            "en": "FusionTrack · Undergraduate thesis",
+            "zh": "FusionTrack · 本科毕业设计"
           },
-          "animation": "education",
+          "animation": "point-cloud",
+          "indexable": true,
           "description": {
-            "en": "How can students test a geometric idea by moving a point or changing the viewing angle?",
-            "zh": "移动一个点，或换个角度观察，能帮学生验证哪些几何猜想？"
+            "en": "Does a more accurate rotation always bring two scans closer together? In my undergraduate thesis I compared rotation error with the distance between the aligned point clouds.",
+            "zh": "旋转角度估得更准，两次扫描就一定更贴合吗？我在毕业设计中对照了旋转误差和配准后两组点云之间的距离。"
           }
         }
       ]
@@ -156,23 +110,7 @@
   "repoAssignments": {
     "FusionTrack": [
       "point-cloud-registration"
-    ],
-    "wcx12": [],
-    "hlpp-crossword": [
-      "ai4edu"
-    ],
-    "codex-pet-battle": [],
-    "shuxuepeiyou": [
-      "ai4edu"
-    ],
-    "tetrahedron-visualizer": [
-      "ai4edu"
-    ],
-    "BIT-The-mathematical-foundation-of-big-Data": [],
-    "major-intel": [
-      "agent"
-    ],
-    "TrendRadar": []
+    ]
   },
   "paperAssignments": {
     "TF-VPR: A novel benchmark for training-free visual place recognition": [

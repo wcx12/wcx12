@@ -50,7 +50,7 @@ if (footer && !document.querySelector('#notesEditor')) {
 
 // Old lab bookmarks predate the standalone topic pages. Only resolve known paths.
 const isHome = document.body.classList.contains('editorial-home');
-const figures = new Set(['vpr', 'point-cloud-registration', 'medical-image-analysis']);
+const figures = new Set(['generative-recommendation', 'vpr', 'point-cloud-registration', 'medical-image-analysis']);
 const topics = new Set([...figures, 'agent', 'generative-retrieval', 'ai4edu']);
 const language = document.querySelector('#blogLangLink');
 const alternate = language?.href;
@@ -62,7 +62,7 @@ function resolveLocation() {
       location.replace('./research/' + id + '/' + anchor);
       return;
     }
-    const destinations = new Map([['projects','projects/'], ['research','research/'], ['publications','publications/'], ['profile','resume/'], ['writing',root.lang.startsWith('zh') ? '../blog/' : 'blog/']]);
+    const destinations = new Map([['teaching','teaching/'], ['projects','projects/'], ['research','research/'], ['publications','publications/'], ['profile','resume/'], ['writing',root.lang.startsWith('zh') ? '../blog/' : 'blog/']]);
     if (destinations.has(section)) {
       location.replace(destinations.get(section));
       return;
@@ -70,7 +70,7 @@ function resolveLocation() {
   }
   if (!alternate) return;
   const url = new URL(alternate);
-  if (/^#(?:project-|evidence-|figure|publication-|selected-)/.test(location.hash)) url.hash = location.hash;
+  if (/^#(?:project-|evidence-|figure|publication-|selected-|practice|lessons)/.test(location.hash)) url.hash = location.hash;
   language.href = url.href;
 }
 window.addEventListener('hashchange', resolveLocation);

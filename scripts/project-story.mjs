@@ -19,7 +19,7 @@ export function renderProjectStory(lang = 'en') {
 
   return `<article class="mi-story" data-major-story>
     <header class="mi-head">
-      <a href="../">${t('All projects', '全部项目')}</a>
+      <a href="../">${t('Engineering', '工程实践')}</a>
       <h1>major-intel</h1>
       <p>${t('A student scored 580 on the Chinese college entrance exam and wants to study computer science. What does a search tool need to know before it can look up past admissions?', '一位考生说，高考考了 580 分，想学计算机。要查往年的录取记录，系统还需要知道什么？')}</p>
     </header>

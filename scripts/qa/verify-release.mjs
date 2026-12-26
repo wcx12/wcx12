@@ -16,10 +16,20 @@ const normalized = value => value.replace(/\r\n?/g, '\n');
 const report = { at: new Date().toISOString(), base: base.href,
   sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   files: [], pages: [], errors: [] };
-const routes = ['', 'zh/', 'research/vpr/', 'zh/research/medical-image-analysis/',
-  'research/point-cloud-registration/', 'research/agent/', 'zh/research/agent/',
-  'projects/major-intel/', 'zh/projects/major-intel/', 'publications/tf-vpr/',
-  'blog/posts/tiger-generative-retrieval-reading/', 'resume/'];
+const locales = ['', 'zh/'];
+const routes = [
+  ...locales.flatMap(prefix => ['', 'research/', 'research/generative-recommendation/',
+    'research/point-cloud-registration/', 'projects/', 'projects/major-intel/',
+    'teaching/', 'publications/tf-vpr/', 'publications/synergistic-learning-active-learning/',
+    'resume/'].map(route => prefix + route)),
+  'research/vpr/', 'zh/research/medical-image-analysis/', 'blog/posts/tiger-generative-retrieval-reading/'
+];
+const moved = new Map(locales.flatMap(prefix => [
+  [prefix + 'research/agent/', prefix + 'projects/'],
+  [prefix + 'research/ai4edu/', prefix + 'teaching/'],
+  [prefix + 'research/generative-retrieval/', prefix + 'research/generative-recommendation/']
+]));
+const allRoutes = [...routes, ...moved.keys()];
 const browser = await chromium.launch();
 report.engine = browser.version();
 try {
@@ -27,25 +37,29 @@ try {
   report.expectedFingerprint = home.match(/[?&]v=([a-f0-9]+)/)?.[1];
   assert.ok(report.expectedFingerprint);
   const resources = ['site-tokens.css', 'site-nav.css', 'site-motion.js', 'site-motion.css',
-    'theme-init.js', 'site-data.js', 'assets/editorial.css', 'assets/alignment.js', 'assets/bunny.bin',
+    'theme-init.js', 'site-data.js', 'research-config.json', 'assets/editorial.css', 'assets/alignment.js', 'assets/bunny.bin',
+    'assets/landing.js', 'assets/job-example.css', 'assets/semantic-comparison.css', 'assets/portfolio-sections.css',
     'assets/fonts/newsreader-latin.woff2', 'assets/figures.js',
     'assets/figures.css', 'assets/project-story.js', 'assets/project-story.css',
     'assets/reading.css', 'assets/cv.css', 'blog/assets/blog.js', 'blog/assets/blog.css',
     'blog/assets/cover-drawings.js', 'sitemap.xml', '404.html'];
-  for (const file of [...routes.map(route => `${route}index.html`), ...resources]) {
+  for (const file of [...allRoutes.map(route => `${route}index.html`), ...resources]) {
     const url = new URL(file, base);
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
     const actual = Buffer.from(await response.arrayBuffer());
     const expected = await fs.readFile(path.join(artifact, file));
     const byteMatch = actual.equals(expected);
-    const isText = /\.(?:html|xml|css|js)$/.test(file);
+    const isText = /\.(?:html|xml|css|js|json)$/.test(file);
     const row = { file, status: response.status, actualHash: hash(actual), expectedHash: hash(expected),
       byteMatch, normalizedMatch: byteMatch || (isText && normalized(actual.toString()) === normalized(expected.toString())) };
     report.files.push(row);
     assert.equal(response.status, 200, file);
     assert.ok(row.normalizedMatch, `Hosted content differs: ${file}`);
+    if (moved.has(file.replace(/index\.html$/, ''))) {
+      assert.match(actual.toString(), /<meta name="robots" content="noindex,follow"/, file);
+    }
   }
-  for (const route of [...routes, 'missing-release-check/']) {
+  for (const route of [...allRoutes, 'missing-release-check/']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await context.newPage();
     const row = { route, consoleErrors: [], pageErrors: [], requests: [] };
@@ -54,11 +68,59 @@ try {
     page.on('console', message => { if (message.type() === 'error') row.consoleErrors.push(message.text()); });
     page.on('requestfailed', request => row.requests.push({ url: request.url(), failed: request.failure()?.errorText }));
     page.on('response', response => { if (response.status() >= 400) row.requests.push({ url: response.url(), status: response.status() }); });
-    const response = await page.goto(new URL(route, base).href, { waitUntil: 'networkidle', timeout: 45000 });
+    const response = await page.goto(new URL(route, base).href, { waitUntil: 'load', timeout: 45000 });
     row.status = response.status();
     assert.equal(row.status, route === 'missing-release-check/' ? 404 : 200);
+    if (moved.has(route)) {
+      await expect(page).toHaveURL(new URL(moved.get(route), base).href);
+      row.redirect = moved.get(route);
+    }
     await expect(page.locator('h1')).toBeVisible();
-    if (!route || route === 'zh/') {
+    await page.evaluate(() => document.fonts.ready);
+    const zh = route.startsWith('zh/');
+    const localRoute = route.replace(/^zh\//, '');
+    if (!localRoute) {
+      const recall = page.locator('[data-recall]');
+      await expect(recall).toHaveAttribute('data-ready', 'true');
+      await expect(page.locator('[data-alignment]')).toHaveCount(0);
+      for (const [id, results] of [[1, ['61.7%', '61.7%']], [2, ['57.1%', '57.6%']],
+        [3, ['57.4%', '57.7%']], [0, ['38.2%', '40.7%']]]) {
+        const setting = recall.locator(`[data-set="${id}"]`);
+        await setting.click();
+        await expect(setting).toHaveAttribute('aria-pressed', 'true');
+        await expect(recall.locator('[data-series]:visible .recall-bar strong')).toHaveText(results);
+      }
+      await expect(page.locator('[data-publication] a[href^="https://github.com/ddfs430/"]')).toHaveCount(2);
+      for (const destination of ['publications/tf-vpr/', 'projects/major-intel/', 'research/generative-recommendation/',
+        'research/point-cloud-registration/', 'teaching/', 'resume/']) {
+        const link = page.locator(`main a[href$="${destination}"]`).first();
+        await expect(link).toBeVisible();
+        assert.equal(await link.evaluate(a => a.href), new URL(route + destination, base).href);
+      }
+    }
+    if (!localRoute || localRoute === 'projects/') {
+      const example = page.locator('#practice [data-job-example]');
+      for (const [id, en, cn] of [['city', 'Keep both', '分别保留'], ['missing', 'Check the source', '暂不判断'],
+        ['url', 'Merge the two', '合并为一条']]) {
+        await example.locator(`[data-job-case="${id}"]`).check();
+        await expect(example.locator('[data-job-decision]:visible')).toHaveText(zh ? cn : en);
+      }
+    }
+    if (localRoute === 'projects/') {
+      await expect(page.locator('main [data-evidence-key]')).toHaveAttribute('data-evidence-key', 'repo:major-intel');
+    }
+    if (localRoute === 'research/') {
+      await expect(page.locator('.research-topic-link')).toHaveCount(4);
+      await expect(page.locator('.research-topic-link[href$="generative-recommendation/"]')).toBeVisible();
+    }
+    if (localRoute === 'research/generative-recommendation/') {
+      const comparison = page.locator('[data-semantic-comparison]');
+      for (const [id, gap] of [['toys', '0.0511'], ['musical', '0.0103'], ['sports', '0.0246']]) {
+        await comparison.locator(`[data-semantic-category="${id}"]`).check();
+        await expect(comparison.locator('[data-semantic-gap]:visible')).toHaveText(gap);
+      }
+    }
+    if (localRoute === 'research/point-cloud-registration/') {
       const alignment = page.locator('[data-alignment]');
       await expect(alignment).toHaveAttribute('data-ready', 'true');
       await expect(alignment.locator('input[type="range"]')).toBeVisible();
@@ -67,31 +129,31 @@ try {
       await expect(alignment.locator('output')).toHaveText('100%');
       await alignment.locator('button').click();
       await expect(alignment.locator('output')).toHaveText(initial);
-      for (const destination of ['publications/tf-vpr/', 'projects/major-intel/']) {
-        const link = page.locator(`main a[href$="${destination}"]`).first();
-        await expect(link).toBeVisible();
-        assert.equal(await link.evaluate(a => a.href), new URL(route + destination, base).href);
-      }
     }
     if (route.endsWith('projects/major-intel/')) {
       const story = page.locator('[data-major-story]');
       await story.locator('[data-story-next]').click();
       await expect(story.locator('[data-story-panel="2"]')).toBeVisible();
     }
-    if (route.includes('research/') && !route.endsWith('agent/')) {
+    if (/^research\/(?:vpr|medical-image-analysis|point-cloud-registration)\/$/.test(localRoute)) {
       const topic = route.split('/').at(-2);
       await expect(page.locator(`[data-research-figure="${topic}"][data-enhanced="true"]`)).toBeVisible();
     }
-    if (route.endsWith('research/agent/')) {
-      const directives = (await page.locator('meta[name="robots"]').getAttribute('content')).split(',').map(value => value.trim());
-      assert.ok(directives.includes('index') && directives.includes('follow'), route);
-      assert.ok(!directives.includes('noindex') && !directives.includes('nofollow'), route);
+    if (localRoute.startsWith('publications/')) {
+      await expect(page.locator('.role-note')).toContainText('ddfs430');
+    }
+    if (localRoute === 'teaching/') {
+      await expect(page.locator('main .lesson-link[hreflang="zh-CN"]')).toHaveCount(5);
+    }
+    if (localRoute === 'resume/') {
+      await expect(page.locator('main a[href*="github.io/university-island/"]')).toBeVisible();
     }
     if (route.includes('tiger-generative')) await expect(page.locator('.katex').first()).toBeVisible();
     if (route === 'missing-release-check/') {
       await page.locator('a[href="/wcx12/"]').first().click();
-      await expect(page.locator('.editorial-home [data-alignment]')).toBeVisible();
+      await expect(page.locator('.editorial-home [data-recall]')).toHaveAttribute('data-ready', 'true');
     }
+    await page.evaluate(() => window.scrollTo(0, 0));
     row.overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     assert.equal(row.overflow, false, route);
     await page.screenshot({ path: path.join(output, `${route.replaceAll('/', '-') || 'home'}-390.png`) });

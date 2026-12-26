@@ -15,7 +15,6 @@ import {
   createMarkdownRenderer,
   evidenceForTopic,
   evidenceHtml,
-  evidenceSections,
   hydrateResumeSource,
   personEntity,
   publicationCountSummary,
@@ -151,8 +150,8 @@ test('Chinese writing-system Markdown links directly to its own source', { skip:
   assert.ok(!rendered.includes(`href="${oldHref}"`));
 });
 
-test('TIGER variants map to one reading topic with no canvas or demo route', () => {
-  const topic = children.find((child) => child.id === 'generative-retrieval');
+test('TIGER variants map to one exploratory topic with explicit study limitations and no demo route', () => {
+  const topic = children.find((child) => child.id === 'generative-recommendation');
   assert.equal(topic?.animation, 'none');
   const tiger = posts.filter((post) => post.translationKey === 'tiger-semantic-id-codebook-capacity');
   assert.ok(tiger.every((post) => post.research.includes(topic.id)));
@@ -160,6 +159,14 @@ test('TIGER variants map to one reading topic with no canvas or demo route', () 
   if (reading) assert.ok(reading.research.includes(topic.id));
   for (const language of ['en', 'zh']) {
     const html = researchTopicBody(posts, topic, language, ctx);
+    if (tiger.length) {
+      assert.match(html, /id="figure"/);
+      assert.deepEqual([...html.matchAll(/data-semantic-category="([^"]+)"/g)].map(m => m[1]),
+        ['sports', 'toys', 'office', 'video', 'musical']);
+      assert.match(html, /data-semantic-panel="sports"[\s\S]*?0\.3070[\s\S]*?0\.2824[\s\S]*?0\.0246/);
+    }
+    assert.match(html, language === 'zh' ? /随机种子/ : /random seed/);
+    assert.match(html, /TIGER/);
     const evidence = evidenceForTopic(topic.id, posts, language);
     assert.ok(html.includes(`data-topic-tier="${classifyResearchTopic(topic, evidence).tier}"`));
     assert.doesNotMatch(html, /<canvas|research-demo-link|\/demo/);
@@ -177,24 +184,43 @@ test('TIGER variants map to one reading topic with no canvas or demo route', () 
   }
 });
 
-test('teaching repositories stay Exploring and are not labelled AI research results', () => {
-  const topic = children.find((child) => child.id === 'ai4edu');
-  const evidence = evidenceForTopic(topic.id, posts);
-  const teaching = evidence.filter((item) => item.type === 'SoftwareSourceCode');
-  for (const name of ['shuxuepeiyou', 'hlpp-crossword', 'tetrahedron-visualizer']) {
-    assert.ok(teaching.some((item) => item.value.name === name));
+test('teaching has its own page and does not count as research evidence', async () => {
+  assert.ok(!children.some(topic => topic.id === 'ai4edu'));
+  for (const prefix of ['', 'zh/']) {
+    const teaching = await fs.readFile(path.join(root, prefix + 'teaching/index.html'), 'utf8');
+    assert.match(teaching, /href="https:\/\/wcx12\.github\.io\/shuxuepeiyou\//);
+    assert.doesNotMatch(teaching, /data-evidence-type="ScholarlyArticle"|hlpp-crossword/);
   }
-  assert.equal(classifyResearchTopic(topic, teaching).tier, 'exploring');
-  const html = evidenceSections(ctx, teaching, 'en');
-  assert.match(html, /Related teaching practice/);
-  assert.match(html, /not AI education research results or validated learning outcomes/);
-  assert.doesNotMatch(html, /id="evidence-SoftwareSourceCode"/);
+  const researchRepos = children.flatMap(topic => evidenceForTopic(topic.id, posts))
+    .filter(item => item.type === 'SoftwareSourceCode').map(item => item.value.name);
+  assert.deepEqual(researchRepos, ['FusionTrack']);
+});
+
+test('the same explicitly fictional job examples are readable on the home and engineering pages', async () => {
+  for (const prefix of ['', 'zh/']) {
+    const pages = await Promise.all(['index.html', 'projects/index.html'].map(file => fs.readFile(path.join(root, prefix + file), 'utf8')));
+    assert.match(pages[0], /id="practice"/);
+    const [home, engineering] = pages.map(html => html.match(/<article\b[^>]*data-job-example[\s\S]*?<\/article>/)?.[0]);
+    assert.ok(home);
+    assert.equal(home, engineering);
+    assert.match(home, prefix ? /虚构/ : /fictional/);
+    const controls = [...home.matchAll(/<input\b[^>]*type="radio"[^>]*data-job-case="([^"]+)"[^>]*>/g)];
+    assert.deepEqual(controls.map(m => m[1]), ['url', 'city', 'missing']);
+    assert.deepEqual(controls.filter(m => /\bchecked\b/.test(m[0])).map(m => m[1]), ['url']);
+    assert.deepEqual([...home.matchAll(/data-job-panel="([^"]+)"/g)].map(m => m[1]), ['url', 'city', 'missing']);
+    const decisions = [...home.matchAll(/data-job-decision>([^<]+)</g)].map(m => m[1]);
+    assert.deepEqual(decisions, prefix ? ['合并为一条', '分别保留', '暂不判断'] : ['Merge the two', 'Keep both', 'Check the source']);
+  }
 });
 
 test('representative projects have real artifacts, stable anchors, setup links, and folded provenance', () => {
   const evidence = localRepos.map((value) => ({ type: 'SoftwareSourceCode', key: `repo:${value.name}`, value }));
   const selected = selectedProjectEvidence(evidence);
-  assert.deepEqual(selected.map((item) => item.value.name), ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']);
+  assert.deepEqual(selected.map((item) => item.value.name), ['major-intel']);
+  const [prototype] = selected;
+  for (const flag of ['archived', 'fork']) {
+    assert.deepEqual(selectedProjectEvidence([{ ...prototype, value: { ...prototype.value, [flag]: true } }]), []);
+  }
   for (const item of selected) {
     const html = evidenceHtml(ctx, item, 'en');
     assert.ok(html.includes(`id="project-${item.value.name}"`));
@@ -277,12 +303,13 @@ test('shared identity and demo modules are fingerprinted and copied into draft p
   const source = await fs.readFile(path.join(root, 'scripts/build-blog.mjs'), 'utf8');
   const fingerprint = source.slice(source.indexOf('async function computeAssetVersion('), source.indexOf('return hash.digest(', source.indexOf('async function computeAssetVersion(')));
   const scaffold = source.slice(source.indexOf('const scaffold = ['), source.indexOf('for (const relativePath of scaffold)'));
-  for (const filename of ['profile-data.js', 'site-motion.js', 'assets/alignment.js', 'assets/figures.js', 'assets/figures.css', 'assets/project-story.css', 'assets/project-story.js']) {
+  for (const filename of ['profile-data.js', 'site-motion.js', 'assets/landing.js', 'assets/job-example.css', 'assets/alignment.js', 'assets/figures.js', 'assets/figures.css', 'assets/project-story.css', 'assets/project-story.js']) {
     assert.ok(fingerprint.includes(`'${filename}'`), filename);
     assert.ok(scaffold.includes(`'${filename.split('/')[0]}'`), filename);
   }
   const shell = source.slice(source.indexOf('const shellText ='), source.indexOf('function hintHtml('));
-  assert.match(shell, /nav_blog: 'Blog'/);
-  assert.match(shell, /nav_profile: 'Resume'/);
-  assert.doesNotMatch(shell, /nav_blog: 'Writing'|nav_profile: 'Profile'/);
+  assert.match(shell, /nav_blog: 'Writing'/);
+  assert.match(shell, /nav_profile: 'About'/);
+  assert.match(shell, /nav_projects: 'Engineering'/);
+  assert.match(shell, /nav_teaching: 'Teaching'/);
 });

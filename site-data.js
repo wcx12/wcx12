@@ -112,9 +112,7 @@ export const localRepos = [
       "en": "Python package, MySQL retrieval tools, ingestion scripts, and tests. The core database is not public; the full evidence-update loop remains in development.",
       "zh": "提供 Python 包、MySQL 检索工具、数据入库脚本与测试。核心数据库未公开，完整证据更新闭环仍在开发中。"
     },
-    "interests": [
-      "agent"
-    ]
+    "interests": []
   },
   {
     "name": "FusionTrack",

@@ -34,7 +34,7 @@
   <meta property="article:author" content="https://wcx12.github.io/wcx12/zh/resume/" />
   <meta property="article:section" content="视觉地点识别" />
   <meta property="article:tag" content="视觉地点识别" />
-  <meta property="article:tag" content="视觉地点识别" />
+  <meta property="article:tag" content="TF-VPR · 第一作者论文" />
   <meta property="article:tag" content="Neurocomputing" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="TF-VPR: A novel benchmark for training-free visual place recognition（论文记录） | Chenxu Wang (wcx12)" />
@@ -44,12 +44,12 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=cbcd2d125ff3"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../content.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=cbcd2d125ff3" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=cbcd2d125ff3" />
+  <script src="../../../theme-init.js?v=2891cae426f3"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../content.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=2891cae426f3" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://wcx12.github.io/wcx12/zh/publications/tf-vpr/","url":"https://wcx12.github.io/wcx12/zh/publications/tf-vpr/","name":"TF-VPR: A novel benchmark for training-free visual place recognition（论文记录）","description":"利用冻结的视觉基础模型，结合图注意力与原型交叉注意力构建地点描述符，研究免任务训练的视觉地点识别。","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"},"mainEntity":{"@id":"https://doi.org/10.1016/j.neucom.2026.133399#article"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-publications-zh.png","width":1200,"height":630,"caption":"Chenxu Wang 论文与出版记录"}},{"@type":"ScholarlyArticle","@id":"https://doi.org/10.1016/j.neucom.2026.133399#article","headline":"TF-VPR: A novel benchmark for training-free visual place recognition","name":"TF-VPR: A novel benchmark for training-free visual place recognition","description":"利用冻结的视觉基础模型，结合图注意力与原型交叉注意力构建地点描述符，研究免任务训练的视觉地点识别。","url":"https://wcx12.github.io/wcx12/zh/publications/tf-vpr/","sameAs":"https://doi.org/10.1016/j.neucom.2026.133399","mainEntityOfPage":{"@type":"WebPage","@id":"https://wcx12.github.io/wcx12/zh/publications/tf-vpr/"},"inLanguage":"en","creativeWorkStatus":"Published","datePublished":"2026-06-07","author":[{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/","alternateName":"wcx12","email":"mailto:c2675668@gmail.com","identifier":{"@type":"PropertyValue","propertyID":"ORCID","value":"0009-0005-6139-4327","url":"https://orcid.org/0009-0005-6139-4327"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Beijing Institute of Technology"},"homeLocation":{"@type":"Place","name":"Shenzhen, China"},"sameAs":["https://github.com/wcx12","https://orcid.org/0009-0005-6139-4327"]},{"@type":"Person","name":"Qingtong Meng"},{"@type":"Person","name":"Bonan Zhang"},{"@type":"Person","name":"Fusen Guo"}],"isPartOf":{"@type":"PublicationVolume","volumeNumber":"681","datePublished":"2026-06-07","isPartOf":{"@type":"Periodical","name":"Neurocomputing","issn":"0925-2312","publisher":{"@type":"Organization","name":"Elsevier BV"}}},"publisher":{"@type":"Organization","name":"Elsevier BV"},"pagination":"133399","license":"https://creativecommons.org/licenses/by/4.0/","isAccessibleForFree":true,"identifier":{"@type":"PropertyValue","propertyID":"DOI","value":"10.1016/j.neucom.2026.133399","url":"https://doi.org/10.1016/j.neucom.2026.133399"},"subjectOf":{"@type":"SoftwareSourceCode","name":"TF-VPR: A novel benchmark for training-free visual place recognition official implementation","url":"https://github.com/ddfs430/TF-VPR","codeRepository":"https://github.com/ddfs430/TF-VPR"},"about":{"@type":"DefinedTerm","termCode":"vpr","name":"视觉地点识别","url":"https://wcx12.github.io/wcx12/zh/research/vpr/"}}]}</script>
 <meta name="citation_title" content="TF-VPR: A novel benchmark for training-free visual place recognition" />
   <meta name="citation_author" content="Chenxu Wang" />
@@ -65,10 +65,13 @@
   <meta name="citation_publisher" content="Elsevier BV" />
   <meta name="citation_language" content="en" />
   <meta name="citation_abstract_html_url" content="https://wcx12.github.io/wcx12/zh/publications/tf-vpr/" />
-  <link rel="stylesheet" href="../../../assets/editorial.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=2891cae426f3" />
 
 
-  <link rel="stylesheet" href="../../../assets/figures.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../assets/figures.css?v=2891cae426f3" />
+
+
+  <link rel="stylesheet" href="../../../assets/portfolio-sections.css?v=2891cae426f3" />
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
 </head>
 <body class="blog-body editorial-content">
@@ -79,11 +82,11 @@
     <details class="site-menu blog-menu" open>
       <summary class="site-menu-toggle blog-menu-toggle" aria-controls="blogSiteNav">菜单</summary>
       <nav id="blogSiteNav" class="site-navigation blog-nav" aria-label="主导航">
-        <a class="site-nav-link" data-site-section="research" href="../../research/">研究</a>
-        <a class="site-nav-link" data-site-section="projects" href="../../projects/">项目</a>
-        <a class="site-nav-link" data-site-section="publications" href="../" aria-current="location">论文</a>
-        <a class="site-nav-link" data-site-section="writing" href="../../../blog/">博客</a>
-        <a class="site-nav-link" data-site-section="profile" href="../../resume/">履历</a>
+        <a class="site-nav-link" data-site-section="research" href="../../research/" aria-current="location">研究</a>
+        <a class="site-nav-link" data-site-section="projects" href="../../projects/">工程</a>
+        <a class="site-nav-link" data-site-section="writing" href="../../../blog/">写作</a>
+        <a class="site-nav-link" data-site-section="teaching" href="../../teaching/">教学</a>
+        <a class="site-nav-link" data-site-section="profile" href="../../resume/">关于我</a>
         <select id="blogThemeSelect" class="site-theme" aria-label="页面色调"><option value="neon">默认</option><option value="warm">暖色</option><option value="mono">黑白极简</option></select>
         <a id="blogLangLink" class="blog-nav-button" href="../../../publications/tf-vpr/" hreflang="en" lang="en" title="View this page in English">EN</a>
       </nav>
@@ -104,6 +107,7 @@
           <a class="btn btn-outline" href="../">全部论文</a>
         </div>
       </header>
+      <p class="role-note" data-portfolio-section><strong>第一作者</strong> 我参与研究构思、方法设计、数据整理和定量分析，撰写论文初稿。 论文中的软件开发由合作者负责，配套代码由 ddfs430 托管。</p>
       <figure class="ref-figure" id="figure" data-research-figure="vpr" lang="zh-CN">
 
     <figcaption>第一次检索就找对地点的概率有多高？</figcaption>
@@ -176,12 +180,14 @@
     <nav aria-label="个人资料链接">
       <a href="../../">主页</a>
       <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12">网站源码</a>
       <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="查看 ORCID 记录 0009-0005-6139-4327">ORCID</a>
     </nav>
   </footer>
 
-  <script type="module" src="../../../assets/figures.js?v=cbcd2d125ff3"></script>
-  <script type="module" src="../../../blog/assets/blog.js?v=cbcd2d125ff3"></script>
-  <script type="module" src="../../../site-motion.js?v=cbcd2d125ff3"></script>
+  <script type="module" src="../../../assets/figures.js?v=2891cae426f3"></script>
+
+  <script type="module" src="../../../blog/assets/blog.js?v=2891cae426f3"></script>
+  <script type="module" src="../../../site-motion.js?v=2891cae426f3"></script>
 </body>
 </html>

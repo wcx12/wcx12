@@ -4,17 +4,50 @@ import AxeBuilder from '@axe-core/playwright';
 for (const prefix of ['', 'zh/']) {
   const language = prefix ? 'zh' : 'en';
 
-  test(`home is a readable article with direct work links and a keyboard-operable figure (${language})`, async ({ page }, info) => {
+  test(`home leads to the cited work and compares matched descriptors by keyboard (${language})`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(prefix || './');
     await expect(page.locator('body.editorial-home')).toBeVisible();
     await expect(page.locator('main h1')).toHaveCount(1);
-    for (const path of ['projects/major-intel/', 'publications/tf-vpr/', 'research/point-cloud-registration/', 'blog/posts/tiger-generative-retrieval-reading/']) {
+    const notes = 'blog/posts/tiger-semantic-id-codebook-capacity' + (prefix ? '/' : '-en/');
+    for (const path of ['projects/major-intel/', 'publications/tf-vpr/', 'research/point-cloud-registration/', 'research/generative-recommendation/', 'teaching/', notes]) {
       const link = page.locator(`main a[href$="${path}"]`).first();
       await expect(link).toBeVisible();
       expect(await link.evaluate(node => new URL(node.href).pathname)).toBe('/wcx12/' + (path.startsWith('blog/') ? '' : prefix) + path);
     }
+    const papers = page.locator('.paper-row[data-publication]');
+    await expect(papers).toHaveCount(2);
+    for (const paper of await papers.all()) {
+      await expect(paper).toContainText(prefix ? '第一作者' : 'First author');
+      await expect(paper.locator('a[href^="https://github.com/ddfs430/"]')).toContainText('ddfs430');
+    }
+    const figure = page.locator('[data-recall]');
+    await expect(figure).toContainText('17 × 768');
+    await expect(figure.locator('a[href*="10.1016/j.neucom.2026.133399"]')).toBeVisible();
+    await expect(figure.locator('[data-set="0"]')).toHaveAttribute('aria-pressed', 'true');
+    for (const [id, before, after, summary] of [
+      [1, '61.7%', '61.7%', '61.7%'], [2, '57.1%', '57.6%', '0.5'],
+      [3, '57.4%', '57.7%', '0.3'], [0, '38.2%', '40.7%', '2.5']
+    ]) {
+      const button = figure.locator(`[data-set="${id}"]`);
+      await button.press(id % 2 ? 'Space' : 'Enter');
+      await expect(button).toBeFocused();
+      await expect(button).toHaveAttribute('aria-pressed', 'true');
+      await expect(figure.locator('[data-set][aria-pressed="true"]')).toHaveCount(1);
+      const series = figure.locator('[data-series]:visible');
+      await expect(series).toHaveAttribute('data-series', String(id));
+      await expect(series.locator('.recall-bar strong')).toHaveText([before, after]);
+      expect(await series.locator('.recall-track i').evaluateAll(bars => bars.map(bar => bar.style.width))).toEqual([before, after]);
+      await expect(series.locator('[data-delta]')).toContainText(summary);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test(`the registration topic lets readers align the same scan by keyboard (${language})`, async ({ page }, info) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(prefix + 'research/point-cloud-registration/');
     const figure = page.locator('[data-alignment]');
     const slider = figure.getByRole('slider');
     await expect(slider).toHaveAccessibleName(/.+/);
@@ -54,9 +87,32 @@ for (const prefix of ['', 'zh/']) {
     expect(errors).toEqual([]);
   });
 
+  test(`fictional listings distinguish a new address, another opening and missing evidence (${language})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 });
+    for (const path of [prefix || './', prefix + 'projects/']) {
+      await page.goto(path);
+      const example = page.locator('[data-job-example]');
+      const option = name => example.locator(`[data-job-case="${name}"]`);
+      const outcome = async (name, decision) => {
+        await expect(option(name)).toBeChecked();
+        const visible = example.locator('[data-job-panel]:visible');
+        await expect(visible).toHaveAttribute('data-job-panel', name);
+        await expect(visible.locator('[data-job-decision]')).toHaveText(decision);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      };
+      await outcome('url', prefix ? '合并为一条' : 'Merge the two');
+      await option('url').press('ArrowRight');
+      await outcome('city', prefix ? '分别保留' : 'Keep both');
+      await expect(example.locator('[data-job-panel]:visible')).toContainText('Q-26');
+      await option('missing').check();
+      await outcome('missing', prefix ? '暂不判断' : 'Check the source');
+    }
+  });
+
   test(`home and project figure reflow across themes without cropped controls (${language})`, async ({ page }, info) => {
     await page.goto(prefix || './');
-    const figure = page.locator('[data-alignment]');
+    const figure = page.locator('[data-recall]');
+    const jobs = page.locator('#practice [data-job-example]');
     for (const theme of ['neon', 'warm', 'mono']) {
       await page.setViewportSize({ width: 1440, height: 1000 });
       await page.locator('#blogThemeSelect').selectOption(theme);
@@ -65,7 +121,9 @@ for (const prefix of ['', 'zh/']) {
         await page.setViewportSize({ width, height: 844 });
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         expect(await figure.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
-        await expect(figure.getByRole('slider')).toBeVisible();
+        await expect(figure.locator('[data-set]:visible')).toHaveCount(4);
+        expect(await jobs.evaluate(node => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+        await expect(jobs.getByRole('radio')).toHaveCount(3);
         if ([1440, 390].includes(width)) {
           await page.screenshot({ path: info.outputPath(`home-${language}-${theme}-${width}.png`), fullPage: true });
         }
@@ -79,22 +137,40 @@ for (const prefix of ['', 'zh/']) {
 
   test(`homepage figure is accessible under reduced motion in ${language}`, async ({ page }) => {
     await page.goto(prefix || './');
-    const { violations } = await new AxeBuilder({ page }).include('[data-alignment]')
+    const { violations } = await new AxeBuilder({ page }).include('[data-recall], [data-job-example]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(violations).toEqual([]);
+    await page.goto(prefix + 'research/point-cloud-registration/');
+    await expect(page.locator('[data-alignment] input')).toBeVisible();
+    const alignment = await new AxeBuilder({ page }).include('[data-alignment]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(alignment.violations).toEqual([]);
   });
 }
 
-test('home still shows the figure and links to the research if its optional module fails', async ({ page }) => {
+test('home leaves all four benchmark comparisons readable if the enhancement fails', async ({ page }) => {
+  await page.route('**/assets/landing.js*', route => route.abort());
+  await page.goto('./');
+  const figure = page.locator('[data-recall]');
+  await expect(figure.locator('[data-set]:visible')).toHaveCount(0);
+  await expect(figure.locator('[data-series]:visible')).toHaveCount(1);
+  await figure.locator('details[data-recall-all] summary').press('Enter');
+  await expect(figure.locator('[data-series]:visible')).toHaveCount(4);
+  await expect(figure.locator('[data-series="3"] [data-delta]')).toContainText('MSLS-val');
+});
+
+test('the registration topic retains the static scan if its optional module fails', async ({ page }) => {
   let blocked = false;
   await page.route('**/assets/alignment.js*', route => { blocked = true; return route.abort(); });
   await page.goto('./');
-  expect(blocked).toBe(true);
-  await expect(page.locator('[data-alignment] canvas')).toBeVisible();
-  await expect(page.locator('[data-alignment] input')).not.toBeVisible();
+  expect(blocked).toBe(false);
   await expect(page.locator('main a[href$="research/point-cloud-registration/"]').first()).toBeVisible();
   await page.locator('main a[href$="research/point-cloud-registration/"]').first().click();
   await expect(page).toHaveURL(/research\/point-cloud-registration\/$/);
+  await page.waitForLoadState();
+  expect(blocked).toBe(true);
+  await expect(page.locator('[data-alignment] canvas')).toBeVisible();
+  await expect(page.locator('[data-alignment] input')).not.toBeVisible();
   await expect(page.locator('[data-research-figure="point-cloud-registration"]')).toBeVisible();
 });
 
@@ -107,10 +183,10 @@ test('a delayed scan does not push the selected work below the reading position'
     await route.continue();
   });
   const request = page.waitForRequest('**/assets/bunny.bin*');
-  await page.goto('./', { waitUntil: 'domcontentloaded' });
+  await page.goto('research/point-cloud-registration/', { waitUntil: 'domcontentloaded' });
   await request;
   await page.evaluate(() => document.fonts.ready);
-  const link = page.locator('main a[href$="publications/tf-vpr/"]').first();
+  const link = page.locator('#project-FusionTrack h3');
   const position = () => link.evaluate(node => node.getBoundingClientRect().top + scrollY);
   const before = await position();
   release();
@@ -118,15 +194,16 @@ test('a delayed scan does not push the selected work below the reading position'
   expect(Math.abs(await position() - before)).toBeLessThan(2);
 });
 
-test('project anchors survive locale changes and island destinations use the right language', async ({ page }) => {
+test('project anchors survive locale changes and exclude unrelated repositories', async ({ page }) => {
   await page.goto('projects/#project-major-intel');
   for (const prefix of ['', 'zh/']) {
     const url = new URL(page.url());
     expect(url.pathname + url.hash).toBe('/wcx12/' + prefix + 'projects/#project-major-intel');
     const project = page.locator('#project-major-intel');
     await expect(project.locator('h3')).toBeInViewport();
-    const island = page.locator('#project-university-island a[href*="github.io/university-island/"]');
-    await expect(island).toHaveAttribute('href', 'https://wcx12.github.io/university-island/' + (prefix ? 'zh/index.html' : ''));
+    await expect(page.locator('main [data-job-example]')).toHaveCount(1);
+    await expect(page.locator('main [id^="project-"][data-evidence-type="SoftwareSourceCode"]')).toHaveCount(1);
+    await expect(page.locator('main a[href*="university-island"], main a[href*="TrendRadar"]')).toHaveCount(0);
     if (prefix === '') {
       await page.locator('#blogLangLink').click();
       await expect(page).toHaveURL(/zh\/projects\/#project-major-intel$/);

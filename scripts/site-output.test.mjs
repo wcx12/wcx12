@@ -16,8 +16,6 @@ import {
   REPOSITORY_STAGE_LABELS,
   assignedResearchIds,
   classifyResearchTopic,
-  compareRepositoriesByRelevance,
-  compareResearchTopics,
   publicationStatusKey,
   publicationStatusLabel,
   repositoryStageKey,
@@ -54,6 +52,7 @@ function projectsRoute(language) {
 
 const staticRoutes = ['en', 'zh'].flatMap((language) => [
   resumeRoute(language),
+  language === 'zh' ? 'zh/teaching/' : 'teaching/',
   researchRoute(language),
   ...researchChildren.map((child) => researchRoute(language, `${child.id}/`)),
   projectsRoute(language),
@@ -195,6 +194,13 @@ async function expectedAssetVersion() {
     'site-data.js',
     'profile-data.js',
     'scripts/landing.mjs',
+    'scripts/job-example.mjs',
+    'scripts/semantic-comparison.mjs',
+    'scripts/portfolio-sections.mjs',
+    'assets/job-example.css',
+    'assets/semantic-comparison.css',
+    'assets/portfolio-sections.css',
+    'assets/landing.js',
     'scripts/research-figures.mjs',
     'scripts/project-story.mjs',
     'assets/alignment.js',
@@ -249,7 +255,7 @@ test('site build protects generated output with rollback before destructive work
   assert.ok(backupIndex >= 0, 'build must create a generated-site backup');
   assert.ok(clearIndex > backupIndex, 'backup must complete before generated directories are cleared');
   assert.match(mainSource, /catch \(buildError\)[\s\S]*?await restoreGeneratedSite\(backup\)/);
-  assert.match(source, /const generatedDirectories = \['blog', 'projects', 'resume', 'research', 'publications', 'zh'\]/);
+  assert.match(source, /const generatedDirectories = \['blog', 'projects', 'resume', 'research', 'publications', 'teaching', 'zh'\]/);
   assert.match(source, /'blog-src\/assets\/blog\.css'[\s\S]*?'node_modules\/katex\/dist\/katex\.min\.css'/);
 });
 
@@ -300,9 +306,9 @@ test('shared content navigation keeps visible labels in accessible names', async
     assert.ok(siteNav, `${relativePath}: missing shared navigation`);
     assert.doesNotMatch(siteNav, /<a\b[^>]*aria-label=/, `${relativePath}: visible nav links must name themselves`);
     if (!relativePath.startsWith('zh/')) {
-      assert.match(siteNav, />Blog<\/a>/, `${relativePath}: blog navigation label drifted`);
-      assert.match(siteNav, />Resume<\/a>/, `${relativePath}: resume navigation label drifted`);
-      assert.doesNotMatch(siteNav, />(?:Writing|Profile)<\/a>/);
+      assert.match(siteNav, />Writing<\/a>/, `${relativePath}: blog navigation label drifted`);
+      assert.match(siteNav, />About<\/a>/, `${relativePath}: resume navigation label drifted`);
+      assert.doesNotMatch(siteNav, />(?:Blog|Resume|Profile)<\/a>/);
     }
     assert.doesNotMatch(siteNav.match(/<a id="blogLangLink"[\s\S]*?<\/a>/)?.[0] || '', /aria-label=/);
   }
@@ -333,6 +339,7 @@ test('all generated local links and assets resolve inside the published tree', a
     path.join(rootDir, '404.html'),
     path.join(rootDir, 'resume', 'index.html'),
     ...await walk(path.join(rootDir, 'research'), (file) => file.endsWith('.html')),
+    ...await walk(path.join(rootDir, 'teaching'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'projects'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'publications'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'zh'), (file) => file.endsWith('.html')),
@@ -500,6 +507,9 @@ test('editorial styles are shared and page-specific reading assets are scoped to
       ['reading.css', relative.startsWith('blog/') && !relative.startsWith('blog/drafts/')],
       ['cv.css', /^(?:zh\/)?resume\//.test(relative)],
       ['project-story.css', /^(?:zh\/)?projects\/major-intel\//.test(relative)],
+      ['job-example.css', source.includes('data-job-example')],
+      ['semantic-comparison.css', source.includes('data-semantic-comparison')],
+      ['portfolio-sections.css', source.includes('data-portfolio-section')],
       ['figures.css', source.includes('data-research-figure=')]
     ];
     for (const [asset, expected] of scopedAssets) {
@@ -1046,7 +1056,7 @@ test('bundled post media is copied, fingerprinted, and rendered accessibly', { s
   const version = createHash('sha256').update(source).digest('hex').slice(0, 12);
   assert.match(article, new RegExp(`src="media/publishing-flow\\.png\\?v=${version}"`));
   assert.match(article, /publishing-flow\.png[^>]+alt="[^"]+"[^>]+width="1200"[^>]+height="460"[^>]+loading="lazy"[^>]+decoding="async"[^>]+referrerpolicy="no-referrer"/);
-  assert.match(article, /href="\.\.\/\.\.\/"[^>]*aria-current="location"[^>]*>Blog<\/a>/);
+  assert.match(article, /href="\.\.\/\.\.\/"[^>]*aria-current="location"[^>]*>Writing<\/a>/);
   assert.match(article, /Content-Security-Policy[^>]+img-src 'self' data:; connect-src 'self'/);
   assert.doesNotMatch(article, /Content-Security-Policy[^>]+img-src[^>]+https:/);
   assert.match(article, /<meta property="article:author" content="https:\/\/wcx12\.github\.io\/wcx12\/" \/>/);
@@ -1057,16 +1067,18 @@ test('bundled post media is copied, fingerprinted, and rendered accessibly', { s
 });
 
 test('all configured fixed-language portfolio routes exist without stale generated HTML', async () => {
-  assert.equal(staticRoutes.length, 2 * (researchChildren.length + staticPublications.length + 5), 'fixed routes must follow the research, project and publication configuration');
+  assert.equal(staticRoutes.length, 2 * (researchChildren.length + staticPublications.length + 6), 'fixed routes must follow the research, project and publication configuration');
   const generated = [
     ...await walk(path.join(rootDir, 'resume'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'research'), (file) => file.endsWith('.html')),
+    ...await walk(path.join(rootDir, 'teaching'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'projects'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'publications'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'zh'), (file) => file.endsWith('.html'))
   ].map((file) => path.relative(rootDir, file).replace(/\\/g, '/')).sort();
   const expected = [
     'zh/index.html',
+    ...['', 'zh/'].flatMap(prefix => ['agent', 'ai4edu', 'generative-retrieval'].map(old => prefix + 'research/' + old + '/index.html')),
     ...staticRouteFiles.map((file) => path.relative(rootDir, file).replace(/\\/g, '/'))
   ].sort();
   assert.deepEqual(generated, expected, 'generated static route set must include the Chinese homepage and follow research-config.json exactly');
@@ -1132,10 +1144,10 @@ test('machine stage and publication status keys match canonical bilingual labels
 
 test('research JSON-LD follows configured topics and visible evidence exactly', async () => {
   for (const language of ['en', 'zh']) {
-    const rankedTopics = researchChildren.map((child, configIndex) => {
+    const rankedTopics = researchChildren.map(child => {
       const evidence = expectedTopicEvidence(child, language);
-      return { child, evidence, configIndex, classification: classifyResearchTopic(child, evidence, { profileAuthor: SITE.author }) };
-    }).sort(compareResearchTopics);
+      return { child, evidence, classification: classifyResearchTopic(child, evidence, { profileAuthor: SITE.author }) };
+    });
     const indexRoute = researchRoute(language);
     const indexSource = await fs.readFile(path.join(rootDir, indexRoute, 'index.html'), 'utf8');
     const indexMetadata = jsonLdFor(indexSource);
@@ -1147,8 +1159,9 @@ test('research JSON-LD follows configured topics and visible evidence exactly', 
     assert.deepEqual(topics.itemListElement.map((entry) => entry.item.termCode), rankedTopics.map(({ child }) => child.id));
     assert.deepEqual(topics.itemListElement.map((entry) => entry.item.termCode).sort(), researchChildren.map((child) => child.id).sort());
     assert.ok(topics.itemListElement.every((entry) => entry.item['@type'] === 'DefinedTerm'));
-    assert.match(indexSource, new RegExp(language === 'zh' ? '论文与实验' : 'Studies and experiments'));
-    assert.match(indexSource, new RegExp(language === 'zh' ? '探索中' : '>Exploring<'));
+    for (const domain of researchConfig.interests) {
+      assert.ok(indexSource.includes('>' + escapeHtml(domain.label[language]) + '</h2>'));
+    }
     for (const { child, classification } of rankedTopics) {
       const title = (child.title[language] || child.title.en).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       assert.match(
@@ -1223,10 +1236,13 @@ test('research JSON-LD follows configured topics and visible evidence exactly', 
           assert.match(article, new RegExp(`<dt>${language === 'zh' ? '许可证' : 'License'}<\\/dt>`), `${route}: visible project license status is missing`);
         }
       }
-      if (child.id === 'ai4edu') {
-        assert.match(source, /data-topic-tier="exploring"/);
-        assert.match(source, language === 'zh' ? /相关教学实践/ : /Related teaching practice/);
-        assert.match(source, language === 'zh' ? /不代表 AI 教育研究成果或已验证的学习效果/ : /not AI education research results or validated learning outcomes/);
+      if (child.id === 'generative-recommendation') {
+        const experiment = expectedEvidence.find(item => item.value.translationKey === 'tiger-semantic-id-codebook-capacity');
+        assert.equal(source.includes('data-semantic-comparison'), Boolean(experiment));
+        if (experiment) {
+          assert.equal(matches(source, /data-semantic-category="/g).length, 5);
+          assert.ok(source.includes('/blog/posts/' + experiment.value.slug + '/'));
+        }
       }
     }
   }
@@ -1383,23 +1399,8 @@ test('homepage language mirrors are self-canonical and mutually discoverable', a
   }
 });
 
-test('project indexes lead with selected artifacts and retain every repository with provenance', async () => {
-  const expectedNames = localRepos.map((repo) => repo.name).sort();
-  const rankingOptions = {
-    repoAssignments: researchConfig.repoAssignments,
-    validTopicIds: researchChildren.map((child) => child.id)
-  };
-  const expectedOrder = [...localRepos]
-    .sort((left, right) => compareRepositoriesByRelevance(left, right, rankingOptions))
-    .map((repo) => repo.name);
-  const selected = ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']
-    .filter((name) => localRepos.some((repo) => repo.name === name && !repo.fork && !repo.archived));
-  const expectedResearch = expectedOrder.filter((name) => !selected.includes(name) && assignedResearchIds(
-    localRepos.find((repo) => repo.name === name),
-    rankingOptions.repoAssignments,
-    rankingOptions.validTopicIds
-  ).length);
-  const expectedOther = expectedOrder.filter((name) => !selected.includes(name) && !expectedResearch.includes(name));
+test('the engineering index only includes reviewed artifacts, with no implicit software attribution', async () => {
+  const selected = localRepos.filter(repo => repo.name === 'major-intel' && !repo.fork && !repo.archived).map(repo => repo.name);
   for (const language of ['en', 'zh']) {
     const route = projectsRoute(language);
     const source = await fs.readFile(path.join(rootDir, route, 'index.html'), 'utf8');
@@ -1408,23 +1409,12 @@ test('project indexes lead with selected artifacts and retain every repository w
     const list = graphNode(metadata, 'ItemList');
     assert.ok(page, `${route}: missing CollectionPage`);
     assert.equal(page.mainEntity['@id'], `${SITE.url}/${route}#projects`);
-    assert.equal(list.numberOfItems, localRepos.length);
-    assert.equal(list.itemListElement.length, localRepos.length);
-    assert.deepEqual(list.itemListElement.map((item) => item.name), expectedOrder, `${route}: JSON-LD must lead with research-relevant work`);
-    assert.deepEqual(list.itemListElement.map((item) => item.name).sort(), expectedNames);
+    assert.equal(list.numberOfItems, selected.length);
+    assert.deepEqual(list.itemListElement.map(item => item.name), selected);
     const visibleOrder = matches(source, /data-evidence-key="repo:([^"]+)"/g).map(([, name]) => name);
-    assert.deepEqual(visibleOrder, [...selected, ...expectedResearch, ...expectedOther], `${route}: selected projects must lead, followed by ranked research and other work`);
-    assert.equal(new Set(visibleOrder).size, localRepos.length, `${route}: repositories must appear exactly once`);
-    assert.deepEqual([...visibleOrder].sort(), expectedNames, `${route}: no public repository may be dropped`);
-    const selectedGroup = source.match(/<section class="research-section project-evidence-group" data-project-tier="selected"[\s\S]*?<\/section>/)?.[0] || '';
-    const researchGroup = source.match(/<section class="research-section project-evidence-group" data-project-tier="research-linked"[\s\S]*?<\/section>/)?.[0] || '';
-    const otherGroup = source.match(/<section class="research-section project-evidence-group" data-project-tier="other-public-work"[\s\S]*?<\/section>/)?.[0] || '';
-    assert.deepEqual(matches(selectedGroup, /data-evidence-key="repo:([^"]+)"/g).map(([, name]) => name), selected);
-    assert.deepEqual(matches(researchGroup, /data-evidence-key="repo:([^"]+)"/g).map(([, name]) => name), expectedResearch);
-    assert.deepEqual(matches(otherGroup, /data-evidence-key="repo:([^"]+)"/g).map(([, name]) => name), expectedOther);
-    assert.match(selectedGroup, new RegExp(language === 'zh' ? '代表项目' : 'Selected projects'));
-    if (expectedResearch.length) assert.match(researchGroup, new RegExp(language === 'zh' ? '其它研究与教学项目' : 'More research and teaching projects'));
-    assert.match(otherGroup, new RegExp(language === 'zh' ? '其它公开工作' : 'Other public work'));
+    assert.deepEqual(visibleOrder, selected);
+    assert.match(source, /data-job-example/);
+    assert.doesNotMatch(source, /other-public-work|research-linked|TrendRadar|tetrahedron-visualizer|university-island/);
     for (const item of list.itemListElement) {
       const repo = localRepos.find((entry) => entry.name === item.name);
       const expectedDescription = language === 'zh' ? (repo.descriptionZh || repo.description) : repo.description;
@@ -1446,15 +1436,7 @@ test('project indexes lead with selected artifacts and retain every repository w
       assert.equal(item['@type'], expectedRepositorySchemaType(repo), `${route}: wrong schema type for ${repo.name}`);
       assert.equal(item.description, expectedDescription, `${route}: localized description drifted for ${repo.name}`);
       assert.equal(item.creativeWorkStatus, repositoryStageLabel(repo, language));
-      if (repo.fork) {
-        assert.equal(item.author, undefined, `${route}: fork must not claim the profile owner as author`);
-        assert.equal(item.isBasedOn?.url, repo.source.html_url, `${route}: fork is missing upstream attribution`);
-        assert.equal(item.isBasedOn?.codeRepository, repo.source.html_url, `${route}: fork upstream repository is incomplete`);
-        assert.match(record, new RegExp(`href="${repo.source.html_url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`), `${route}: fork needs a visible upstream link`);
-      } else {
-        assert.equal(item.author?.name, SITE.author, `${route}: original work is missing its author`);
-      }
-      if (item['@type'] === 'LearningResource') assert.equal(item.educationalUse, 'instruction');
+      assert.equal(item.author, undefined, 'Do not infer software authorship from repository ownership');
       const expectedLicense = repo.license_spdx ? `https://spdx.org/licenses/${encodeURIComponent(repo.license_spdx)}.html` : undefined;
       assert.equal(item.license, expectedLicense, `${route}: license metadata drifted for ${repo.name}`);
       assert.ok(record.includes(escapeHtml(repo.license_spdx || (language === 'zh' ? '未声明仓库许可证' : 'No repository license declared'))));
@@ -1631,6 +1613,7 @@ test('sitemap covers every configured fixed-language route', async () => {
       : topicEvidenceScore(child.id) >= 2;
   const indexableRoutes = ['en', 'zh'].flatMap((language) => [
     resumeRoute(language),
+    language === 'zh' ? 'zh/teaching/' : 'teaching/',
     researchRoute(language),
     ...researchChildren.filter(topicIsIndexable).map((child) => researchRoute(language, `${child.id}/`)),
     projectsRoute(language),
@@ -1683,7 +1666,7 @@ test('sitemap covers every configured fixed-language route', async () => {
     return Number.isFinite(time) && new Date(time).toISOString().startsWith(day) ? day : '';
   };
   const latestDate = (values) => values.map(validDate).filter(Boolean).sort().at(-1) || '';
-  const latestProjectDate = latestDate(localRepos.map((repo) => repo.updated_at || repo.pushed_at));
+  const latestProjectDate = validDate(localRepos.find(repo => repo.name === 'major-intel')?.updated_at);
   const latestPublicationDate = latestDate(staticPublications.map((publication) => publication.updated_at));
   const latestPostDate = latestDate(discoveryPosts.map((post) => post.updated || post.date));
   const topicDates = researchChildren.map((child) => {
@@ -1830,7 +1813,7 @@ test('scheduled publishing builds before validating generated output', async () 
   assert.match(source, /run: node scripts\/sync-github-repos\.mjs/);
   assert.match(source, /if: steps\.repository_sync\.outcome == 'failure'/);
   assert.match(source, /building from the last committed snapshot/);
-  assert.match(source, /git add site-data\.js index\.html blog research projects publications zh resume/);
+  assert.match(source, /git add site-data\.js index\.html blog research projects publications teaching zh resume/);
   assert.match(source, /persist-credentials: false/);
   assert.match(source, /GH_TOKEN: \$\{\{ github\.token \}\}/);
   assert.match(source, /pages: write/);
@@ -1847,7 +1830,7 @@ test('scheduled publishing builds before validating generated output', async () 
   const quality = await fs.readFile(path.join(rootDir, '.github', 'workflows', 'quality.yml'), 'utf8');
   assert.match(quality, /- name: Validate rebuilt site\s*\n\s*run: npm run validate/);
   assert.match(quality, /npm run package:pages && npm run test:pages/);
-  assert.match(quality, /git diff --exit-code -- index\.html blog research projects publications zh resume/);
+  assert.match(quality, /git diff --exit-code -- index\.html blog research projects publications teaching zh resume/);
 });
 
 test('research mapping workflow validates, rebuilds, and commits to the protected default branch', async () => {
@@ -1873,7 +1856,7 @@ test('research mapping workflow validates, rebuilds, and commits to the protecte
   assert.ok(sync < validate && validate < build && build < generatedValidation && generatedValidation < packageArtifact);
   assert.ok(packageArtifact < uploadArtifact && uploadArtifact < commit && commit < deployArtifact);
   assert.ok(validate < workflow.indexOf('GH_TOKEN: ${{ github.token }}'));
-  assert.match(workflow, /git add research-config\.json index\.html blog research projects publications zh resume publications\.md rss\.xml sitemap\.xml package-lock\.json/);
+  assert.match(workflow, /git add research-config\.json index\.html blog research projects publications teaching zh resume publications\.md rss\.xml sitemap\.xml package-lock\.json/);
   assert.match(workflow, /actions\/configure-pages@[a-f0-9]{40}/);
   assert.match(workflow, /actions\/upload-pages-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /actions\/deploy-pages@[a-f0-9]{40}/);

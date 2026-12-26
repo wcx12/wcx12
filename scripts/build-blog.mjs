@@ -1,5 +1,8 @@
 import fs from 'node:fs/promises';
 import { renderSiteHeader } from './site-navigation.mjs';
+import { renderJobExample } from './job-example.mjs';
+import { renderSemanticComparison } from './semantic-comparison.mjs';
+import { teachingBody, pointCloudStudy, contributionNote } from './portfolio-sections.mjs';
 import { renderLanding } from './landing.mjs';
 import { renderProjectStory } from './project-story.mjs';
 import { renderResearchFigure } from './research-figures.mjs';
@@ -41,10 +44,7 @@ import {
   selectLanguagePosts
 } from './blog-discovery.mjs';
 import {
-  assignedResearchIds,
   classifyResearchTopic,
-  compareRepositoriesByRelevance,
-  compareResearchTopics,
   publicationStatusKey,
   publicationStatusLabel,
   repositoryEvidenceRefs,
@@ -57,7 +57,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outputDir = path.join(rootDir, 'blog');
 const sourceAssetsDir = path.join(rootDir, 'blog-src', 'assets');
 const outputAssetsDir = path.join(outputDir, 'assets');
-const generatedDirectories = ['blog', 'projects', 'resume', 'research', 'publications', 'zh'];
+const generatedDirectories = ['blog', 'projects', 'resume', 'research', 'publications', 'teaching', 'zh'];
 const generatedFiles = ['index.html', 'publications.md', 'rss.xml', 'sitemap.xml'];
 const researchConfig = JSON.parse(await fs.readFile(path.join(rootDir, 'research-config.json'), 'utf8'));
 const researchChildren = researchConfig.interests.flatMap((interest) => interest.children);
@@ -1562,15 +1562,16 @@ const shellText = {
     skip_main: 'Skip to main content',
     nav_home: 'Home',
     nav_home_title: 'Back to the interactive homepage',
-    nav_profile: 'Resume',
+    nav_profile: 'About',
     nav_profile_title: 'Open the research profile',
     nav_research: 'Research',
     nav_research_title: 'Browse research topics and evidence',
-    nav_projects: 'Projects',
-    nav_projects_title: 'Projects and source code',
+    nav_projects: 'Engineering',
+    nav_teaching: 'Teaching',
+    nav_projects_title: 'Retrieval and data quality',
     nav_publications: 'Publications',
     nav_publications_title: 'Browse publisher-linked publications',
-    nav_blog: 'Blog',
+    nav_blog: 'Writing',
     nav_demos: 'Demos',
     nav_demos_title: 'Interactive concept demos',
     nav_blog_title: 'Open Research Fieldnotes',
@@ -1594,15 +1595,16 @@ const shellText = {
     skip_main: '跳到主要内容',
     nav_home: '主页',
     nav_home_title: '返回互动主页',
-    nav_profile: '履历',
+    nav_profile: '关于我',
     nav_profile_title: '打开研究履历',
     nav_research: '研究',
     nav_research_title: '浏览研究主题与成果',
-    nav_projects: '项目',
-    nav_projects_title: '项目与源码',
+    nav_projects: '工程',
+    nav_teaching: '教学',
+    nav_projects_title: '检索与数据质量',
     nav_publications: '论文',
     nav_publications_title: '浏览含出版方链接的论文',
-    nav_blog: '博客',
+    nav_blog: '写作',
     nav_demos: '演示',
     nav_demos_title: '交互式概念演示',
     nav_blog_title: '打开博客',
@@ -1777,7 +1779,7 @@ function renderShell({
   const resumePath = fixedLanguage === 'zh' ? 'zh/resume/index.html' : 'resume/index.html';
   const researchPath = fixedLanguage === 'zh' ? 'zh/research/index.html' : 'research/index.html';
   const projectsPath = fixedLanguage === 'zh' ? 'zh/projects/index.html' : 'projects/index.html';
-  const publicationsPath = fixedLanguage === 'zh' ? 'zh/publications/index.html' : 'publications/index.html';
+  const teachingPath = fixedLanguage === 'zh' ? 'zh/teaching/index.html' : 'teaching/index.html';
   const currentSection = /^(?:zh\/)?resume\//.test(relativeFilePath)
     ? 'profile'
     : /^(?:zh\/)?projects\//.test(relativeFilePath)
@@ -1785,13 +1787,14 @@ function renderShell({
     : /^(?:zh\/)?research\//.test(relativeFilePath)
       ? 'research'
       : /^(?:zh\/)?publications\//.test(relativeFilePath)
-        ? 'publications'
+        ? 'research'
+        : /^(?:zh\/)?teaching\//.test(relativeFilePath) ? 'teaching'
         : (isBlogPage ? 'writing' : 'home');
   const sectionIndexes = {
     home: homePath,
     research: researchPath,
     projects: projectsPath,
-    publications: publicationsPath,
+    teaching: teachingPath,
     writing: 'blog/index.html',
     profile: resumePath
   };
@@ -1886,6 +1889,9 @@ ${extraHead.trim()}
 ${isBlogPage && !privateWorkspace ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/reading.css')}" />` : ''}
 ${currentSection === 'profile' ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/cv.css')}" />` : ''}
 ${body.includes('data-research-figure') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/figures.css')}" />` : ''}
+${body.includes('data-job-example') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/job-example.css')}" />` : ''}
+${body.includes('data-semantic-comparison') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/semantic-comparison.css')}" />` : ''}
+${body.includes('data-portfolio-section') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/portfolio-sections.css')}" />` : ''}
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
 </head>
 <body class="blog-body ${bodyClass}">
@@ -1893,7 +1899,7 @@ ${body.includes('data-research-figure') ? `  <link rel="stylesheet" href="${vers
   <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
   ${renderSiteHeader({ link: ctx.link, language: routeLanguage, fixedLanguage, languageControl, current })}
   <main id="main-content" class="blog-shell">
-${bodyClass === 'editorial-content' ? body.trim().replace(/^[ \t]+$/gm, '') : body.trim()}
+${!isBlogPage && !privateWorkspace ? body.trim().replace(/^[ \t]+$/gm, '') : body.trim()}
   </main>
   <footer class="blog-footer">
     <span>&copy; ${SITE.copyrightYear} wcx12</span>
@@ -1901,11 +1907,13 @@ ${bodyClass === 'editorial-content' ? body.trim().replace(/^[ \t]+$/gm, '') : bo
     <nav aria-label="${escapeHtml(text.profile_links)}"${i18n('profile_links', 'aria')}>
       <a href="${ctx.link(homePath)}"${dynamicLanguageRoutes('index.html', 'zh/index.html')}${i18n('nav_home')}>${escapeHtml(text.nav_home)}</a>
       <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12"${i18n('site_source')}>${routeLanguage === 'zh' ? '网站源码' : 'Site source'}</a>
       <a href="https://orcid.org/${ORCID_ID}" target="_blank" rel="me noreferrer" aria-label="${escapeHtml(text.orcid_title)}"${i18n('orcid_title', 'aria')}>ORCID</a>
     </nav>
   </footer>
 ${extraScripts.trim()}
 ${body.includes('data-research-figure') ? `  <script type="module" src="${versionedAssetLink(ctx, 'assets/figures.js')}"></script>` : ''}
+${body.includes('data-alignment') ? `  <script type="module" src="${versionedAssetLink(ctx, 'assets/alignment.js')}"></script>` : ''}
   <script type="module" src="${versionedAssetLink(ctx, 'blog/assets/blog.js')}"></script>
   <script type="module" src="${versionedAssetLink(ctx, 'site-motion.js')}"></script>
 </body>
@@ -2298,6 +2306,13 @@ async function computeAssetVersion(posts) {
     'site-data.js',
     'profile-data.js',
     'scripts/landing.mjs',
+    'scripts/job-example.mjs',
+    'scripts/semantic-comparison.mjs',
+    'scripts/portfolio-sections.mjs',
+    'assets/job-example.css',
+    'assets/semantic-comparison.css',
+    'assets/portfolio-sections.css',
+    'assets/landing.js',
     'scripts/research-figures.mjs',
     'scripts/project-story.mjs',
     'assets/editorial.css',
@@ -2371,7 +2386,7 @@ async function renderHome(posts, language) {
     extraHead: `<link rel="me" href="https://github.com/wcx12" />
       <link rel="me" href="https://orcid.org/${ORCID_ID}" />
       <script type="application/ld+json">${JSON.stringify(website).replace(/</g, '\\u003c')}</script>`,
-    extraScripts: `<script type="module" src="${versionedAssetLink(ctx, 'assets/alignment.js')}"></script>`
+    extraScripts: `<script type="module" src="${versionedAssetLink(ctx, 'assets/landing.js')}"></script>`
   }));
 }
 
@@ -3198,7 +3213,8 @@ function repositorySchemaType(repo) {
 }
 
 export function evidenceForTopic(topicId, posts, language = 'en') {
-  const repos = localRepos.filter((repo) => new Set([
+  // Imported repository metadata is not evidence of personal authorship.
+  const repos = localRepos.filter((repo) => repo.name === 'FusionTrack' && !repo.fork && new Set([
     ...(repo.interests || []),
     ...(researchConfig.repoAssignments[repo.name] || [])
   ]).has(topicId));
@@ -3236,7 +3252,7 @@ function evidenceSchema(evidence, language = 'en') {
       creativeWorkStatus: stage,
       ...(repo.license_spdx ? { license: `https://spdx.org/licenses/${encodeURIComponent(repo.license_spdx)}.html` } : {}),
       ...(repo.updated_at ? { dateModified: repo.updated_at } : {}),
-      ...(!repo.fork ? { author: personReference() } : {}),
+      ...(repo.name === 'FusionTrack' && !repo.fork ? { contributor: personReference() } : {}),
       ...(repo.fork && repo.source?.html_url ? {
         isBasedOn: {
           '@type': 'SoftwareSourceCode',
@@ -3357,24 +3373,18 @@ ${repo.fork && repo.source?.html_url ? `        <div><dt>${isZh ? '上游仓库'
   </article>`;
 }
 
-export function isTeachingPractice(item) {
-  return item.type === 'SoftwareSourceCode' && ['shuxuepeiyou', 'hlpp-crossword', 'tetrahedron-visualizer'].includes(item.value?.name);
-}
-
 export function evidenceSections(ctx, evidence, language) {
   const isZh = language === 'zh';
   const sections = [
     ['SoftwareSourceCode', isZh ? '研究相关项目' : 'Research-related projects'],
-    ['TeachingPractice', isZh ? '相关教学实践' : 'Related teaching practice'],
     ['ScholarlyArticle', isZh ? '论文' : 'Papers'],
     ['BlogPosting', isZh ? '阅读与研究笔记' : 'Reading and research notes']
   ];
   return sections.map(([type, title]) => {
-    const items = evidence.filter((item) => type === 'TeachingPractice' ? isTeachingPractice(item) : item.type === type && !isTeachingPractice(item));
+    const items = evidence.filter(item => item.type === type);
     if (!items.length) return '';
     return `<section class="research-section" aria-labelledby="evidence-${type}">
       <div class="research-section-head"><h2 id="evidence-${type}">${title}</h2><span>${items.length}</span></div>
-      ${type === 'TeachingPractice' ? `<p class="research-group-note">${isZh ? '教学工具与资源，不代表 AI 教育研究成果或已验证的学习效果。' : 'Teaching tools and resources, not AI education research results or validated learning outcomes.'}</p>` : ''}
       <div class="research-evidence-list">${items.map((item) => evidenceHtml(ctx, item, language)).join('')}</div>
     </section>`;
   }).join('');
@@ -3427,95 +3437,109 @@ function projectsRoute(language) {
   return `${language === 'zh' ? 'zh/' : ''}projects/`;
 }
 
-function repositoryResearchTopics(repo) {
-  const ids = new Set(assignedResearchIds(repo, researchConfig.repoAssignments, researchChildren.map((child) => child.id)));
-  return researchChildren.filter((child) => ids.has(child.id));
-}
-
+// A repository enters this page only after editorial selection. GitHub metadata
+// such as the absence of a fork flag cannot establish personal authorship.
 export function selectedProjectEvidence(evidence) {
-  return ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']
-    .map((name) => evidence.find((item) => item.value.name === name && !item.value.fork && !item.value.archived))
-    .filter(Boolean);
+  return evidence.filter(({ value: repo }) => repo.name === 'major-intel' && !repo.fork && !repo.archived);
 }
 
 async function renderProjects(language) {
   const isZh = language === 'zh';
+  const t = (en, zh) => isZh ? zh : en;
   const relativeRoute = projectsRoute(language);
   const alternateRoute = projectsRoute(isZh ? 'en' : 'zh');
   const filePath = path.join(rootDir, relativeRoute, 'index.html');
   const ctx = createPageContext(filePath);
-  const repos = [...localRepos].sort((left, right) => compareRepositoriesByRelevance(left, right, {
-    repoAssignments: researchConfig.repoAssignments,
-    validTopicIds: researchChildren.map((child) => child.id)
-  }));
-  const evidence = repos.map((repo) => ({
-    type: 'SoftwareSourceCode',
-    key: `repo:${repo.name}`,
-    value: repo
-  }));
-  const selectedEvidence = selectedProjectEvidence(evidence);
-  const selectedKeys = new Set(selectedEvidence.map((item) => item.key));
-  const researchEvidence = evidence.filter((item) => !selectedKeys.has(item.key) && repositoryResearchTopics(item.value).length);
-  const otherEvidence = evidence.filter((item) => !selectedKeys.has(item.key) && !repositoryResearchTopics(item.value).length);
-  const projectGroup = (id, title, note, items) => items.length ? `<section class="research-section project-evidence-group" data-project-tier="${escapeHtml(id)}" aria-labelledby="${escapeHtml(id)}-project-list-title">
-      <div class="research-section-head"><h2 id="${escapeHtml(id)}-project-list-title">${escapeHtml(title)}</h2><span>${items.length}</span></div>
-      ${note ? `<p class="research-group-note">${escapeHtml(note)}</p>` : ''}
-      <div class="research-evidence-list">${items.map((item) => evidenceHtml(ctx, item, language)).join('')}</div>
-    </section>` : '';
+  const evidence = selectedProjectEvidence(localRepos.map(repo => ({
+    type: 'SoftwareSourceCode', key: `repo:${repo.name}`, value: repo
+  })));
+  const title = t('Engineering', '工程实践');
+  const description = t('How duplicate listings, missing fields and follow-up questions affect the results of a search.', '从重复的招聘公告到缺少条件的专业查询，看看信息质量如何改变检索结果。');
   const body = `
     <header class="research-header">
-      <p class="blog-kicker">${isZh ? '公开软件与资料索引' : 'Public software and materials index'}</p>
-      <h1>${isZh ? '项目' : 'Projects'}</h1>
-      <p>${isZh ? '从点云配准和专业检索，到校园地图与数学讲义。' : 'Registration experiments, a search prototype, a 3D campus and tools for teaching mathematics.'}</p>
-      <a class="btn btn-outline" href="${ctx.link(`${researchRoute(language)}index.html`)}">${isZh ? '浏览研究方向' : 'Browse research topics'}</a>
+      <h1>${t('Retrieval in practice', '检索与匹配')}</h1>
+      <p>${description}</p>
     </header>
-    ${projectGroup('selected', isZh ? '代表项目' : 'Selected projects', '', selectedEvidence)}
-    ${projectGroup(
-      'research-linked',
-      isZh ? '其它研究与教学项目' : 'More research and teaching projects',
-      '',
-      researchEvidence
-    )}
-    ${projectGroup(
-      'other-public-work',
-      isZh ? '其它公开工作' : 'Other public work',
-      '',
-      otherEvidence
-    )}`;
+    <section id="practice" class="research-section" data-portfolio-section aria-labelledby="records-title">
+      <div class="research-section-head"><h2 id="records-title">${t('Matching records', '岗位数据核验')}</h2><span>${t('Fictional example', '虚构示例')}</span></div>
+      ${renderJobExample(language)}
+    </section>
+    <section class="research-section" data-portfolio-section aria-labelledby="test-title">
+      <div class="research-section-head"><h2 id="test-title">${t('What would I test?', '怎样验证检索结果？')}</h2></div>
+      <dl class="publication-research-notes">
+        <div><dt>${t('Field extraction', '字段提取')}</dt><dd>${t('Check the city, posting ID and application deadline against the source. Count missing values separately from errors. Keep all versions of a listing in the same data split.', '回到原公告核对城市、岗位编号和截止日期。未提及和提取错误分开统计。同一公告的多个版本分到同一组，避免训练集和测试集重复。')}</dd></div>
+        <div><dt>${t('Retrieval', '候选召回')}</dt><dd>${t('For a given query, mark the openings that meet its constraints. Count how many the search finds and review every omission. A missing field alone cannot rule out a match.', '先为同一条求职意向标出所有符合条件的岗位，再看系统找到了多少，逐个排查遗漏原因。字段缺失时保留疑问，避免直接判为不符合。')}</dd></div>
+        <div><dt>${t('Ranking', '结果排序')}</dt><dd>${t('Compare the top ten results before and after merging duplicates. Did distinct, relevant openings move up? Check whether any genuine options disappeared.', '对照去重前后的前十条结果，检查不同的合适岗位有没有排得更靠前，以及误合并是否让求职者错过机会。')}</dd></div>
+      </dl>
+    </section>
+    ${evidence.length ? `<section class="research-section project-evidence-group" data-project-tier="selected" aria-labelledby="selected-project-list-title">
+      <div class="research-section-head"><h2 id="selected-project-list-title">${t('When should a search tool ask a question?', '检索工具何时应该追问？')}</h2></div>
+      <p class="research-group-note">${t('A separate public prototype explores a different problem. A prospective student has a score but has not specified a province. Which information can the tool safely retrieve?', '另一个公开原型讨论高考志愿查询。考生给出了分数，却没有说明所在省份。此时哪些信息已经可以查，哪些还要等考生补充？')}</p>
+      <div class="research-evidence-list">${evidence.map(item => evidenceHtml(ctx, item, language)).join('')}</div>
+    </section>` : ''}`;
   const canonicalUrl = absoluteUrl(relativeRoute);
   const metadata = JSON.stringify({
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'CollectionPage',
-        '@id': `${canonicalUrl}#page`,
-        name: isZh ? 'wcx12 项目' : 'wcx12 Projects',
-        description: isZh ? 'wcx12 的公开项目、阶段与公开证据索引。' : 'An index of wcx12 public projects with maturity and public-evidence notes.',
-        url: canonicalUrl,
+        '@type': 'CollectionPage', '@id': `${canonicalUrl}#page`,
+        name: title, description, url: canonicalUrl,
         inLanguage: isZh ? 'zh-CN' : 'en',
         mainEntity: { '@id': `${canonicalUrl}#projects` }
       },
       {
-        '@type': 'ItemList',
-        '@id': `${canonicalUrl}#projects`,
+        '@type': 'ItemList', '@id': `${canonicalUrl}#projects`,
         numberOfItems: evidence.length,
-        itemListElement: evidence.map((item) => evidenceSchema(item, language))
+        itemListElement: evidence.map(item => evidenceSchema(item, language))
       }
     ]
   });
   await writePage(`${relativeRoute}index.html`, renderShell({
-    filePath,
-    title: isZh ? '项目' : 'Projects',
-    description: isZh ? 'wcx12 的公开项目、阶段与公开证据索引。' : 'Public projects by wcx12, with maturity, evidence, demos, and source links.',
-    body,
-    jsonLd: metadata,
-    schemaType: 'CollectionPage',
+    filePath, title, description, body, jsonLd: metadata, schemaType: 'CollectionPage',
     socialImagePath: isZh ? 'assets/og-projects-zh.png' : 'assets/og-projects.png',
-    socialImageAlt: isZh ? 'wcx12 项目与公开仓库索引' : 'wcx12 projects and public repository index',
-    contentLang: isZh ? 'zh-CN' : 'en',
-    fixedLanguage: language,
-    alternateUrl: alternateRoute
+    socialImageAlt: t('wcx12 engineering examples', 'wcx12 工程案例'),
+    contentLang: isZh ? 'zh-CN' : 'en', fixedLanguage: language, alternateUrl: alternateRoute
   }));
+}
+
+function teachingRoute(language) {
+  return language === 'zh' ? 'zh/teaching/' : 'teaching/';
+}
+
+async function renderTeaching(language) {
+  const zh = language === 'zh';
+  const route = teachingRoute(language) + 'index.html';
+  await writePage(route, renderShell({
+    filePath: path.join(rootDir, route),
+    title: zh ? '数学教学与可视化' : 'Teaching mathematics',
+    description: zh ? '从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。' : 'Explore the product rule, convexity and Taylor series through interactive diagrams and Chinese lecture notes.',
+    body: teachingBody(language), schemaType: 'CollectionPage',
+    contentLang: zh ? 'zh-CN' : 'en', fixedLanguage: language,
+    alternateUrl: teachingRoute(zh ? 'en' : 'zh')
+  }));
+}
+
+// Keep old bookmarks working on GitHub Pages, including with JavaScript off.
+async function renderFormerTopics(language) {
+  const zh = language === 'zh';
+  const former = [
+    ['agent', projectsRoute(language), zh ? '工程实践' : 'Engineering'],
+    ['ai4edu', teachingRoute(language), zh ? '教学与可视化' : 'Teaching'],
+    ['generative-retrieval', researchRoute(language, 'generative-recommendation/'), zh ? '生成式推荐' : 'Generative recommendation']
+  ];
+  for (const [id, target, label] of former) {
+    const route = researchRoute(language, id + '/index.html');
+    const filePath = path.join(rootDir, route);
+    const href = createPageContext(filePath).link(target + 'index.html');
+    const alternate = researchRoute(zh ? 'en' : 'zh', id + '/');
+    await writePage(route, renderShell({
+      filePath, title: label, description: zh ? '页面已迁移。' : 'This page has moved.',
+      body: `<header class="research-header"><h1>${zh ? '页面已迁移' : 'This page has moved'}</h1><p><a href="${href}">${label}</a></p></header>`,
+      extraHead: `<meta http-equiv="refresh" content="0; url=${href}" />`,
+      canonicalUrlOverride: absoluteUrl(target), robots: 'noindex,follow',
+      contentLang: zh ? 'zh-CN' : 'en', fixedLanguage: language, alternateUrl: alternate
+    }));
+  }
 }
 
 async function renderResearchIndex(posts, language) {
@@ -3524,41 +3548,33 @@ async function renderResearchIndex(posts, language) {
   const alternateRoute = researchRoute(isZh ? 'en' : 'zh');
   const filePath = path.join(rootDir, relativeRoute, 'index.html');
   const ctx = createPageContext(filePath);
-  const topics = researchChildren.map((child, configIndex) => {
-    const evidence = evidenceForTopic(child.id, posts, language);
-    const classification = classifyResearchTopic(child, evidence, { profileAuthor: SITE.author });
-    return { child, evidence, classification, tier: classification.tier, configIndex };
-  }).sort(compareResearchTopics);
+  // The same editorial order is used for the visible page and the ItemList.
+  const groups = researchConfig.interests.map(domain => ({
+    id: domain.id, label: localized(domain.label, language),
+    topics: domain.children.map(child => {
+      const evidence = evidenceForTopic(child.id, posts, language);
+      const { tier } = classifyResearchTopic(child, evidence, { profileAuthor: SITE.author });
+      return { child, evidence, tier };
+    })
+  })).filter(group => group.topics.length);
+  const topics = groups.flatMap(group => group.topics);
   const topicLink = ({ child, evidence, tier }) => `<a class="research-topic-link" data-topic-tier="${escapeHtml(tier)}" href="${ctx.link(`${researchRoute(language, `${child.id}/`)}index.html`)}">
     <span class="research-topic-copy"><strong>${escapeHtml(localized(child.title, language))}</strong><span>${escapeHtml(localized(child.description, language))}</span></span>
     <span class="research-topic-count">${escapeHtml(summarizeTopicEvidence(evidence, language))}</span>
   </a>`;
-  const topicGroup = (tier, title, note) => {
-    const entries = topics.filter((topic) => topic.tier === tier);
-    if (!entries.length) return '';
-    return `<section class="research-section research-topic-group" data-topic-tier="${escapeHtml(tier)}" aria-labelledby="${escapeHtml(tier)}-topics-title">
-      <div class="research-section-head"><h2 id="${escapeHtml(tier)}-topics-title">${escapeHtml(title)}</h2><span>${entries.length}</span></div>
-      <p class="research-group-note">${escapeHtml(note)}</p>
+  const topicGroup = ({id, label, topics: entries}) => `
+    <section class="research-section research-topic-group" aria-labelledby="${id}-topics-title">
+      <div class="research-section-head"><h2 id="${id}-topics-title">${escapeHtml(label)}</h2><span>${entries.length}</span></div>
       <div class="research-topic-list">${entries.map(topicLink).join('')}</div>
     </section>`;
-  };
   const body = `
     <header class="research-header">
-      <p class="blog-kicker">${isZh ? '可核验的研究索引' : 'Verifiable research index'}</p>
+      <p class="blog-kicker">${isZh ? '研究' : 'Research'}</p>
       <h1>${isZh ? '研究方向' : 'Research'}</h1>
-      <p>${isZh ? '当视角改变、扫描不完整或标注有限时，视觉模型能从已有信息中学到什么？' : 'What can visual models learn from a change of viewpoint, a partial scan or a handful of labels?'}</p>
+      <p>${isZh ? '我研究如何从图像中辨认地点、用少量标注训练分类器，以及如何用一串编码找到合适的商品。' : 'I study how to recognise places, learn from a small set of labelled images and retrieve items by generating their codes.'}</p>
       <a class="btn btn-outline" href="${ctx.link(`${publicationsRoute(language)}index.html`)}">${isZh ? '查看全部论文' : 'View all publications'}</a>
     </header>
-    ${topicGroup(
-      'evidence',
-      isZh ? '论文与实验' : 'Studies and experiments',
-      isZh ? '打开研究方向，直接试用图解或查看论文和代码。' : 'Choose a topic to try the figures and inspect the papers or code.'
-    )}
-    ${topicGroup(
-      'exploring',
-      isZh ? '探索中' : 'Exploring',
-      isZh ? '正在开发的工具、教学实践和阅读笔记。' : 'Tools in progress, teaching materials and reading notes.'
-    )}`;
+    ${groups.map(topicGroup).join('')}`;
   const canonicalUrl = absoluteUrl(relativeRoute);
   const metadata = JSON.stringify({
     '@context': 'https://schema.org',
@@ -3610,6 +3626,7 @@ export function researchTopicBody(posts, child, language, ctx) {
   const evidence = evidenceForTopic(child.id, posts, language);
   const classification = classifyResearchTopic(child, evidence, { profileAuthor: SITE.author });
   const reading = child.animation === 'none';
+  const experiment = evidence.find(item => item.type === 'BlogPosting' && item.value.translationKey === 'tiger-semantic-id-codebook-capacity');
   return `
     <header class="research-header" data-topic-tier="${escapeHtml(classification.tier)}">
       <p class="blog-kicker">${classification.tier === 'exploring' ? (isZh ? '探索中' : 'Exploring') : escapeHtml(localized(child.label, language))}</p>
@@ -3620,7 +3637,8 @@ export function researchTopicBody(posts, child, language, ctx) {
         ${reading && evidence.some((item) => item.type === 'BlogPosting') ? `<a class="btn btn-primary" href="#evidence-BlogPosting">${isZh ? '阅读笔记' : 'Read notes'}</a>` : ''}
       </div>
     </header>
-    ${renderResearchFigure(child.id, language, { id: 'figure' })}
+    ${child.id === 'generative-recommendation' && experiment ? renderSemanticComparison(language, postHref(ctx, experiment.value)) : renderResearchFigure(child.id, language, { id: 'figure' })}
+    ${child.id === 'point-cloud-registration' ? pointCloudStudy(language) : ''}
     ${evidence.length ? evidenceSections(ctx, evidence, language) : emptyEvidenceSection(language)}`;
 }
 
@@ -3723,6 +3741,7 @@ async function renderPublicationDetail(publication, language) {
           <a class="btn btn-outline" href="${ctx.link(`${publicationsRoute(language)}index.html`)}">${isZh ? '全部论文' : 'All publications'}</a>
         </div>
       </header>
+      ${contributionNote(publication.slug, language)}
       ${topic ? renderResearchFigure(topic.id, language, { id: 'figure' }) : ''}
       ${publicationResearchNotesHtml(publication, language) ? `<section class="research-section" aria-labelledby="publication-findings-title"><div class="research-section-head"><h2 id="publication-findings-title">${isZh ? '方法、结果与局限' : 'Method, results, and limitations'}</h2></div>${publicationResearchNotesHtml(publication, language)}</section>` : ''}
       <section class="research-section" aria-labelledby="publication-record-title">
@@ -3804,7 +3823,7 @@ async function renderPublications(language) {
     <header class="research-header">
       <p class="blog-kicker">${isZh ? '出版方链接记录' : 'Publisher-linked records'}</p>
       <h1>${isZh ? '论文' : 'Publications'}</h1>
-      <p>${isZh ? 'Chenxu Wang（wcx12）的论文、核心发现与官方实现。' : 'Papers, key findings, and official implementations by Chenxu Wang (wcx12) and coauthors.'}</p>
+      <p>${isZh ? '两篇第一作者论文，配套代码由合作者开发。' : 'Two first-author papers with companion code developed by my co-authors.'}</p>
       <a class="btn btn-outline" href="${ctx.link(`${researchRoute(language)}index.html`)}">${isZh ? '浏览研究方向' : 'Browse research topics'}</a>
     </header>
     <section class="research-section" aria-labelledby="publication-list-title">
@@ -3877,6 +3896,8 @@ async function renderResearchPages(posts) {
     const languagePosts = selectLanguagePosts(posts, language);
     await renderResearchIndex(languagePosts, language);
     await renderProjects(language);
+    await renderTeaching(language);
+    await renderFormerTopics(language);
     await renderMajorIntel(language);
     for (const child of researchChildren) await renderResearchTopic(languagePosts, child, language);
     for (const publication of staticPublications) await renderPublicationDetail(publication, language);
@@ -3985,7 +4006,7 @@ async function renderSitemap(posts) {
     return '';
   };
   const latestPostDate = latestDate(discoveryPosts.map((post) => post.updated || post.date));
-  const latestProjectDate = latestDate(localRepos.map((repo) => repo.updated_at || repo.pushed_at));
+  const latestProjectDate = dateOnly(localRepos.find(repo => repo.name === 'major-intel')?.updated_at);
   const latestPublicationDate = latestDate(staticPublications.map((publication) => publication.updated_at));
   const topicDates = new Map(researchChildren.map((child) => [
     child.id,
@@ -4001,6 +4022,7 @@ async function renderSitemap(posts) {
       lastmod: topicDates.get(child.id)
     })),
     { route: projectsRoute(language), lastmod: latestProjectDate },
+    { route: teachingRoute(language), lastmod: dateOnly(localRepos.find(repo => repo.name === 'shuxuepeiyou')?.updated_at) },
     { route: projectsRoute(language) + 'major-intel/', lastmod: dateOnly(localRepos.find(repo => repo.name === 'major-intel')?.updated_at) },
     { route: publicationsRoute(language), lastmod: latestPublicationDate },
     ...staticPublications.map((publication) => ({

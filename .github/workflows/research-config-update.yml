@@ -79,7 +79,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          git add research-config.json index.html blog research projects publications zh resume publications.md rss.xml sitemap.xml package-lock.json
+          git add research-config.json index.html blog research projects publications teaching zh resume publications.md rss.xml sitemap.xml package-lock.json
           if git diff --cached --quiet; then
             echo "Research mapping is already current."
             echo "changed=false" >> "$GITHUB_OUTPUT"

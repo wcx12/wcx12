@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-content-lang="zh-CN" data-ui-lang="zh" data-fixed-language="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'" />
+  <title>数学教学与可视化 | Chenxu Wang (wcx12)</title>
+  <meta name="description" content="从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。" />
+  <meta name="author" content="Chenxu Wang" />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="theme-color" content="#fffefa" />
+  <meta name="color-scheme" content="light" />
+  <link rel="canonical" href="https://wcx12.github.io/wcx12/zh/teaching/" />
+
+  <link rel="alternate" hreflang="en" href="https://wcx12.github.io/wcx12/teaching/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://wcx12.github.io/wcx12/zh/teaching/" />
+  <link rel="alternate" hreflang="x-default" href="https://wcx12.github.io/wcx12/teaching/" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <meta property="og:title" content="数学教学与可视化 | Chenxu Wang (wcx12)" />
+  <meta property="og:description" content="从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://wcx12.github.io/wcx12/zh/teaching/" />
+  <meta property="og:site_name" content="Chenxu Wang 研究主页" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://wcx12.github.io/wcx12/assets/og-home.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="wcx12 research portfolio and fieldnotes" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="数学教学与可视化 | Chenxu Wang (wcx12)" />
+  <meta name="twitter:description" content="从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。" />
+  <meta name="twitter:image" content="https://wcx12.github.io/wcx12/assets/og-home.png" />
+  <meta name="twitter:image:alt" content="wcx12 research portfolio and fieldnotes" />
+  <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
+  <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
+  <link rel="preload" href="../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="../../theme-init.js?v=2891cae426f3"></script>
+  <link rel="stylesheet" href="../../site-tokens.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../content.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../blog/assets/blog.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../site-nav.css?v=2891cae426f3" />
+  <link rel="stylesheet" href="../../site-motion.css?v=2891cae426f3" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"数学教学与可视化 | Chenxu Wang (wcx12)","description":"从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。","url":"https://wcx12.github.io/wcx12/zh/teaching/","inLanguage":"zh-CN","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-home.png","width":1200,"height":630,"caption":"wcx12 research portfolio and fieldnotes"}}</script>
+
+  <link rel="stylesheet" href="../../assets/editorial.css?v=2891cae426f3" />
+
+
+
+
+
+  <link rel="stylesheet" href="../../assets/portfolio-sections.css?v=2891cae426f3" />
+  <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
+</head>
+<body class="blog-body editorial-content">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
+  <header class="blog-topbar site-header">
+    <a class="blog-brand" href="../" aria-label="wcx12 首页">wcx12</a>
+    <details class="site-menu blog-menu" open>
+      <summary class="site-menu-toggle blog-menu-toggle" aria-controls="blogSiteNav">菜单</summary>
+      <nav id="blogSiteNav" class="site-navigation blog-nav" aria-label="主导航">
+        <a class="site-nav-link" data-site-section="research" href="../research/">研究</a>
+        <a class="site-nav-link" data-site-section="projects" href="../projects/">工程</a>
+        <a class="site-nav-link" data-site-section="writing" href="../../blog/">写作</a>
+        <a class="site-nav-link" data-site-section="teaching" href="./" aria-current="page">教学</a>
+        <a class="site-nav-link" data-site-section="profile" href="../resume/">关于我</a>
+        <select id="blogThemeSelect" class="site-theme" aria-label="页面色调"><option value="neon">默认</option><option value="warm">暖色</option><option value="mono">黑白极简</option></select>
+        <a id="blogLangLink" class="blog-nav-button" href="../../teaching/" hreflang="en" lang="en" title="View this page in English">EN</a>
+      </nav>
+    </details>
+  </header>
+  <main id="main-content" class="blog-shell">
+<header class="research-header">
+    <h1>数学教学与可视化</h1>
+    <p>我把课堂上用到的数学讲义和互动图解整理在这里。选一个问题，先猜一猜答案，再改变图中的一个量，看看哪些关系保持不变。</p>
+    <div class="blog-hero-actions">
+      <a class="btn btn-outline" href="https://wcx12.github.io/shuxuepeiyou/">中文讲义 · PDF</a>
+      <a class="btn btn-outline" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/">互动图解目录</a>
+      <a class="btn btn-outline" href="https://github.com/wcx12/shuxuepeiyou">资料仓库</a>
+    </div>
+  </header>
+  <section class="research-section" data-portfolio-section aria-labelledby="lessons">
+    <div class="research-section-head"><h2 id="lessons">互动图解</h2><span>中文</span></div>
+    <a class="lesson-link" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/2026-05-22-%E4%B9%98%E7%A7%AF%E5%BE%AE%E5%88%86%E6%B3%95%E5%88%99%E5%8F%AF%E8%A7%86%E5%8C%96/" hreflang="zh-CN">
+      <strong>乘积微分法则</strong><span>长和宽同时增加时，乘积的导数里为什么有两项？把新增的面积拆成两条窄边和一个小角，观察哪一块会更快缩小。</span><span aria-hidden="true">↗</span>
+    </a>
+<a class="lesson-link" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/2026-06-20-%E5%87%B8%E5%87%BD%E6%95%B0%E5%8F%AF%E8%A7%86%E5%8C%96/" hreflang="zh-CN">
+      <strong>凸函数</strong><span>移动弦的两个端点，比较弦和函数图像的高度。当两个端点靠近，弦与切线又有什么关系？</span><span aria-hidden="true">↗</span>
+    </a>
+<a class="lesson-link" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/2026-06-21-Taylor%E5%B1%95%E5%BC%80%E5%8F%AF%E8%A7%86%E5%8C%96/" hreflang="zh-CN">
+      <strong>Taylor 展开</strong><span>在展开点附近和远处分别检查误差。多保留一项，近似就一定更好吗？</span><span aria-hidden="true">↗</span>
+    </a>
+<a class="lesson-link" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/2026-05-04-%E5%AF%BC%E6%95%B0%E9%A2%98%E5%9B%BE%E5%83%8F%E5%8F%AF%E8%A7%86%E5%8C%96/" hreflang="zh-CN">
+      <strong>导数与图像</strong><span>改变对数或指数函数中的参数，追踪极值点的位置，观察零点的个数什么时候发生变化。</span><span aria-hidden="true">↗</span>
+    </a>
+<a class="lesson-link" href="https://wcx12.github.io/shuxuepeiyou/%E9%A2%86%E5%86%9B%E8%AE%A1%E5%88%92/%E5%8F%AF%E8%A7%86%E5%8C%96%E7%BD%91%E9%A1%B5/2026-05-04-%E5%9B%9B%E9%9D%A2%E4%BD%93%E4%B8%8D%E7%AD%89%E5%BC%8F%E5%8F%AF%E8%A7%86%E5%8C%96/" hreflang="zh-CN">
+      <strong>四面体不等式</strong><span>调整权重，移动四面体内部的点 P，对照体积变化和二面角，寻找不等式取等号的条件。</span><span aria-hidden="true">↗</span>
+    </a>
+  </section>
+  </main>
+  <footer class="blog-footer">
+    <span>&copy; 2026 wcx12</span>
+    <a id="blogDraftStudioLink" href="../../blog/drafts/" hidden>草稿工作台</a>
+    <nav aria-label="个人资料链接">
+      <a href="../">主页</a>
+      <a href="https://github.com/wcx12" target="_blank" rel="me noreferrer">GitHub</a>
+      <a href="https://github.com/wcx12/wcx12">网站源码</a>
+      <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="查看 ORCID 记录 0009-0005-6139-4327">ORCID</a>
+    </nav>
+  </footer>
+
+
+
+  <script type="module" src="../../blog/assets/blog.js?v=2891cae426f3"></script>
+  <script type="module" src="../../site-motion.js?v=2891cae426f3"></script>
+</body>
+</html>

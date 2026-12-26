@@ -29,6 +29,7 @@ const publicDirectories = [
   'projects',
   'publications',
   'research',
+  'teaching',
   'resume',
   'zh'
 ];

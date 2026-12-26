@@ -1,56 +1,79 @@
 import { ORCID_ID, staticPublications, localRepos } from '../site-data.js';
 import { profileData } from '../profile-data.js';
+import { renderJobExample } from './job-example.mjs';
 
-// These compact figures are explanatory captions for the adjacent papers.
-// The recall values are the CLS and CAM+GAM rows of Table 5, MSLS-val.
-function comparison(zh) {
-  return `<svg class="paper-chart" viewBox="0 0 258 124" role="img" aria-label="${zh ? 'MSLS 验证集首位召回率，CLS 为 41.1%，CAM 加 GAM 为 57.1%' : 'MSLS-val recall at one, 41.1% for CLS and 57.1% for CAM plus GAM'}">
-    <text x="4" y="17">MSLS-val · Recall@1</text>
-    <path d="M5 48H253M5 94H253" stroke="var(--rule)" stroke-width="2"/>
-    <path d="M5 48H107" stroke="var(--muted)" stroke-width="8"/>
-    <path d="M5 94H146.6" stroke="var(--accent)" stroke-width="8"/>
-    <text x="4" y="38">CLS</text><text x="253" y="38" text-anchor="end">41.1%</text>
-    <text x="4" y="84">CAM + GAM</text><text x="253" y="84" text-anchor="end">57.1%</text>
-  </svg>`;
-}
-
-function sampling(zh) {
-  const dots = Array.from({length: 60}, (_, i) => {
-    const x = (i % 12) * 19 + 20, y = Math.floor(i / 12) * 16 + 32;
-    const picked = [2, 8, 17, 25, 32, 39, 47, 52, 57].includes(i);
-    return `<circle cx="${x}" cy="${y}" r="${picked ? 5.5 : 4.25}" fill="${picked ? 'var(--rust)' : 'none'}" stroke="${picked ? 'var(--rust)' : 'var(--muted)'}" stroke-width="1.2"/>`;
-  }).join('');
-  return `<svg class="paper-chart" viewBox="0 0 258 124" aria-hidden="true">
-    <text x="4" y="14">${zh ? '标注样本示意' : 'Labelled subset · illustration'}</text>${dots}
-    <circle cx="10" cy="115" r="4" fill="var(--rust)"/><text x="20" y="119">${zh ? '已标注' : 'Labelled'}</text>
-    <circle cx="128" cy="115" r="4" fill="none" stroke="var(--muted)"/><text x="138" y="119">${zh ? '未标注' : 'Unlabelled'}</text>
-  </svg>`;
+// Table 5, CAM + CLS vs CAM + GAM + CLS. Both rows use 17 × 768 descriptors.
+function recallFigure(t, paperUrl) {
+  const settings = [
+    [t('Night', '夜间'), 'SVOX Night', 38.2, 40.7],
+    [t('Sun', '晴天'), 'SVOX Sun', 61.7, 61.7],
+    [t('Rain', '雨天'), 'SVOX Rain', 57.1, 57.6],
+    ['MSLS-val', 'MSLS-val', 57.4, 57.7]
+  ];
+  const series = settings.map(([, name, before, after], index) => {
+    const gain = (after - before).toFixed(1);
+    const change = before === after
+      ? t(`Both reach ${after}%.`, `两组相同，均为 ${after}%。`)
+      : t(`Up ${gain} percentage points.`, `提升 ${gain} 个百分点。`);
+    return `<div data-series="${index}">
+      ${[before, after].map((score, i) => `<div class="recall-bar">
+        <span>${i ? t('With GAM', '加入 GAM') : t('Without GAM', '不加 GAM')}</span>
+        <span class="recall-track" aria-hidden="true"><i style="width:${score}%"></i></span>
+        <strong>${score}%</strong>
+      </div>`).join('')}
+      <p data-delta>${name} · ${change}</p>
+    </div>`;
+  });
+  return `<figure class="recall" data-recall aria-labelledby="recall-title">
+    <p class="recall-kicker">TF-VPR · ${t('Paper explainer', '论文图解')}</p>
+    <h2 id="recall-title">${t('When does graph attention help?', '图注意力在哪些场景更有帮助？')}</h2>
+    <p class="recall-info">${t(
+      'Recall@1 measures how often the first match shows the right place. Both descriptors have the same dimensions, 17 × 768.',
+      '首位召回率衡量排在第一的图片匹配正确地点的比例。两组描述符的维度均为 17 × 768。')}</p>
+    <div class="recall-settings" role="group" aria-label="${t('Compare datasets', '对比数据集')}" hidden>
+      ${settings.map(([label], i) => `<button type="button" data-set="${i}" aria-pressed="${i === 0}" aria-controls="recall-results">${label}</button>`).join('')}
+    </div>
+    <div id="recall-results" data-recall-results aria-live="polite" aria-atomic="true">${series[0]}</div>
+    <details data-recall-all><summary>${t('Compare three other conditions', '查看其他三组对比')}</summary>${series.slice(1).join('')}</details>
+    <figcaption><a href="${paperUrl}">${t('Wang et al., 2026, Table 5', 'Wang 等，2026，表 5')}</a> · CAM + CLS ${t('vs', '与')} CAM + GAM + CLS</figcaption>
+  </figure>`;
 }
 
 export function renderLanding(language, ctx, posts, escape) {
   const zh = language === 'zh';
   const t = (en, cn) => zh ? cn : en;
-  const langPath = zh ? 'zh/' : '';
-  const page = path => ctx.link(langPath + path + '/index.html');
-  const repo = (name) => localRepos.find(item => item.name === name);
-  const island = repo('university-island');
-  const reading = [...posts].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 3);
-  const second = staticPublications.find(item => item.slug === 'synergistic-learning-active-learning');
+  const page = path => ctx.link((zh ? 'zh/' : '') + path + '/index.html');
+  const article = slug => ctx.link('blog/posts/' + slug + '/index.html');
+  const island = localRepos.find(item => item.name === 'university-island');
+  const thesis = localRepos.find(item => item.name === 'FusionTrack');
+  const experiment = posts.find(post => post.translationKey === 'tiger-semantic-id-codebook-capacity');
+  const reading = posts.filter(post => post !== experiment).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 2);
   const tf = staticPublications.find(item => item.slug === 'tf-vpr');
-  const papers = [
-    [tf, comparison(zh), t('Can we recognise a place without fine-tuning?', '不微调模型，能认出同一个地点吗？'),
-      t('On MSLS-val, TF-VPR combines two attention modules to raise first-match recall from 41.1% to 57.1% against the CLS baseline.', '在 MSLS 验证集上，TF-VPR 结合两种注意力模块，将首位召回率从 CLS 基线的 41.1% 提高到 57.1%。')],
-    [second, sampling(zh), t('How do we learn more from the labels we have?', '有限的医学影像标注，怎样用得更好？'),
-      t('After selecting images for labelling, we combine supervised learning with a consistency penalty to train the classifier.', '选出需要标注的样本后，我们将监督学习与一致性正则化结合，改善医学图像分类的训练过程。')]
-  ];
+  const medical = staticPublications.find(item => item.slug === 'synergistic-learning-active-learning');
   const heading = (name, href, label) => `<div class="folio-heading"><h2>${name}</h2><a href="${href}">${label}</a></div>`;
+  const study = (name, meta, question, url, summary, note, links, slug = '') =>
+    `<article class="paper-row"${slug ? ` data-publication="${slug}"` : ''}>
+      <div class="paper-aside"><strong>${name}</strong>${meta}</div>
+      <div class="paper-primary">
+        <h3><a href="${url}">${question}</a></h3>
+        <p>${summary}</p>
+        ${note ? `<p class="study-note"><b>${note[0]}</b> ${note[1]}</p>` : ''}
+        <div class="study-links">${links.map(([href, label]) => `<a href="${escape(href)}">${label}</a>`).join('')}</div>
+      </div>
+    </article>`;
+  const paper = (publication, name, question, summary, role) => study(name,
+    `${t('First author', '第一作者')} · ${publication.year} <cite>${escape(publication.venue)}</cite>`,
+    question, page('publications/' + publication.slug), summary, [t('My role', '我的贡献'), role], [
+      [publication.link, t('Paper', '论文原文')], [publication.code_url, t('Companion code · ddfs430', '配套代码 · ddfs430')]
+    ], publication.slug);
   return `
     <header class="intro">
       <div class="intro-copy">
         <h1>Chenxu Wang</h1>
-        <p class="intro-role">${t('Machine learning researcher', '机器学习研究者')} <span>·</span> ${profileData.location[language]}</p>
-        <p>${t('I study how machines recognise a place from a new viewpoint, align partial 3D scans and learn from a small set of labelled images.', '我研究机器如何在视角变化时辨认地点、对齐不完整的三维扫描，并从少量标注图像中学习。')}</p>
-        <p>${t('I studied data science at ', '我在')}${profileData.affiliation[language]}${t('. My first-author papers on place recognition and medical imaging appeared in ', '学习数据科学。我的两篇第一作者论文分别研究视觉地点识别与医学影像，均发表于 ')}<cite>Neurocomputing</cite>${t('.', '。')}</p>
+        <p class="intro-role"><span lang="zh-CN">王晨旭</span> · ${profileData.location[language]}</p>
+        <p>${t('I study vision and generative recommendation. My two first-author papers in <cite>Neurocomputing</cite> explore place recognition and medical imaging.', '我研究视觉识别与生成式推荐。我的两篇第一作者论文发表于 <cite>Neurocomputing</cite>，分别探讨地点识别和有限标注下的医学图像分类。')}</p>
+        <p>${t('I work on retrieval systems and study how item codes and duplicate records affect rankings.', '我也参与检索系统开发，关注物品编码和重复记录对排序的影响。')}</p>
+        <p class="intro-education">${profileData.affiliation[language]} · 2022–2026</p>
         <nav class="intro-links" aria-label="${t('Contact and profile','联系与履历')}">
           <a href="mailto:c2675668@gmail.com">${t('Email','邮件')}</a>
           <a href="${page('resume')}">${t('CV','学术履历')}</a>
@@ -58,48 +81,51 @@ export function renderLanding(language, ctx, posts, escape) {
           <a href="https://orcid.org/${ORCID_ID}" rel="me">ORCID</a>
         </nav>
       </div>
-      <figure class="alignment" data-alignment aria-labelledby="align-caption">
-        <div class="alignment-view">
-          <canvas width="1120" height="592" role="img" aria-label="${t('Two point sets sampled from the Stanford Bunny. Drag to undo a known rotation and translation.', '取自斯坦福兔子的两组点。拖动滑块可撤销施加的旋转和平移。')}"></canvas>
-          <p class="alignment-key" aria-hidden="true"><span>${t('Reference','参考点集')}</span><span>${t('Moving','移动点集')}</span></p>
-        </div>
-        <div class="alignment-control" hidden>
-          <label for="alignment-range">${t('Alignment', '对齐程度')}</label>
-          <input type="range" id="alignment-range" min="0" max="100" value="20" step="1" autocomplete="off">
-          <output for="alignment-range">20%</output>
-          <button type="button">${t('Align','对齐')}</button>
-        </div>
-        <figcaption id="align-caption">
-          <a href="${page('research/point-cloud-registration')}">${t('Point cloud registration','点云配准')}</a>${t(' · One scan, two poses.',' · 同一次扫描，两种位姿。')}
-          <span>${t('Data','数据')} <a href="https://graphics.stanford.edu/data/3Dscanrep/">Stanford Computer Graphics Laboratory</a></span>
-        </figcaption>
-      </figure>
+      ${recallFigure(t, tf.link)}
     </header>
 
     <section class="folio research-picks">
-      ${heading(t('Selected research','代表研究'), page('publications'), t('All publications','全部论文'))}
-      ${papers.filter(([paper]) => paper).map(([paper, visual, question, note]) => `<article class="paper-row">
-        <a class="paper-primary" href="${page('publications/' + paper.slug)}">
-          ${visual}
-          <div><h3>${question}</h3><p>${note}</p></div>
-        </a>
-        <div class="paper-aside"><cite>${escape(paper.venue)}</cite> · ${paper.year}
-          <div><a href="${escape(paper.link)}">DOI</a><a href="${escape(paper.code_url)}">${t('Code', '代码')}</a></div>
-        </div>
-      </article>`).join('')}
+      ${heading(t('Selected research','代表研究'),page('publications'),t('All publications','全部论文'))}
+      ${paper(tf, 'TF-VPR',
+        t('How can we compare place recognition models without fine-tuning?', '不做任务微调，怎样公平比较地点识别模型？'),
+        t('We used the same datasets, feature extraction procedure and evaluation protocol across models. Graph attention improved recall at night, but made no difference in sunlight on SVOX.', '我们统一了数据集、特征提取和评测流程。在 SVOX 的对照实验中，图注意力改善了夜间的识别效果，晴天的首位召回率则保持不变。'),
+        t('I helped develop the research question and methods, curated and analysed data, and wrote the first draft.', '我参与研究构思、方法设计、数据整理和定量分析，撰写论文初稿。'))}
+      ${paper(medical, 'Synergistic Learning',
+        t('How much can training improve with a fixed labelling budget?', '标注预算不变，训练方式能带来多少提升？'),
+        t('We combined supervised training with a consistency penalty. With 300 images selected by BADGE on NCT-CRC-HE, mean classification accuracy over five runs rose from 77.23% to 82.47% (Tables 1 and 2).', '我们将监督分类与一致性正则化结合。在 NCT-CRC-HE 数据集上，采用 BADGE 选样、标注预算为 300 时，五次运行的平均分类准确率从 77.23% 提高到 82.47%（表 1、2）。'),
+        t('I contributed to the study design, methods, data curation, experiments, quantitative analysis and visualisation.', '我参与研究构思、方法设计、数据整理、实验、定量分析和结果可视化。'))}
+      ${experiment ? study(t('Generative recommendation', '生成式推荐'), t('Exploratory study', '研究探索'),
+        t('Do more distinct item codes improve recommendations?', '为什么用上了更多码字，推荐却未必更准？'),
+        page('research/generative-recommendation'),
+        t('On Amazon Sports &amp; Outdoors, the original TIGER setup used just one of 256 first-level codes. In a follow-up experiment, expanding the first level from 512 to 1,024 gave more items unique identifiers, yet test NDCG@10 fell from 0.3070 to 0.2905.', '在 Amazon 运动与户外类目的实验中，TIGER 原始配置第一层的 256 个码字只用到了 1 个。在后续实验中，我们把第一层容量从 512 增至 1024。更多商品拥有了唯一编码，测试集上的排序指标 NDCG@10 却从 0.3070 降到了 0.2905。'),
+        [t('Scope', '实验范围'), t('The two later configurations have equal total capacity. The study covers five Amazon categories and one random seed.', '后两组配置的总容量相同。实验覆盖五个 Amazon 类目，只用了一个随机种子。')],
+        [[article(experiment.slug), t('Experiment notes','实验笔记')], ['https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html',t('Original TIGER paper', 'TIGER 原始论文')]]) : ''}
+      ${thesis ? study('FusionTrack', t('Undergraduate thesis · 2026', '本科毕业设计 · 2026'),
+        t('Do more accurate rotations bring point clouds closer together?', '姿态估计更准，点云就更贴合吗？'),
+        page('research/point-cloud-registration'),
+        t('Increasing point-to-plane ICP refinement from five to ten iterations reduced mean rotation error from 5.53° to 4.19°. Chamfer distance, a measure of the gap between point sets, increased from 0.0314 to 0.0350.', '在同一个配准模型上，把点到平面 ICP 的迭代次数从 5 次增至 10 次，平均旋转误差从 5.53° 降到 4.19°。衡量点集贴合程度的 Chamfer 距离却从 0.0314 升至 0.0350。'),
+        null, [[thesis.html_url + '/blob/main/code/registration/EXPERIMENT_RECORD.md#L817-L836', t('Experiment log', '实验记录')], [thesis.html_url + '/tree/main/code/registration',t('Registration code', '配准模块')]]) : ''}
     </section>
-    <section class="folio">
-      ${heading(t('Projects','项目'),page('projects'),t('All projects','全部项目'))}
-      <a class="work-line" href="${page('projects/major-intel')}"><h3>major-intel</h3><p>${t('When should a search tool ask a follow-up question? Trace two admissions queries step by step.', '检索工具什么时候需要追问？逐步对照两个高考志愿问题的检索计划。')}</p></a>
-      ${repo('FusionTrack') ? `<a class="work-line" href="${escape(repo('FusionTrack').html_url)}"><h3>FusionTrack</h3><p>${t('Point cloud registration, trajectory completion and evaluation code from my thesis. View on GitHub.', '毕业设计中的点云配准、轨迹补全与评测代码。前往 GitHub。')}</p></a>` : ''}
-      ${island ? `<a class="work-line" href="${escape((zh && island.demo_url_zh) || island.demo_url)}"><h3>${t('University Island','大学岛')}</h3><p>${t('Explore my memories of Beijing Institute of Technology on foot, by bike or by car in a 3D map.', '进入三维校园地图，步行、骑行或开车，重访我在北理工的四年。')}</p></a>` : ''}
+
+    <section class="folio" id="practice">
+      ${heading(t('Retrieval in practice','检索系统实践'),page('projects'),t('Engineering','工程案例'))}
+      <div class="practice-layout">
+        <div class="paper-aside"><strong>${t('Data quality','数据质量与匹配')}</strong>${t('Illustrative example','概念演示')}</div>
+        <div>
+          ${renderJobExample(language)}
+          <a class="practice-more" href="${page('projects/major-intel')}">${t('Another prototype · When should major-intel ask a follow-up question?', '另一个公开原型 · major-intel 何时应该追问？')}</a>
+        </div>
+      </div>
     </section>
     ${reading.length ? `<section class="folio">
-      ${heading(t('Fieldnotes','研究札记'),ctx.link('blog/index.html'),t('All writing','所有文章'))}
-      ${reading.map(post => `<a class="work-line reading-line" href="${ctx.link('blog/posts/' + post.slug + '/index.html')}">
+      ${heading(t('Selected writing','精选文章'),ctx.link('blog/index.html'),t('All writing','全部文章'))}
+      ${reading.map(post => `<a class="work-line" href="${article(post.slug)}">
         <time datetime="${escape(post.date)}">${escape(post.date)}</time>
         <h3 lang="${escape(post.lang)}">${escape(post.title)}</h3>
-        <span>${post.lang.startsWith('zh') ? t('Chinese','中文') : t('English','英文')}</span>
       </a>`).join('')}
-    </section>` : ''}`;
+    </section>` : ''}
+    <nav class="more-work" aria-label="${t('Teaching and personal work', '教学与个人作品')}">
+      <span>${t('Teaching','教学与可视化')} <a href="${page('teaching')}">${t('Math notes and interactive figures', '数学讲义与互动图解')}</a></span>
+      ${island ? `<span>${t('Campus memories','校园记忆')} <a href="${escape((zh && island.demo_url_zh) || island.demo_url)}">${t('University Island','大学岛')}</a></span>` : ''}
+    </nav>`;
 }

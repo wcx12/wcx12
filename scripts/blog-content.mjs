@@ -23,8 +23,7 @@ const FALLBACK_RESEARCH_IDS = new Set([
   'point-cloud-registration',
   'vpr',
   'medical-image-analysis',
-  'agent',
-  'ai4edu'
+  'generative-recommendation'
 ]);
 
 export const VALID_CATEGORIES = new Set([

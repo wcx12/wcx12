@@ -44,6 +44,10 @@ jobs:
           node --check assets/figures.js
           node --check assets/project-story.js
           node --check scripts/landing.mjs
+          node --check assets/landing.js
+          node --check scripts/job-example.mjs
+          node --check scripts/semantic-comparison.mjs
+          node --check scripts/portfolio-sections.mjs
           node --check blog-src/assets/blog.js
           node --check scripts/build-blog.mjs
           node --check scripts/sync-github-repos.mjs
@@ -71,7 +75,7 @@ jobs:
         run: npm run test:e2e && npm run test:links
 
       - name: Verify generated files are current
-        run: git diff --exit-code -- index.html blog research projects publications zh resume publications.md rss.xml sitemap.xml assets/vendor
+        run: git diff --exit-code -- index.html blog research projects publications teaching zh resume publications.md rss.xml sitemap.xml assets/vendor
 
       - name: Retain failed browser evidence
         if: failure()

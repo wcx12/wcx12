@@ -50,6 +50,11 @@ body.editorial-content .research-profile {
   letter-spacing: -.015em;
 }
 .editorial-content .research-profile .profile-section-body {max-width: 44rem}
+.editorial-content .research-profile .profile-section:is([data-profile-kind="education"], [data-profile-kind="publications"]) .profile-section-body > p {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font: 400 .95rem/1.6 var(--sans);
+}
 .editorial-content .research-profile .resume-publication-entry h3 {
   font: 600 1.28rem/1.38 var(--serif);
   text-wrap: pretty;
@@ -210,6 +215,12 @@ body.editorial-content .research-profile {
   .editorial-content .research-profile .profile-summary {font-size: 10pt; margin-top: 3pt; line-height: 1.3}
   .editorial-content .research-profile .profile-section {grid-template-columns: 8rem 1fr; padding: 8pt 0}
   .editorial-content .research-profile .profile-section-head h2 {font-size: 11pt}
+  .editorial-content .research-profile .profile-section[data-profile-kind="education"] .profile-section-body > p {display: none}
+  .editorial-content .research-profile .profile-section[data-profile-kind="publications"] .profile-section-body > p {
+    font-size: 9pt;
+    line-height: 1.3;
+    margin-top: 4pt;
+  }
   .editorial-content .research-profile .profile-section-body {font-size: 9.5pt; line-height: 1.35}
   .editorial-content .research-profile .profile-section[data-profile-kind="skills"] .profile-section-body > ul {
     gap: 5pt 16pt;

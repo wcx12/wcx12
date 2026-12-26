@@ -67,10 +67,12 @@ test('mobile navigation is keyboard operable in both languages and closes withou
     await expect(page.locator('.site-navigation')).toBeHidden();
     await expect(page.locator('main')).not.toHaveAttribute('inert');
     await toggle.press('Space');
-    const publications = page.locator('[data-site-section="publications"]');
-    await publications.press('Enter');
-    await expect(page.locator('[data-site-section="publications"]')).toHaveAttribute('aria-current', 'page');
-    await expect(page.locator('main')).toContainText('TF-VPR');
+    const teaching = page.locator('[data-site-section="teaching"]');
+    await teaching.press('Enter');
+    await expect(teaching).toHaveAttribute('aria-current', 'page');
+    expect(new URL(page.url()).pathname).toBe('/wcx12/' + prefix + 'teaching/');
+    await expect(page.locator('main a[href*="wcx12.github.io/shuxuepeiyou/"]').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
 
@@ -96,7 +98,7 @@ test('blocked local storage and unavailable external APIs do not lose publicatio
   });
   await page.route('https://**/*', route => route.abort());
   await home(page);
-  await page.locator('.site-navigation [data-site-section="publications"]').click();
+  await page.locator('main a[href$="publications/"]').first().click();
   const papers = page.locator('main');
   await expect(papers).toContainText('TF-VPR');
   await expect(papers).toContainText('Synergistic learning');
@@ -191,6 +193,8 @@ test('no JavaScript keeps papers, writing, contact and wide tables usable', asyn
   const page = await context.newPage();
   await page.goto(baseURL);
   await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
+  await page.locator('[data-job-case="missing"]').check();
+  await expect(page.locator('[data-job-decision]:visible')).toHaveText('Check the source');
   await page.locator('main a[href*="tf-vpr"]').first().click();
   await expect(page.locator('h1')).toContainText('TF-VPR');
   await page.goto(new URL(article, baseURL).href);
@@ -213,6 +217,9 @@ test('public profile retains education and location without an employment sectio
     await page.goto(`${prefix}resume/`);
     await expect(page.locator('.profile-identity')).toContainText(profileData.location[language]);
     await expect(page.locator('[data-profile-kind="education"]')).toContainText(profileData.education.major[language]);
+    const island = page.locator('main a[href*="github.io/university-island/"]');
+    await expect(island).toHaveAttribute('href', 'https://wcx12.github.io/university-island/' + prefix);
+    await expect(page.locator('main a[href$="research/generative-recommendation/"]').first()).toBeVisible();
     await expect(page.locator('[data-profile-kind="experience"]')).toHaveCount(0);
     await expect(page.locator('.profile-status')).toHaveCount(0);
     const links = page.locator('.profile-section-nav a');
