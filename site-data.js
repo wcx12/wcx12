@@ -2,6 +2,51 @@ export const ORCID_ID = "0009-0005-6139-4327";
 
 export const localRepos = [
   {
+    "name": "highschool-island",
+    "description": "高中岛 · 黄花园 | 在树影和钟声里散步的三维校园游戏",
+    "descriptionZh": "从 GitHub 自动同步的公开仓库；详细说明请查看项目 README。",
+    "language": "JavaScript",
+    "stargazers_count": 0,
+    "updated_at": "2026-12-26T18:54:14Z",
+    "default_branch": "main",
+    "html_url": "https://github.com/wcx12/highschool-island",
+    "demo_url": "https://wcx12.github.io/highschool-island/",
+    "readme_url": "https://raw.githubusercontent.com/wcx12/highschool-island/main/README.md",
+    "license_spdx": null,
+    "stage_key": "public_repository",
+    "stage": {
+      "en": "Public repository",
+      "zh": "公开仓库"
+    },
+    "evidence": {
+      "en": "Automatically synchronized public repository; maturity and research classification have not yet been curated.",
+      "zh": "自动同步的公开仓库；项目阶段与研究分类尚未人工整理。"
+    },
+    "interests": []
+  },
+  {
+    "name": "wcx12",
+    "description": "Interactive GitHub profile and research homepage.",
+    "descriptionZh": "交互式 GitHub 个人资料与研究主页。",
+    "language": "HTML",
+    "stargazers_count": 2,
+    "updated_at": "2026-12-26T17:21:21Z",
+    "default_branch": "main",
+    "html_url": "https://github.com/wcx12/wcx12",
+    "readme_url": "https://raw.githubusercontent.com/wcx12/wcx12/main/README.md",
+    "license_spdx": null,
+    "stage_key": "deployed_website",
+    "stage": {
+      "en": "Deployed website",
+      "zh": "已部署网站"
+    },
+    "evidence": {
+      "en": "Live GitHub Pages site with tested build, publishing, and research-mapping workflows.",
+      "zh": "已上线的 GitHub Pages 站点，包含经过测试的构建、发布与研究映射工作流。"
+    },
+    "interests": []
+  },
+  {
     "name": "university-island",
     "description": "University Island is a map of my years at Beijing Institute of Technology. Walk, cycle or drive between eight places I remember.",
     "descriptionZh": "大学岛记下了我在北理工的四年。你可以步行、骑车或开车，走访记忆里的八个地点。",
@@ -22,28 +67,6 @@ export const localRepos = [
     "evidence": {
       "en": "The bilingual Three.js map has a photo hunt in the research studio and a reading list at the library. A text route is available without 3D.",
       "zh": "在中英双语的 Three.js 地图上，到研究工作室看图找地点，或去图书馆抽一张荐读卡。也可以沿文字路线游览。"
-    },
-    "interests": []
-  },
-  {
-    "name": "wcx12",
-    "description": "Interactive GitHub profile and research homepage.",
-    "descriptionZh": "交互式 GitHub 个人资料与研究主页。",
-    "language": "JavaScript",
-    "stargazers_count": 2,
-    "updated_at": "2026-11-12T11:38:30Z",
-    "default_branch": "main",
-    "html_url": "https://github.com/wcx12/wcx12",
-    "readme_url": "https://raw.githubusercontent.com/wcx12/wcx12/main/README.md",
-    "license_spdx": null,
-    "stage_key": "deployed_website",
-    "stage": {
-      "en": "Deployed website",
-      "zh": "已部署网站"
-    },
-    "evidence": {
-      "en": "Live GitHub Pages site with tested build, publishing, and research-mapping workflows.",
-      "zh": "已上线的 GitHub Pages 站点，包含经过测试的构建、发布与研究映射工作流。"
     },
     "interests": []
   },
