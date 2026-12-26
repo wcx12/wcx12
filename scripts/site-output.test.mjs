@@ -57,6 +57,7 @@ const staticRoutes = ['en', 'zh'].flatMap((language) => [
   researchRoute(language),
   ...researchChildren.map((child) => researchRoute(language, `${child.id}/`)),
   projectsRoute(language),
+  `${projectsRoute(language)}major-intel/`,
   publicationsRoute(language),
   ...staticPublications.map((publication) => publicationRoute(language, publication))
 ]);
@@ -131,9 +132,10 @@ function blogVariants(source) {
 }
 
 function jsonLdFor(source) {
-  const match = source.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
-  assert.ok(match, 'missing JSON-LD script');
-  return JSON.parse(match[1]);
+  const blocks = matches(source, /<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)
+    .map(([, json]) => JSON.parse(json));
+  assert.ok(blocks.length, 'missing JSON-LD script');
+  return blocks.length === 1 ? blocks[0] : { '@graph': blocks.flatMap(block => block['@graph'] || [block]) };
 }
 
 function graphNode(metadata, type) {
@@ -185,36 +187,27 @@ async function expectedAssetVersion() {
   const files = [
     'site-tokens.css',
     'content.css',
-    'styles.css',
     'site-nav.css',
     'site-motion.css',
     'site-motion.js',
-    'featured-posters.css',
-    'featured-posters.js',
-    'hero-scene.css',
-    'hero-scene.js',
-    'hero-topic-art.js',
-    'hero-editorial.js',
-    'node_modules/three/build/three.core.js',
-    'research-scanner.js',
-    'research-scanner.css',
-    'node_modules/three/build/three.module.js',
-    'node_modules/esbuild/package.json',
     'theme-init.js',
-    'homepage-bootstrap.js',
-    'script.js',
     'homepage-i18n.js',
     'site-data.js',
     'profile-data.js',
-    'topic-experiences.js',
-    'topic-perception.js',
-    'topic-perception.css',
-    'topic-workbench.js',
-    'topic-workbench.css',
-    'research-canvas.js',
-    'repo-map.js',
+    'scripts/landing.mjs',
+    'scripts/research-figures.mjs',
+    'scripts/project-story.mjs',
+    'assets/alignment.js',
+    'assets/cv.css',
+    'assets/editorial.css',
+    'assets/figures.css',
+    'assets/figures.js',
+    'assets/project-story.css',
+    'assets/project-story.js',
+    'assets/reading.css',
     'blog-src/assets/blog.css',
     'blog-src/assets/blog.js',
+    'blog-src/assets/cover-drawings.js',
     'blog-src/assets/draft-studio.js',
     'blog-src/assets/private-notes.js',
     'blog-src/assets/private-notes-api.js',
@@ -244,6 +237,7 @@ async function expectedAssetVersion() {
     hash.update(content.replace(/\r\n?/g, '\n'));
     hash.update('\0');
   }
+  hash.update(await fs.readFile(path.join(rootDir, 'assets/bunny.bin')));
   return hash.digest('hex').slice(0, 12);
 }
 
@@ -285,7 +279,7 @@ test('public HTML has stable document structure and valid JSON-LD', async () => 
       assert.doesNotMatch(source, /fonts\.(?:googleapis|gstatic)\.com/i, `${relative}: external font dependency returned`);
       const fontPreloads = matches(source, /<link\b[^>]*rel="preload"[^>]*as="font"[^>]*>/gi);
       assert.equal(fontPreloads.length, 1, `${relative}: only the primary UI font should be preloaded`);
-      assert.match(fontPreloads[0][0], /space-grotesk-latin\.woff2[^>]*type="font\/woff2"[^>]*crossorigin/i, `${relative}: primary font preload is incomplete`);
+      assert.match(fontPreloads[0][0], /newsreader-latin\.woff2[^>]*type="font\/woff2"[^>]*crossorigin/i, `${relative}: primary font preload is incomplete`);
       assert.doesNotMatch(source, /script-src[^;"]*'unsafe-inline'/i, `${relative}: executable inline scripts must stay disabled`);
     } else {
       assert.match(source, /name="robots"\s+content="noindex,follow"/i, '404 must not be indexed');
@@ -298,7 +292,7 @@ test('public HTML has stable document structure and valid JSON-LD', async () => 
 });
 
 test('shared content navigation keeps visible labels in accessible names', async () => {
-  for (const relativePath of ['blog/index.html', 'research/index.html', 'resume/index.html', 'zh/research/index.html']) {
+  for (const relativePath of ['index.html', 'zh/index.html', 'blog/index.html', 'research/index.html', 'resume/index.html', 'zh/research/index.html', 'zh/projects/major-intel/index.html']) {
     const source = await fs.readFile(path.join(rootDir, relativePath), 'utf8');
     assert.match(source, /<details class="site-menu blog-menu" open>[\s\S]*?<summary class="site-menu-toggle blog-menu-toggle"[^>]+>[^<]+<\/summary>/);
     assert.doesNotMatch(source.match(/<summary class="site-menu-toggle blog-menu-toggle"[\s\S]*?<\/summary>/)?.[0] || '', /aria-label=/);
@@ -490,8 +484,10 @@ test('generated article routes exactly match the published source collection', a
   );
 });
 
-test('generated content routes load the compact shared stylesheet', async () => {
+test('editorial styles are shared and page-specific reading assets are scoped to the right routes', async () => {
   const pages = [
+    path.join(rootDir, 'index.html'),
+    path.join(rootDir, 'zh/index.html'),
     ...staticRouteFiles,
     ...await walk(path.join(rootDir, 'blog'), (file) => file.endsWith('.html'))
   ];
@@ -499,31 +495,43 @@ test('generated content routes load the compact shared stylesheet', async () => 
     const source = await fs.readFile(file, 'utf8');
     const relative = path.relative(rootDir, file).replace(/\\/g, '/');
     assert.match(source, /href="(?:\.\.\/)*content\.css\?v=[a-f0-9]{12}"/, `${relative}: compact shared stylesheet is missing`);
+    assert.match(source, /href="(?:\.\.\/)*assets\/editorial\.css\?v=[a-f0-9]{12}"/, `${relative}: editorial stylesheet is missing`);
+    const scopedAssets = [
+      ['reading.css', relative.startsWith('blog/') && !relative.startsWith('blog/drafts/')],
+      ['cv.css', /^(?:zh\/)?resume\//.test(relative)],
+      ['project-story.css', /^(?:zh\/)?projects\/major-intel\//.test(relative)],
+      ['figures.css', source.includes('data-research-figure=')]
+    ];
+    for (const [asset, expected] of scopedAssets) {
+      assert.equal(source.includes('assets/' + asset + '?v='), expected, `${relative}: unexpected loading state for ${asset}`);
+    }
     assert.doesNotMatch(source, /href="(?:\.\.\/)*styles\.css\?v=/, `${relative}: homepage stylesheet must not leak into content routes`);
     assert.match(source, /<details class="site-menu blog-menu" open>/, `${relative}: desktop navigation must remain available without JavaScript`);
   }
 });
 
 test('home and content templates load one shared theme and font source', async () => {
-  const [homepageStyles, contentStyles] = await Promise.all([
-    fs.readFile(path.join(rootDir, 'styles.css'), 'utf8'),
+  const [editorialStyles, contentStyles] = await Promise.all([
+    fs.readFile(path.join(rootDir, 'assets', 'editorial.css'), 'utf8'),
     fs.readFile(path.join(rootDir, 'content.css'), 'utf8')
   ]);
   const tokens = await fs.readFile(path.join(rootDir, 'site-tokens.css'), 'utf8');
-  const normalize = (value) => value.replace(/\s+/g, ' ').trim();
-  const ruleBody = (source, selector) => {
-    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return source.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`))?.[1] || '';
-  };
+  const rules = matches(tokens, /(:root(?:\[[^\]]+\])?(?:,\s*:root(?:\[[^\]]+\])?)*)\s*\{([^}]*)\}/g);
   for (const selector of [':root', ':root[data-theme="warm"]', ':root[data-theme="mono"]']) {
-    assert.ok(normalize(ruleBody(tokens, selector)).length, `${selector} tokens missing`);
-    assert.equal(normalize(ruleBody(contentStyles, selector)), '', `${selector} must not be duplicated`);
-    assert.equal(normalize(ruleBody(homepageStyles, selector)), '', `${selector} must not be duplicated`);
+    const body = rules.filter(([, selectors]) => selectors.split(/,\s*/).includes(selector))
+      .map(([, , declarations]) => declarations).join('\n');
+    for (const property of ['--paper', '--ink', '--accent', '--rule']) {
+      assert.equal(matches(body, new RegExp(property + '\\s*:', 'g')).length, 1,
+        `${selector} must define ${property} exactly once in shared styles`);
+    }
   }
-  const fontFaces = (source) => matches(source, /@font-face\s*\{([^}]*)\}/g).map(([, body]) => normalize(body));
-  assert.equal(fontFaces(tokens).length, 2);
-  assert.deepEqual(fontFaces(contentStyles), []);
-  assert.deepEqual(fontFaces(homepageStyles), []);
+  for (const style of [contentStyles, editorialStyles]) {
+    assert.doesNotMatch(style, /@font-face|:root(?:\[[^\]]+\])?\s*\{/);
+  }
+  const faces = matches(tokens, /@font-face\s*\{([^}]*)\}/g);
+  for (const file of ['space-grotesk-latin.woff2', 'jetbrains-mono-latin.woff2', 'newsreader-latin.woff2']) {
+    assert.equal(faces.filter(([, body]) => body.includes(file)).length, 1, file + ' must be declared once');
+  }
   for (const file of ['index.html', 'zh/index.html', 'blog/index.html', 'resume/index.html']) {
     assert.match(await fs.readFile(path.join(rootDir, file), 'utf8'), /href="(?:\.\.\/)*site-tokens\.css\?v=[a-f0-9]{12}"/);
   }
@@ -1049,7 +1057,7 @@ test('bundled post media is copied, fingerprinted, and rendered accessibly', { s
 });
 
 test('all configured fixed-language portfolio routes exist without stale generated HTML', async () => {
-  assert.equal(staticRoutes.length, 2 * (researchChildren.length + staticPublications.length + 4), 'fixed routes must follow the current research and publication configuration');
+  assert.equal(staticRoutes.length, 2 * (researchChildren.length + staticPublications.length + 5), 'fixed routes must follow the research, project and publication configuration');
   const generated = [
     ...await walk(path.join(rootDir, 'resume'), (file) => file.endsWith('.html')),
     ...await walk(path.join(rootDir, 'research'), (file) => file.endsWith('.html')),
@@ -1139,7 +1147,7 @@ test('research JSON-LD follows configured topics and visible evidence exactly', 
     assert.deepEqual(topics.itemListElement.map((entry) => entry.item.termCode), rankedTopics.map(({ child }) => child.id));
     assert.deepEqual(topics.itemListElement.map((entry) => entry.item.termCode).sort(), researchChildren.map((child) => child.id).sort());
     assert.ok(topics.itemListElement.every((entry) => entry.item['@type'] === 'DefinedTerm'));
-    assert.match(indexSource, new RegExp(language === 'zh' ? '已有公开证据' : 'Evidence-backed research'));
+    assert.match(indexSource, new RegExp(language === 'zh' ? '论文与实验' : 'Studies and experiments'));
     assert.match(indexSource, new RegExp(language === 'zh' ? '探索中' : '>Exploring<'));
     for (const { child, classification } of rankedTopics) {
       const title = (child.title[language] || child.title.en).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1167,22 +1175,22 @@ test('research JSON-LD follows configured topics and visible evidence exactly', 
       const visibleKeys = visibleEvidence.map(([, , key]) => key).sort();
       const schemaKeys = list.itemListElement.map(evidenceKeyFromSchema).sort();
       const evidenceTypes = new Set(list.itemListElement.map((item) => item['@type']));
-      const demoLink = source.match(/<a class="btn btn-outline research-demo-link" href="([^"]+)">([^<]+)<\/a>/i);
+      const figureTopics = ['point-cloud-registration', 'vpr', 'medical-image-analysis'];
+      const inlineFigures = matches(source, /<figure\b[^>]*data-research-figure="([^"]+)"[^>]*>/g);
 
       assert.equal(page.about['@type'], 'DefinedTerm', `${route}: topic must be about a DefinedTerm`);
       assert.equal(page.about.termCode, child.id, `${route}: incorrect DefinedTerm`);
-      if (child.animation === 'none') {
-        assert.equal(demoLink, null, `${route}: a reading topic must not link to an empty demo`);
-        assert.doesNotMatch(source, /<canvas\b/);
-        if (expectedEvidence.some((item) => item.type === 'BlogPosting')) assert.match(source, /href="#evidence-BlogPosting"/);
+      assert.doesNotMatch(source, /href="[^"]*#research\//, `${route}: the topic must not send visitors back to a homepage demo`);
+      if (figureTopics.includes(child.id)) {
+        assert.deepEqual(inlineFigures.map(([, topic]) => topic), [child.id], `${route}: expected one inline figure for this topic`);
+        assert.match(source, /\bid="figure"/, `${route}: missing landing point for shared demo links`);
+        assert.match(source, /<script[^>]*src="[^"]*assets\/figures\.js\?v=[a-f0-9]{12}"/);
       } else {
-        assert.ok(demoLink, `${route}: missing interactive demo link`);
-        assert.equal(demoLink[2], language === 'zh' ? '打开概念演示' : 'Open concept demo');
-        assert.equal(
-          new URL(demoLink[1], `${SITE.url}/${route}`).href,
-          `${SITE.url}/${language === 'zh' ? 'zh/' : ''}#research/${child.id}/demo`,
-          `${route}: interactive demo link targets the wrong homepage state`
-        );
+        assert.equal(inlineFigures.length, 0, `${route}: unsupported topics must not render a generic figure`);
+        assert.doesNotMatch(source, /<canvas\b|href="#figure"/);
+        if (child.animation === 'none' && expectedEvidence.some((item) => item.type === 'BlogPosting')) {
+          assert.match(source, /href="#evidence-BlogPosting"/);
+        }
       }
       assert.deepEqual(visibleKeys, expectedKeys, `${route}: visible evidence differs from configured sources`);
       assert.deepEqual(schemaKeys, visibleKeys, `${route}: JSON-LD evidence differs from visible evidence`);
@@ -1335,7 +1343,7 @@ test('research profile has complete English and Chinese fixed-language records',
   assert.doesNotMatch(profileStyles, /counter-reset:\s*profile-project/);
   assert.equal(jsonLdFor(english).inLanguage, 'en');
   assert.equal(jsonLdFor(chinese).inLanguage, 'zh-CN');
-  assert.match(chineseHome, /href="\.\/resume\/"/);
+  assert.match(chineseHome, /href="(?:\.\/)?resume\/"/);
   assert.doesNotMatch(chineseHome, /href="\.\.\/resume\/"/);
 });
 
@@ -1352,11 +1360,27 @@ test('homepage language mirrors are self-canonical and mutually discoverable', a
     assert.equal(linkHref(source, 'alternate', 'zh-CN'), chineseUrl);
     assert.equal(linkHref(source, 'alternate', 'x-default'), englishUrl);
   }
-  assert.match(english, /<a id="langToggle"[^>]+href="\.\/zh\/"[^>]+hreflang="zh-CN"/);
-  assert.match(chinese, /<a id="langToggle"[^>]+href="\.\.\/"[^>]+hreflang="en"/);
-  assert.match(chinese, /<meta property="og:url" content="https:\/\/wcx12\.github\.io\/wcx12\/zh\/"/);
-  assert.match(chinese, /"@id": "https:\/\/wcx12\.github\.io\/wcx12\/zh\/#profile"/);
-  assert.match(chinese, /"inLanguage": "zh-CN"/);
+  for (const [source, url, language, alternate, targetLanguage] of [
+    [english, englishUrl, 'en', chineseUrl, 'zh-CN'],
+    [chinese, chineseUrl, 'zh-CN', englishUrl, 'en']
+  ]) {
+    const toggle = source.match(/<a id="blogLangLink"[^>]+href="([^"]+)"[^>]+hreflang="([^"]+)"/);
+    assert.ok(toggle, `${language}: missing static language switch`);
+    assert.equal(new URL(toggle[1], url).href, alternate);
+    assert.equal(toggle[2], targetLanguage);
+    assert.equal(metaContent(source, 'og:url'), url);
+    const metadata = jsonLdFor(source);
+    const profile = graphNode(metadata, 'ProfilePage');
+    const website = graphNode(metadata, 'WebSite');
+    assert.equal(website.url, englishUrl);
+    assert.deepEqual(website.inLanguage, ['en', 'zh-CN']);
+    assert.equal(profile.mainEntity['@type'], 'Person');
+    assert.equal(profile.mainEntity.name, SITE.author);
+    assert.equal(profile.mainEntity['@id'], englishUrl + '#person');
+    assert.equal(website.publisher['@id'], profile.mainEntity['@id']);
+    assert.equal(profile['@id'], `${url}#profile`);
+    assert.equal(profile.inLanguage, language);
+  }
 });
 
 test('project indexes lead with selected artifacts and retain every repository with provenance', async () => {
@@ -1368,7 +1392,7 @@ test('project indexes lead with selected artifacts and retain every repository w
   const expectedOrder = [...localRepos]
     .sort((left, right) => compareRepositoriesByRelevance(left, right, rankingOptions))
     .map((repo) => repo.name);
-  const selected = ['FusionTrack', 'major-intel', 'shuxuepeiyou']
+  const selected = ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']
     .filter((name) => localRepos.some((repo) => repo.name === name && !repo.fork && !repo.archived));
   const expectedResearch = expectedOrder.filter((name) => !selected.includes(name) && assignedResearchIds(
     localRepos.find((repo) => repo.name === name),
@@ -1410,7 +1434,12 @@ test('project indexes lead with selected artifacts and retain every repository w
       assert.ok(record.includes(escapeHtml(expectedDescription)), `${route}: project purpose is missing`);
       assert.ok(record.includes(escapeHtml(repo.evidence?.[language] || repo.evidence?.en)), `${route}: actual artifacts are missing`);
       assert.ok(record.includes(`href="${escapeHtml(repo.html_url)}#readme"`), `${route}: setup entry is missing`);
-      if (repo.demo_url) assert.ok(record.includes(`href="${escapeHtml(repo.demo_url)}"`), `${route}: demo entry is missing`);
+      const demoUrl = language === 'zh' ? repo.demo_url_zh || repo.demo_url : repo.demo_url;
+      if (demoUrl) assert.ok(record.includes(`href="${escapeHtml(demoUrl)}"`), `${route}: localized demo entry is missing for ${repo.name}`);
+      if (repo.name === 'major-intel') {
+        const links = matches(record, /<a\b[^>]*href="([^"]+)"/g).map(([, href]) => new URL(href, `${SITE.url}/${route}`).href);
+        assert.ok(links.includes(`${SITE.url}/${route}major-intel/`), `${route}: project story missing`);
+      }
       for (const ref of repo.evidence_refs || []) assert.ok(record.includes(`href="${escapeHtml(ref.url)}"`), `${route}: artifact source link is missing`);
       assert.match(record, /<details class="project-provenance"><summary>/, `${route}: provenance should be folded, not removed`);
       assert.ok(record.includes(escapeHtml(repositoryStageLabel(repo, language))));
@@ -1491,7 +1520,9 @@ test('publication pages expose every canonical DOI record with ordered authors',
       for (const [dateField, labelField] of [['online_date', 'onlineLabel'], ['issue_date', 'issueLabel']]) {
         if (!publication[dateField]) continue;
         assert.ok(record.includes(`datetime="${publication[dateField]}"`), `${route}: ${dateField} is missing`);
-        assert.ok(record.includes(escapeHtml(publication[labelField]?.[language] || publication[labelField]?.en || publication[dateField])));
+        const display = publication[labelField]?.[language] || publication[labelField]?.en || publication[dateField];
+        const dateText = display.split(/[:：]\s*/).at(-1);
+        assert.ok(record.includes(`<time datetime="${publication[dateField]}">${escapeHtml(dateText)}</time>`), 'Time elements should contain the date without repeating the field label');
       }
       if (!publication.online_date) assert.doesNotMatch(record, /Online publication|Available online|在线发表/, `${route}: no online date has been confirmed`);
       assert.match(record, new RegExp(`${publication.venue} ${publication.volume} \\(${publication.year}\\), ${publication.article_number}`));
@@ -1603,6 +1634,7 @@ test('sitemap covers every configured fixed-language route', async () => {
     researchRoute(language),
     ...researchChildren.filter(topicIsIndexable).map((child) => researchRoute(language, `${child.id}/`)),
     projectsRoute(language),
+    `${projectsRoute(language)}major-intel/`,
     publicationsRoute(language),
     ...staticPublications.map((publication) => publicationRoute(language, publication))
   ]);
@@ -1664,8 +1696,10 @@ test('sitemap covers every configured fixed-language route', async () => {
     return date;
   });
   const latestResearchDate = latestDate(topicDates);
+  const majorIntelDate = validDate(localRepos.find(repo => repo.name === 'major-intel')?.updated_at);
   for (const language of ['en', 'zh']) {
     assert.equal(lastmodByUrl.get(`${SITE.url}/${projectsRoute(language)}`), latestProjectDate);
+    assert.equal(lastmodByUrl.get(`${SITE.url}/${projectsRoute(language)}major-intel/`), majorIntelDate);
     assert.equal(lastmodByUrl.get(`${SITE.url}/${publicationsRoute(language)}`), latestPublicationDate);
     assert.equal(lastmodByUrl.get(`${SITE.url}/${researchRoute(language)}`), latestResearchDate);
   }
@@ -1864,7 +1898,11 @@ test('local draft preview rejects rebinding and symlink escapes', async () => {
   assert.match(source, /path\.relative\(previewRootReal, realTarget\)/);
   assert.match(source, /if \(!allowedHosts\.has\(requestHost\)\)/);
   assert.match(source, /'X-Frame-Options': 'DENY'/);
-  assert.match(buildSource, /const scaffold = \[[\s\S]*?'script\.js',[\s\S]*?'homepage-i18n\.js',[\s\S]*?'site-data\.js'/, 'draft preview must include the homepage translation module');
+  const scaffold = buildSource.match(/const scaffold = \[([\s\S]*?)\];/)?.[1] || '';
+  for (const entry of ['site-tokens.css', 'site-nav.css', 'site-motion.js', 'theme-init.js', 'assets', 'zh']) {
+    assert.ok(scaffold.includes("'" + entry + "'"), 'draft preview must include ' + entry);
+  }
+  assert.doesNotMatch(scaffold, /'script\.js'|'homepage-bootstrap\.js'|'research-scanner\.js'/);
   assert.match(buildSource, /const scaffold = \[[\s\S]*?'blog',[\s\S]*?'projects',[\s\S]*?'resume'/, 'draft preview navigation must include the public Projects route');
 });
 

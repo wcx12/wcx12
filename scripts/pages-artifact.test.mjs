@@ -35,13 +35,18 @@ test('Pages artifact contains only the explicit public surface', async () => {
     'content.css',
     'site-tokens.css',
     'site-nav.css',
-    'homepage-bootstrap.js',
-    'profile-data.js',
-    'topic-experiences.js',
-    'topic-perception.js',
-    'topic-perception.css',
-    'topic-workbench.js',
-    'topic-workbench.css',
+    'site-motion.js',
+    'site-motion.css',
+    'assets/alignment.js',
+    'assets/bunny.bin',
+    'assets/bunny-still.webp',
+    'assets/figures.js',
+    'assets/figures.css',
+    'assets/reading.css',
+    'assets/editorial.css',
+    'assets/cv.css',
+    'assets/project-story.css',
+    'assets/project-story.js',
     'theme-init.js',
     'zh/index.html',
     'resume/index.html',
@@ -50,6 +55,8 @@ test('Pages artifact contains only the explicit public surface', async () => {
     'blog/drafts/index.html',
     'research/index.html',
     'projects/index.html',
+    'projects/major-intel/index.html',
+    'zh/projects/major-intel/index.html',
     'publications/index.html',
     'publications/citations/10-1016-j-neucom-2026-133399.bib',
     'publications/citations/10-1016-j-neucom-2026-133399.ris',
@@ -104,22 +111,25 @@ test('every local HTML asset and link remains inside the Pages artifact', async 
   }
 });
 
-test('homepage runtime dependencies are packaged without exposing the source tree', async () => {
-  const [bootstrap, source] = await Promise.all([
-    fs.readFile(path.join(artifactDir, 'homepage-bootstrap.js'), 'utf8'),
-    fs.readFile(path.join(artifactDir, 'script.js'), 'utf8')
-  ]);
-  assert.match(bootstrap, /new URL\('\.\/script\.js', bootstrapUrl\)/);
-  for (const dependency of [
-    './site-data.js',
-    './homepage-i18n.js',
-    './scripts/research-config-schema.js',
-    './scripts/portfolio-ranking.js',
-    './research-canvas.js',
-    './repo-map.js'
-  ]) {
-    assert.match(source, new RegExp(dependency.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+test('the public release ships the same interactive modules as the static build without obsolete demo assets', async () => {
+  const paths = (await walk(artifactDir)).map(entry => relative(entry.absolute));
+  const obsolete = /^(?:assets\/vendor\/three(?:[/.]|$)|(?:hero-[\w-]+|featured-posters|topic-[\w-]+|repo-map|research-(?:canvas|scanner)|homepage-bootstrap|script|styles)\.(?:js|css)$)/;
+  assert.deepEqual(paths.filter(name => obsolete.test(name)), []);
+  for (const file of ['site-motion.js', 'assets/alignment.js', 'assets/bunny.bin', 'assets/project-story.js', 'assets/figures.js']) {
+    const packed = await fs.readFile(path.join(artifactDir, file));
+    assert.ok(packed.length > 0);
+    assert.deepEqual(packed, await fs.readFile(path.join(rootDir, file)), file);
   }
   const scripts = await fs.readdir(path.join(artifactDir, 'scripts'));
-  assert.deepEqual(scripts, ['portfolio-ranking.js', 'research-config-schema.js']);
+  assert.deepEqual(scripts.sort(), ['portfolio-ranking.js', 'research-config-schema.js']);
+});
+
+test('locally served fonts ship with their open font licenses', async () => {
+  const fonts = path.join(artifactDir, 'assets', 'fonts');
+  for (const [slug, family] of [['newsreader', 'Newsreader'], ['space-grotesk', 'SpaceGrotesk'], ['jetbrains-mono', 'JetBrainsMono']]) {
+    const font = await fs.readFile(path.join(fonts, slug + '-latin.woff2'));
+    assert.equal(font.toString('ascii', 0, 4), 'wOF2');
+    const license = await fs.readFile(path.join(fonts, 'OFL-' + family + '.txt'), 'utf8');
+    assert.match(license, /SIL OPEN FONT LICENSE Version 1\.1/i);
+  }
 });

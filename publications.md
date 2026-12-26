@@ -14,7 +14,7 @@
 - RIS: https://wcx12.github.io/wcx12/publications/citations/10-1016-j-neucom-2026-133399.ris
 - Official implementation: https://github.com/ddfs430/TF-VPR
 - Hosting note: Official implementation hosted by ddfs430.
-- Research area: Visual Place Recognition
+- Research area: Visual place recognition / Visual Place Recognition
 
 ### Synergistic learning for active learning: A unified training objective for sample-efficient medical image classification
 
@@ -28,6 +28,6 @@
 - RIS: https://wcx12.github.io/wcx12/publications/citations/10-1016-j-neucom-2026-134314.ris
 - Official implementation: https://github.com/ddfs430/Synergistic-Learning
 - Hosting note: Official implementation hosted by ddfs430.
-- Research area: Medical Image Analysis / Active Learning
+- Research area: Medical image analysis / Active Learning
 
-Only publications authored by Chenxu Wang (wcx12) are listed here. The interactive publication view on the homepage also links each entry to its DOI record.
+Only publications authored by Chenxu Wang (wcx12) are listed here. The [publication index](https://wcx12.github.io/wcx12/publications/) provides the DOI and source code for each paper.

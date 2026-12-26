@@ -8,3 +8,5 @@ The site serves Latin subsets of these open-source typefaces locally:
 The accompanying `OFL-*.txt` files contain the license text. The WOFF2 files
 were retrieved from the URLs published by the Google Fonts CSS2 API and are
 used without modification.
+
+Newsreader (Latin variable, SIL OFL 1.1) is served unchanged from the [Fontsource distribution](https://cdn.jsdelivr.net/fontsource/fonts/newsreader:vf@latest/latin-wght-normal.woff2). See OFL-Newsreader.txt.

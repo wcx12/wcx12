@@ -20,6 +20,7 @@ for (const theme of ['neon', 'warm', 'mono']) {
     test(`blog covers: ${theme}, ${language}, desktop and mobile`, async ({ page }, testInfo) => {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.addInitScript(({ theme, language }) => {
         localStorage.setItem('wcx12-theme', theme);
         localStorage.setItem('wcx12-lang', language);
@@ -31,6 +32,7 @@ for (const theme of ['neon', 'warm', 'mono']) {
         await page.setViewportSize({ width, height: 960 });
         const covers = page.locator('[data-post-card]:visible .blog-cover');
         await expect(covers).toHaveCount(3);
+        expect(await covers.evaluateAll(nodes => nodes.map(node => node.dataset.coverKind))).toEqual(['semantic', 'collapse', 'writing']);
         for (const cover of await covers.all()) {
           await expect.poll(() => canvasColors(cover.locator('canvas'))).toBeGreaterThan(15);
           await expect(cover.locator('button')).toHaveAccessibleName(language === 'zh' ? '重播封面' : 'Replay cover');
@@ -43,7 +45,14 @@ for (const theme of ['neon', 'warm', 'mono']) {
       const card = page.locator('[data-post-card]:visible').filter({ has: page.locator('[data-cover-kind="writing"]') });
       const title = card.locator('h3 a');
       await expect(title).toHaveAttribute('href', /building-a-research-writing-system/);
-      await title.click();
+      const preview = card.locator('.blog-cover');
+      await preview.scrollIntoViewIfNeeded();
+      await preview.locator('button').click();
+      await expect(preview).toHaveAttribute('data-playing', 'true');
+      await expect(page).toHaveURL(/blog\/$/);
+      // Click the artwork itself. A stretched native link must handle the click.
+      const rect = await preview.boundingBox();
+      await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
       await expect(page.locator('.blog-post-title')).toBeVisible();
       await expect(page.locator('.blog-post-header > .blog-cover')).toBeVisible();
       expect(errors).toEqual([]);
@@ -90,6 +99,7 @@ for (const [route, selector] of [
 }
 
 test('article language change redraws its cover without synchronous layout reads', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(tiger);
   const canvas = page.locator('.blog-post-header > .blog-cover canvas');
@@ -108,6 +118,8 @@ test('article language change redraws its cover without synchronous layout reads
   });
   expect(reads).toBe(0);
   await expect(page.locator('.blog-post-header > .blog-cover .blog-cover-replay')).toHaveAccessibleName('重播封面');
+  await expect(page.locator('.blog-post-header .blog-author')).toHaveAttribute('href', /zh\/resume\/$/);
+  await expect(page.locator('#blogLangToggle')).toHaveText('EN UI');
   await expect.poll(() => canvas.evaluate(node => node.toDataURL())).not.toBe(before);
   for (const width of [320, 390, 768]) {
     await page.setViewportSize({ width, height: 844 });
@@ -123,36 +135,42 @@ test('cover replay cancels offscreen and does not resume automatically', async (
   await page.goto(writing);
   const cover = page.locator('.blog-post-header > .blog-cover');
   await cover.scrollIntoViewIfNeeded();
-  await cover.dispatchEvent('pointerenter', { pointerType: 'mouse' });
+  await cover.locator('button').click();
   await expect(cover).toHaveAttribute('data-playing', 'true');
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await expect(cover).toHaveAttribute('data-playing', 'false', { timeout: 900 });
-  await cover.dispatchEvent('blog:replay-cover');
+  await cover.locator('button').dispatchEvent('click');
   await expect(cover).toHaveAttribute('data-playing', 'false');
   await cover.scrollIntoViewIfNeeded();
   await expect(cover).toHaveAttribute('data-playing', 'false');
 });
 
-test('cover hover and keyboard replay end once; global and OS motion changes cancel', async ({ page }) => {
+test('cover stays still on hover and focus, replays on request, respects global and OS preferences', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(writing);
   const cover = page.locator('.blog-post-header > .blog-cover');
   const button = cover.locator('button');
+  await expect(button).toBeVisible();
   await page.evaluate(() => {
     window.dispatchEvent(new Event('blog-language-change'));
     document.querySelector('.blog-post-header > .blog-cover').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
   });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(cover).toHaveAttribute('data-playing', 'false');
+  await button.focus();
+  await expect(cover).toHaveAttribute('data-playing', 'false');
+  await button.press('Enter');
   await expect(cover).toHaveAttribute('data-playing', 'true');
   await expect(cover).toHaveAttribute('data-playing', 'false', { timeout: 2500 });
   const resting = await cover.locator('canvas').evaluate(node => node.toDataURL());
   await page.waitForTimeout(1300);
   expect(await cover.locator('canvas').evaluate(node => node.toDataURL())).toBe(resting);
-  await button.focus();
+  await button.press('Enter');
   await expect(cover).toHaveAttribute('data-playing', 'true');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(cover).toHaveAttribute('data-playing', 'false');
-  await button.press('Enter');
+  await expect(button).toBeHidden();
+  await button.dispatchEvent('click');
   await expect(cover).toHaveAttribute('data-playing', 'false');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   // WebKit's media-change notification can arrive after emulateMedia resolves.
@@ -160,6 +178,7 @@ test('cover hover and keyboard replay end once; global and OS motion changes can
   await expect(page.locator('html')).toHaveAttribute('data-blog-motion', 'on');
   await expect(page.locator('[data-motion-setting]')).toBeChecked();
   await expect(cover).toHaveAttribute('data-playing', 'false');
+  await expect(button).toBeVisible();
   await button.press('Enter');
   await expect(cover).toHaveAttribute('data-playing', 'true');
   await page.evaluate(() => {
@@ -167,7 +186,8 @@ test('cover hover and keyboard replay end once; global and OS motion changes can
     window.dispatchEvent(new Event('site:motion-change'));
   });
   await expect(cover).toHaveAttribute('data-playing', 'false');
-  await button.press('Enter');
+  await expect(button).toBeHidden();
+  await button.dispatchEvent('click');
   await expect(cover).toHaveAttribute('data-playing', 'false');
 });
 

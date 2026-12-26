@@ -30,11 +30,14 @@ import {
 
 // Importing the generator exposes pure renderers; these tests never build or write pages.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-test('representative work precedes the optional Agent walkthrough in both languages', async () => {
-  for (const file of ['index.html', 'zh/index.html']) {
-    const html = await fs.readFile(path.join(root, file), 'utf8');
-    assert.ok(html.indexOf('<section class="selected-work"') < html.indexOf('<section id="researchScanner"'));
-    for (const key of ['selected_paper_desc', 'selected_project_desc', 'selected_note_desc']) assert.ok(html.includes(key));
+test('the Agent walkthrough is on the dedicated project page, with a direct link in each home edition', async () => {
+  for (const prefix of ['', 'zh/']) {
+    const html = await fs.readFile(path.join(root, prefix + 'index.html'), 'utf8');
+    const detail = await fs.readFile(path.join(root, prefix + 'projects/major-intel/index.html'), 'utf8');
+    assert.match(html, /<main\b[\s\S]*?<a\b[^>]*href="(?:\.\/)?projects\/major-intel\/"/);
+    assert.doesNotMatch(html, /researchScanner|data-major-story|scanner-play/);
+    assert.match(detail, /data-major-story/);
+    assert.match(detail, /href="\.\.\/"/);
   }
 });
 const { posts } = await loadPosts(root);
@@ -191,7 +194,7 @@ test('teaching repositories stay Exploring and are not labelled AI research resu
 test('representative projects have real artifacts, stable anchors, setup links, and folded provenance', () => {
   const evidence = localRepos.map((value) => ({ type: 'SoftwareSourceCode', key: `repo:${value.name}`, value }));
   const selected = selectedProjectEvidence(evidence);
-  assert.deepEqual(selected.map((item) => item.value.name), ['FusionTrack', 'major-intel', 'shuxuepeiyou']);
+  assert.deepEqual(selected.map((item) => item.value.name), ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']);
   for (const item of selected) {
     const html = evidenceHtml(ctx, item, 'en');
     assert.ok(html.includes(`id="project-${item.value.name}"`));
@@ -272,11 +275,11 @@ test('layout explicitly hides unselected variants and compacts the blog first sc
 
 test('shared identity and demo modules are fingerprinted and copied into draft previews', async () => {
   const source = await fs.readFile(path.join(root, 'scripts/build-blog.mjs'), 'utf8');
-  const fingerprint = source.slice(source.indexOf('async function computeAssetVersion('), source.indexOf('async function stampHomepageAssets('));
+  const fingerprint = source.slice(source.indexOf('async function computeAssetVersion('), source.indexOf('return hash.digest(', source.indexOf('async function computeAssetVersion(')));
   const scaffold = source.slice(source.indexOf('const scaffold = ['), source.indexOf('for (const relativePath of scaffold)'));
-  for (const filename of ['profile-data.js', 'topic-experiences.js', 'topic-perception.js', 'topic-perception.css', 'topic-workbench.js', 'topic-workbench.css']) {
-    assert.ok(fingerprint.includes(`'${filename}'`));
-    assert.ok(scaffold.includes(`'${filename}'`));
+  for (const filename of ['profile-data.js', 'site-motion.js', 'assets/alignment.js', 'assets/figures.js', 'assets/figures.css', 'assets/project-story.css', 'assets/project-story.js']) {
+    assert.ok(fingerprint.includes(`'${filename}'`), filename);
+    assert.ok(scaffold.includes(`'${filename.split('/')[0]}'`), filename);
   }
   const shell = source.slice(source.indexOf('const shellText ='), source.indexOf('function hintHtml('));
   assert.match(shell, /nav_blog: 'Blog'/);

@@ -1,144 +1,168 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import test from 'node:test';
-import vm from 'node:vm';
-import { homepageI18n } from '../homepage-i18n.js';
+import { runInNewContext } from 'node:vm';
 import { profileData } from '../profile-data.js';
+import { SITE } from './blog-content.mjs';
+import { localRepos, staticPublications } from '../site-data.js';
 
-const source = await fs.readFile(new URL('../script.js', import.meta.url), 'utf8');
+const read = relative => fs.readFile(new URL('../' + relative, import.meta.url), 'utf8');
+const config = JSON.parse(await read('research-config.json'));
+const topics = config.interests.flatMap(interest => interest.children);
+const posts = JSON.parse(await read('blog/posts.json'));
+const motion = await read('site-motion.js');
+const hrefs = (html, base) => [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(match => new URL(match[1], base).href);
+const main = html => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
 
-function loadFunction(name, nextName, context) {
-  const start = source.indexOf(`function ${name}(`);
-  const end = source.indexOf(`function ${nextName}(`, start + 1);
-  assert.ok(start >= 0 && end > start, `missing function boundary: ${name}`);
-  return vm.runInNewContext(`${source.slice(start, end)}\n${name}`, context);
-}
-
-test('identity and location share confirmed profile data in both languages', () => {
-  for (const language of ['en', 'zh']) {
-    assert.equal(homepageI18n[language].hero_affiliation, profileData.affiliation[language]);
-    assert.equal(homepageI18n[language].hero_status_value, profileData.location[language]);
-    assert.deepEqual(homepageI18n[language].statuses, [profileData.location[language]]);
-    assert.equal(homepageI18n[language].timeline_2026, undefined);
-    assert.equal(homepageI18n[language].about_line1, profileData.about[language]);
-  }
+test('identity and location retain the confirmed profile without an outdated employment label', () => {
   assert.equal(profileData.education.major.zh, '数据科学');
   assert.equal(profileData.location.zh, '中国深圳');
-  assert.equal(profileData.experience, undefined, 'withdrawn experience must not remain in shared data');
+  assert.equal(profileData.experience, undefined);
   assert.equal(profileData.currentWork, undefined);
   assert.equal(profileData.status, undefined);
 });
 
-test('research navigation closes blocking overlays before activating its destination', () => {
-  const calls = [];
-  const context = {
-    interestEntryById: () => ({ child: { id: 'vpr' } }),
-    modal: { classList: { contains: () => true } },
-    readmeDrawer: { classList: { contains: () => true } },
-    closeModal: (options) => calls.push(['modal', options.restoreFocus]),
-    closeReadmeDrawer: (options) => calls.push(['readme', options.restoreFocus]),
-    allRepos: [],
-    setInterestPanel: (panel) => calls.push(['panel', panel]),
-    activateView: (view) => calls.push(['view', view])
-  };
-  loadFunction('jumpToResearchInterest', 'focusRepoInProjects', context)('vpr');
-  assert.deepEqual(calls, [['modal', false], ['readme', false], ['panel', 'animation'], ['view', 'research']]);
-  assert.equal(context.activeInterestId, 'vpr');
-});
+for (const language of ['en', 'zh']) {
+  const zh = language === 'zh';
+  const prefix = zh ? 'zh/' : '';
+  const base = SITE.url + '/' + prefix;
+  const page = route => read(prefix + route + 'index.html');
+  const home = await page('');
+  const research = await page('research/');
+  const projects = await page('projects/');
 
-test('closing a modal for navigation releases inert state without restoring stale focus', () => {
-  const calls = [];
-  const context = {
-    modal: {
-      classList: { contains: () => true, remove: () => calls.push('remove') },
-      setAttribute: (name, value) => calls.push([name, value])
-    },
-    modalReturnFocus: {},
-    setOverlayActive: (_modal, active) => calls.push(['overlay', active]),
-    restoreOverlayFocus: () => calls.push('focus')
-  };
-  const start = source.indexOf('function closeModal(');
-  const end = source.indexOf("modalClose.addEventListener", start);
-  const close = vm.runInNewContext(`${source.slice(start, end)}\ncloseModal`, context);
-  close({ restoreFocus: false });
-  assert.deepEqual(calls, ['remove', ['aria-hidden', 'true'], ['overlay', false]]);
-  assert.equal(context.modalReturnFocus, null);
-});
-
-test('deferred repository initialization preserves an already-entered search result', async () => {
-  const selected = [{ name: 'major-intel' }];
-  const refreshes = [];
-  const context = {
-    localRepos: [{ name: 'major-intel' }, { name: 'another-repo' }],
-    allRepos: selected,
-    filteredRepos: selected,
-    renderHeroPreview() {},
-    refreshInitializedView: view => refreshes.push(view)
-  };
-  const initialize = vm.runInNewContext(`(${source.match(/async function loadRepos\(\) \{[\s\S]*?\n\}/)[0]})`, context);
-  await initialize();
-  assert.equal(context.filteredRepos, selected);
-  assert.equal(context.allRepos, selected);
-  assert.deepEqual(refreshes, ['projects', 'research']);
-});
-
-test('skip navigation focuses the active view without changing its hash', () => {
-  let callback;
-  const calls = [];
-  const view = { focus: () => calls.push('focus'), scrollIntoView: () => calls.push('scroll') };
-  const context = {
-    document: {
-      querySelector: (selector) => selector === '.skip-link'
-        ? { addEventListener: (_event, handler) => { callback = handler; } } : view
-    },
-    window: { location: { hash: '#research/vpr' } }
-  };
-  const start = source.indexOf("document.querySelector('.skip-link')");
-  const end = source.indexOf('function commandItems()', start);
-  vm.runInNewContext(source.slice(start, end), context);
-  callback({ preventDefault: () => calls.push('prevent') });
-  assert.deepEqual(calls, ['prevent', 'focus', 'scroll']);
-  assert.equal(context.window.location.hash, '#research/vpr');
-  assert.equal(view.tabIndex, -1);
-});
-
-test('mobile topic rail reveals route-selected topics without scrolling the page', () => {
-  let bounds = { left: -231, right: 23 };
-  const rail = {
-    scrollWidth: 1500, clientWidth: 254, scrollLeft: 802,
-    getBoundingClientRect: () => ({ left: 33, right: 287 }),
-    querySelector: () => ({ getBoundingClientRect: () => bounds })
-  };
-  const context = {
-    interestRail: rail,
-    document: { getElementById: () => ({ classList: { contains: () => true } }) },
-    ResizeObserver: class { observe() {} }
-  };
-  const keepVisible = loadFunction('keepActiveInterestVisible', 'setInterestPanel', context);
-  keepVisible();
-  assert.equal(rail.scrollLeft, 530);
-  bounds = { left: 100, right: 200 };
-  keepVisible();
-  assert.equal(rail.scrollLeft, 530);
-  bounds = { left: 270, right: 500 };
-  keepVisible();
-  assert.equal(rail.scrollLeft, 751);
-});
-
-test('topic rail does not pull keyboard focus back to the previously selected topic', () => {
-  const selected = { getBoundingClientRect: () => ({ left: -240, right: -20 }) };
-  const focused = {};
-  const rail = {
-    scrollWidth: 1500, clientWidth: 254, scrollLeft: 802,
-    getBoundingClientRect: () => ({ left: 33, right: 287 }),
-    querySelector: () => selected,
-    contains: node => node === focused
-  };
-  const keepVisible = loadFunction('keepActiveInterestVisible', 'setInterestPanel', {
-    interestRail: rail,
-    document: { activeElement: focused, getElementById: () => ({ classList: { contains: () => true } }) },
-    ResizeObserver: class { observe() {} }
+  test(language + ': home provides a static crawl path to every section, topic and publication', async () => {
+    const all = hrefs(home, base);
+    for (const route of ['research/', 'projects/', 'publications/', 'resume/']) {
+      assert.ok(all.includes(base + route), 'missing direct section link to ' + route);
+    }
+    assert.ok(all.includes(SITE.url + '/blog/'));
+    assert.ok(all.some(href => href.startsWith('mailto:c2675668@gmail.com')));
+    const researchIndex = hrefs(main(research), base + 'research/');
+    for (const topic of topics) {
+      assert.ok(researchIndex.includes(base + 'research/' + topic.id + '/'), 'unreachable topic ' + topic.id);
+    }
+    const publicationIndex = hrefs(main(await page('publications/')), base + 'publications/');
+    for (const publication of staticPublications) {
+      assert.ok(publicationIndex.includes(base + 'publications/' + publication.slug + '/'), publication.slug);
+    }
   });
-  keepVisible();
-  assert.equal(rail.scrollLeft, 802);
+
+  test(language + ': selected works and recent writing link directly to their content', () => {
+    const links = hrefs(main(home), base);
+    const editions = new Map();
+    for (const post of posts) {
+      const key = post.translationKey || post.slug;
+      if (post.lang === language || !editions.has(key)) editions.set(key, post);
+    }
+    const recentPosts = [...editions.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+    assert.ok(recentPosts.length > 0);
+    assert.deepEqual(
+      links.filter(url => url.startsWith(SITE.url + '/blog/posts/')),
+      recentPosts.map(post => SITE.url + '/blog/posts/' + post.slug + '/')
+    );
+    for (const url of [
+      base + 'projects/major-intel/',
+      base + 'publications/tf-vpr/',
+      base + 'research/point-cloud-registration/'
+    ]) assert.ok(links.includes(url), 'missing primary work destination ' + url);
+    for (const href of links) {
+      assert.doesNotMatch(href, /^(?:javascript:|data:)|#research\/|#project-major-intel$/);
+    }
+  });
+
+  test(language + ': archived project anchors persist and project visits keep the language of the source', async () => {
+    const links = hrefs(main(projects), base + 'projects/');
+    const university = localRepos.find(project => project.name === 'university-island');
+    const island = 'https://wcx12.github.io/university-island/' + (zh ? 'zh/index.html' : '');
+    assert.equal(zh ? university.demo_url_zh : university.demo_url, island);
+    assert.ok(links.includes(island), island);
+    assert.ok(links.includes(base + 'projects/major-intel/'));
+    for (const repo of localRepos) {
+      assert.ok(projects.includes('id="project-' + repo.name + '"'), 'legacy fragment missing for ' + repo.name);
+    }
+    assert.match(await page('projects/major-intel/'), /href="https:\/\/github.com\/wcx12\/major-intel#readme"/);
+  });
+
+  test(language + ': portfolio pages have a native skip link and reciprocal fixed language link', async () => {
+    for (const route of [
+      '', 'research/', 'projects/', 'projects/major-intel/', 'publications/', 'resume/',
+      ...topics.map(topic => 'research/' + topic.id + '/'),
+      ...staticPublications.map(publication => 'publications/' + publication.slug + '/')
+    ]) {
+      const html = await page(route);
+      assert.match(html, /<a\b[^>]*\bhref="#main-content"/, route);
+      assert.match(html, /<main\b[^>]*\bid="main-content"/, route);
+      const link = html.match(/<a\b[^>]*\bid="blogLangLink"[^>]*>/)?.[0];
+      assert.ok(link, route);
+      assert.ok(link.includes('hreflang="' + (zh ? 'en' : 'zh-CN') + '"'), route);
+      assert.deepEqual(hrefs(link, base + route), [SITE.url + (zh ? '/' : '/zh/') + route]);
+      assert.doesNotMatch(html, /@view-transition\s*\{[^}]*navigation:\s*auto|#research\/[\w-]+\/demo/);
+    }
+  });
+}
+
+test('page navigation does not trigger a second scroll or a shared work heading transition', async () => {
+  assert.doesNotMatch(motion, /wcx12-work-transition|work-heading|viewTransitionName|\.scrollIntoView\(|\.scrollTo\(/);
+  for (const file of ['site-motion.css', 'site-nav.css', 'assets/editorial.css', 'blog-src/assets/blog.css']) {
+    assert.doesNotMatch(await read(file), /@view-transition|::view-transition|view-transition-name\s*:/, file);
+  }
+});
+
+function followFragments(zh, route = '') {
+  const base = SITE.url + (zh ? '/zh/' : '/') + route;
+  const alternate = SITE.url + (zh ? '/' : '/zh/') + route;
+  const link = { href: alternate };
+  const handlers = new Map();
+  const redirects = [];
+  const location = { hash: '', replace: path => redirects.push(new URL(path, base).href) };
+  const document = {
+    documentElement: { lang: zh ? 'zh-CN' : 'en', dataset: {} },
+    body: { classList: { contains: name => !route && name === 'editorial-home' } },
+    querySelector: selector => selector === '#blogLangLink' ? link : null,
+    querySelectorAll: () => [],
+    addEventListener() {}
+  };
+  const window = { dispatchEvent() {}, addEventListener: (name, action) => handlers.set(name, action) };
+  runInNewContext(motion, {
+    URL, location, document, window, CustomEvent: class {},
+    matchMedia: () => ({ matches: false, addEventListener() {} })
+  });
+  assert.deepEqual(redirects, []);
+  return hash => {
+    location.hash = hash;
+    handlers.get('hashchange')();
+    return { language: link.href, redirects: redirects.splice(0) };
+  };
+}
+
+test('old home bookmarks resolve only to known local topics and existing figure anchors', () => {
+  const illustrated = new Set(['vpr', 'point-cloud-registration', 'medical-image-analysis']);
+  for (const zh of [false, true]) {
+    const follow = followFragments(zh);
+    const base = SITE.url + (zh ? '/zh/' : '/');
+    for (const { id } of topics) {
+      const path = 'research/' + id + '/';
+      assert.deepEqual(follow('#' + path + 'demo').redirects, [base + path + (illustrated.has(id) ? '#figure' : '')]);
+      assert.deepEqual(follow('#research/' + id).redirects, [base + path]);
+    }
+    assert.deepEqual(follow('#profile').redirects, [base + 'resume/']);
+    assert.deepEqual(follow('#writing').redirects, [SITE.url + '/blog/']);
+    assert.deepEqual(follow('#research/unknown/demo').redirects, [base + 'research/']);
+    for (const hash of ['#main-content', '#figure', '#//example.org/', '#__proto__']) {
+      assert.deepEqual(follow(hash).redirects, []);
+    }
+  }
+});
+
+test('switching languages retains work anchors and clears a previous anchor after native navigation', () => {
+  for (const zh of [false, true]) {
+    for (const [route, anchor] of [['projects/', '#project-FusionTrack'], ['research/vpr/', '#figure']]) {
+      const follow = followFragments(zh, route);
+      const target = SITE.url + (zh ? '/' : '/zh/') + route;
+      assert.deepEqual(follow(anchor), { language: target + anchor, redirects: [] });
+      assert.deepEqual(follow('#main-content'), { language: target, redirects: [] });
+      assert.deepEqual(follow('#research/vpr/demo'), { language: target, redirects: [] });
+    }
+  }
 });

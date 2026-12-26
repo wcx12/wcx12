@@ -38,14 +38,12 @@ jobs:
       - name: Check browser scripts
         run: |
           node --check site-data.js
-          node --check script.js
           node --check homepage-i18n.js
-          node --check research-canvas.js
           node --check site-motion.js
-          node --check hero-scene.js
-          node --check hero-topic-art.js
-          node --check featured-posters.js
-          node --check repo-map.js
+          node --check assets/alignment.js
+          node --check assets/figures.js
+          node --check assets/project-story.js
+          node --check scripts/landing.mjs
           node --check blog-src/assets/blog.js
           node --check scripts/build-blog.mjs
           node --check scripts/sync-github-repos.mjs

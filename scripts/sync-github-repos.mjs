@@ -104,6 +104,7 @@ export function mergeGitHubRepos(remoteRepos, curatedRepos, options = {}) {
       const descriptionZh = String(existing.descriptionZh || '').trim() || defaultDescriptionZh(remote);
       const htmlUrl = validHttpUrl(remote.html_url) || `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(remote.name)}`;
       const existingDemo = validHttpUrl(existing.demo_url);
+      const chineseDemo = validHttpUrl(existing.demo_url_zh);
       const pageDemo = !isCurated && remote.has_pages
         ? validHttpUrl(remote.homepage) || `https://${owner}.github.io/${encodeURIComponent(remote.name)}/`
         : '';
@@ -133,6 +134,7 @@ export function mergeGitHubRepos(remoteRepos, curatedRepos, options = {}) {
         default_branch: remote.default_branch || existing.default_branch || 'main',
         html_url: htmlUrl,
         ...(existingDemo || pageDemo ? { demo_url: existingDemo || pageDemo } : {}),
+        ...(chineseDemo ? { demo_url_zh: chineseDemo } : {}),
         readme_url: readmeUrl(owner, remote),
         license_spdx: licenseSpdx && licenseSpdx !== 'NOASSERTION' ? licenseSpdx : null,
         ...(remote.fork ? { fork: true } : {}),

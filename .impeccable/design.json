@@ -1,0 +1,276 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T16:11:39.577Z",
+  "title": "Design System: Chenxu Wang (wcx12)",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Deep teal",
+        "tonalRamp": [
+          "oklch(15% 0.0293 183.76)",
+          "oklch(26% 0.0502 183.76)",
+          "oklch(38% 0.0702 183.76)",
+          "oklch(49% 0.0836 183.76)",
+          "oklch(61% 0.0836 183.76)",
+          "oklch(72% 0.0702 183.76)",
+          "oklch(84% 0.0502 183.76)",
+          "oklch(95% 0.0234 183.76)"
+        ]
+      },
+      "rust": {
+        "role": "secondary",
+        "displayName": "Rust",
+        "tonalRamp": [
+          "oklch(15% 0.0497 38.79)",
+          "oklch(26% 0.0851 38.79)",
+          "oklch(38% 0.1192 38.79)",
+          "oklch(49% 0.1419 38.79)",
+          "oklch(61% 0.1419 38.79)",
+          "oklch(72% 0.1192 38.79)",
+          "oklch(84% 0.0851 38.79)",
+          "oklch(95% 0.0397 38.79)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Ivory paper",
+        "tonalRamp": [
+          "oklch(15% 0.0019 95.10)",
+          "oklch(26% 0.0032 95.10)",
+          "oklch(38% 0.0045 95.10)",
+          "oklch(49% 0.0054 95.10)",
+          "oklch(61% 0.0054 95.10)",
+          "oklch(72% 0.0045 95.10)",
+          "oklch(84% 0.0032 95.10)",
+          "oklch(95% 0.0015 95.10)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blue-black ink",
+        "tonalRamp": [
+          "oklch(15% 0.0094 224.50)",
+          "oklch(26% 0.0162 224.50)",
+          "oklch(38% 0.0226 224.50)",
+          "oklch(49% 0.0269 224.50)",
+          "oklch(61% 0.0269 224.50)",
+          "oklch(72% 0.0226 224.50)",
+          "oklch(84% 0.0162 224.50)",
+          "oklch(95% 0.0075 224.50)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "tonalRamp": [
+          "oklch(15% 0.0083 211.87)",
+          "oklch(26% 0.0143 211.87)",
+          "oklch(38% 0.0200 211.87)",
+          "oklch(49% 0.0238 211.87)",
+          "oklch(61% 0.0238 211.87)",
+          "oklch(72% 0.0200 211.87)",
+          "oklch(84% 0.0143 211.87)",
+          "oklch(95% 0.0067 211.87)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Pale gray-green",
+        "tonalRamp": [
+          "oklch(15% 0.0044 177.98)",
+          "oklch(26% 0.0075 177.98)",
+          "oklch(38% 0.0105 177.98)",
+          "oklch(49% 0.0125 177.98)",
+          "oklch(61% 0.0125 177.98)",
+          "oklch(72% 0.0105 177.98)",
+          "oklch(84% 0.0075 177.98)",
+          "oklch(95% 0.0035 177.98)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Author name",
+        "purpose": "Wide home page."
+      },
+      "headline": {
+        "displayName": "Section title",
+        "purpose": "Research and publication indexes."
+      },
+      "title": {
+        "displayName": "Research question",
+        "purpose": "Home page paper rows."
+      },
+      "body": {
+        "displayName": "English article",
+        "purpose": "English long-form prose."
+      },
+      "body-zh": {
+        "displayName": "Chinese article",
+        "purpose": "Chinese long-form prose."
+      },
+      "label": {
+        "displayName": "Metadata",
+        "purpose": "Dates, topic tags and footers."
+      },
+      "nav": {
+        "displayName": "Navigation",
+        "purpose": "Section links and menu toggle."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mobile-menu",
+        "value": "0 14px 18px #1725270d",
+        "purpose": "Separate the open menu from the document."
+      },
+      {
+        "name": "glossary",
+        "value": "0 8px 24px #17292316",
+        "purpose": "Connect a definition to its inline term."
+      }
+    ],
+    "motion": [
+      {
+        "name": "motion-fast",
+        "value": "120ms",
+        "purpose": "Press feedback."
+      },
+      {
+        "name": "motion-standard",
+        "value": "200ms",
+        "purpose": "Control color changes."
+      },
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Shared easing for short transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "menu-max",
+        "value": "1023px"
+      },
+      {
+        "name": "intro-compact-max",
+        "value": "960px"
+      },
+      {
+        "name": "index-columns-min",
+        "value": "850px"
+      },
+      {
+        "name": "writing-stack-max",
+        "value": "760px"
+      },
+      {
+        "name": "home-stack-max",
+        "value": "740px"
+      },
+      {
+        "name": "figure-container-max",
+        "value": "26rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Section navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Underline the current page and retain a link to its translation.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Primary\"><a href=\"/wcx12/research/\" aria-current=\"page\">Research</a><a href=\"/wcx12/projects/\">Projects</a><a href=\"/wcx12/publications/\">Publications</a><a lang=\"zh-CN\" hreflang=\"zh-CN\" href=\"/wcx12/zh/research/\">中文</a></nav>",
+      "css": ".ds-nav{display:flex;gap:0 clamp(14px,2.1vw,34px);flex-wrap:wrap;background:var(--paper,#fffefa);border-bottom:1px solid var(--rule,#d1dcd9)}.ds-nav a{display:inline-flex;align-items:center;min-height:44px;font:500 .95rem/1.35 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);color:var(--ink,#192b32);text-decoration:none}.ds-nav a[lang]{font-weight:600;color:var(--accent,#076d63)}.ds-nav a:is(:hover,[aria-current]){color:var(--accent,#076d63);text-decoration:underline 2px;text-underline-offset:6px}.ds-nav a:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}"
+    },
+    {
+      "name": "DOI link",
+      "kind": "button",
+      "refersTo": "publication-action",
+      "description": "Highlight the publication record on a paper page.",
+      "html": "<a class=\"ds-doi\" href=\"https://doi.org/10.1016/j.neucom.2026.133399\" rel=\"noreferrer\">DOI</a>",
+      "css": ".ds-doi{display:inline-flex;align-items:center;min-height:44px;font:600 .98rem/1.5 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);color:var(--paper,#fffefa);background:var(--accent,#076d63);border-radius:5px;text-decoration:none;padding:8px 18px}.ds-doi:hover{background:var(--ink,#192b32)}.ds-doi:active{filter:brightness(.9)}.ds-doi:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}"
+    },
+    {
+      "name": "Secondary link",
+      "kind": "button",
+      "refersTo": "text-action",
+      "description": "Keep supporting code and download links on the paper surface.",
+      "html": "<a class=\"ds-action\" href=\"https://github.com/ddfs430/TF-VPR\" rel=\"noreferrer\">Official code</a>",
+      "css": ".ds-action{display:inline-flex;align-items:center;min-height:44px;font:600 .98rem/1.5 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);color:var(--accent,#076d63);text-decoration:underline;text-underline-offset:4px}.ds-action:hover{color:var(--rust,#a6411d)}.ds-action:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}"
+    },
+    {
+      "name": "Dataset selector",
+      "kind": "input",
+      "refersTo": "figure-control",
+      "description": "Place the current dataset next to the recall plot.",
+      "html": "<label class=\"ds-data\">Dataset <select><option>MSLS-val</option><option>Pitts30k</option><option>SPED</option><option>AmsterTime</option></select></label>",
+      "css": ".ds-data{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;font:400 .9375rem/1.55 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);color:var(--muted,#526569)}.ds-data select{max-width:100%;font:500 .9375rem/1.55 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);min-height:44px;padding:.4rem .85rem;border:1px solid var(--muted,#526569);background:var(--paper,#fffefa);color:var(--ink,#192b32);border-radius:4px;cursor:pointer}.ds-data select:hover{background:color-mix(in srgb,var(--accent,#076d63) 6%,var(--paper,#fffefa));border-color:var(--accent,#076d63)}.ds-data select:focus-visible{outline:2px solid var(--accent,#076d63);outline-offset:3px}"
+    },
+    {
+      "name": "Training objective",
+      "kind": "button",
+      "refersTo": "figure-control",
+      "description": "Mark the selected objective with both a tint and an inset line.",
+      "html": "<div class=\"ds-objective\" role=\"group\" aria-label=\"Training objective\"><button type=\"button\" aria-pressed=\"false\">Cross-entropy</button><button type=\"button\" aria-pressed=\"true\">Add consistency</button></div>",
+      "css": ".ds-objective{display:flex;flex-wrap:wrap;gap:.55rem}.ds-objective button{font:500 .9375rem/1.55 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);min-height:44px;border:1px solid var(--muted,#526569);padding:.4rem .85rem;border-radius:4px;background:var(--paper,#fffefa);color:var(--ink,#192b32);cursor:pointer}.ds-objective button:hover{border-color:var(--accent,#076d63);background:color-mix(in srgb,var(--accent,#076d63) 6%,var(--paper,#fffefa))}.ds-objective button[aria-pressed=true]{color:var(--accent,#076d63);background:color-mix(in srgb,var(--accent,#076d63) 9%,var(--paper,#fffefa));border-color:currentColor;box-shadow:inset 0 -2px currentColor}.ds-objective button:focus-visible{outline:2px solid var(--accent,#076d63);outline-offset:3px}"
+    },
+    {
+      "name": "Alignment slider",
+      "kind": "input",
+      "refersTo": "alignment-range",
+      "description": "Let the reader move one point cloud toward the reference.",
+      "html": "<label class=\"ds-align\">Alignment <input type=\"range\" min=\"0\" max=\"100\" step=\"1\" value=\"20\"></label>",
+      "css": ".ds-align{display:grid;grid-template-columns:auto minmax(26px,1fr);align-items:center;gap:12px;font:500 .9rem/1.62 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);color:var(--ink,#192b32)}.ds-align input{min-width:0;width:100%;height:44px;margin:0;accent-color:var(--accent,#076d63);cursor:ew-resize}.ds-align input:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}"
+    },
+    {
+      "name": "Align or reset",
+      "kind": "button",
+      "refersTo": "alignment-action",
+      "description": "Use an outlined button next to the scan readout.",
+      "html": "<button type=\"button\" class=\"ds-align-button\">Align</button>",
+      "css": ".ds-align-button{font:600 .9rem/1.62 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);min-height:38px;min-width:4.5em;cursor:pointer;background:transparent;color:var(--accent,#076d63);border:1px solid var(--accent,#076d63);border-radius:5px}.ds-align-button:hover{color:var(--paper,#fffefa);background:var(--accent,#076d63)}.ds-align-button:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}@media(max-width:740px){.ds-align-button{font-size:.85rem;min-height:44px}}"
+    },
+    {
+      "name": "Selected research",
+      "kind": "card",
+      "refersTo": "research-row",
+      "description": "Use a linked research question and a small labeled chart.",
+      "html": "<a class=\"ds-research\" href=\"/wcx12/publications/tf-vpr/\"><svg viewBox=\"0 0 210 90\" role=\"img\" aria-label=\"MSLS-val Recall at 1. CLS 41.1%, CAM plus GAM 57.1%.\"><text x=\"0\" y=\"13\">MSLS-val · Recall@1</text><text x=\"0\" y=\"33\">CLS</text><text x=\"200\" y=\"33\" text-anchor=\"end\">41.1%</text><text x=\"0\" y=\"69\">CAM + GAM</text><text x=\"200\" y=\"69\" text-anchor=\"end\">57.1%</text><path d=\"M0 41H200M0 77H200\" stroke=\"var(--rule,#d1dcd9)\"/><path d=\"M0 41H82.2\" stroke=\"var(--muted,#526569)\" stroke-width=\"6\"/><path d=\"M0 77H114.2\" stroke=\"var(--accent,#076d63)\" stroke-width=\"6\"/></svg><div><h3>Can we recognise a place without fine-tuning?</h3><p>On MSLS-val, TF-VPR combines two attention modules to raise first-match recall from 41.1% to 57.1% against the CLS baseline.</p></div></a>",
+      "css": ".ds-research{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;border-top:1px solid var(--rule,#d1dcd9);padding:1.7rem 0;background:var(--paper,#fffefa);text-decoration:none}.ds-research svg{width:min(100%,210px);font:500 14px var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);fill:var(--muted,#526569)}.ds-research div{flex:1 1 16rem}.ds-research h3{font:550 clamp(1.35rem,2.1vw,1.78rem)/1.26 var(--serif,Newsreader,Georgia,'Songti SC','Noto Serif CJK SC',SimSun,serif);letter-spacing:-.014em;color:var(--ink,#192b32);margin:0}.ds-research p{margin:.65rem 0 0;font:400 1.11rem/1.55 var(--serif,Newsreader,Georgia,'Songti SC','Noto Serif CJK SC',SimSun,serif);color:var(--muted,#526569)}.ds-research:hover h3{color:var(--accent,#076d63);text-decoration:underline;text-underline-offset:4px}.ds-research:focus-visible{outline:2.5px solid var(--rust,#a6411d);outline-offset:4px}"
+    },
+    {
+      "name": "Article tag",
+      "kind": "chip",
+      "refersTo": "article-tag",
+      "description": "Link to related fieldnotes using a plain text tag.",
+      "html": "<a class=\"ds-tag\" href=\"/wcx12/blog/tags/semantic-id/\">semantic-id</a>",
+      "css": ".ds-tag{color:var(--accent,#076d63);text-decoration:underline;text-underline-offset:.24em;font:400 .875rem/1.5 var(--sans,'Space Grotesk','Segoe UI','PingFang SC','Microsoft YaHei',sans-serif);overflow-wrap:anywhere}.ds-tag:hover{color:var(--rust,#a6411d)}.ds-tag:focus-visible{outline:2px solid var(--accent,#076d63);outline-offset:3px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Illustrated Research Paper",
+    "overview": "Take a cue from Distill. Put the question, figure and explanation close enough that a reader can check one against the others.\n\nKeep the page still. Let the reader change a research variable and see its effect in the diagram and the accompanying text.",
+    "keyCharacteristics": [
+      "Serif titles and compact sans-serif labels",
+      "Open rows separated by fine rules",
+      "Direct links from each finding to its source"
+    ],
+    "rules": [
+      {
+        "name": "The Monochrome Rule",
+        "body": "Pair color with labels, outlines or distinct marks so every comparison survives in grayscale.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do check narrow layouts in both languages with the keyboard.",
+      "Do check that sources and results remain readable in print and without JavaScript."
+    ],
+    "donts": [
+      "Don't present a simulated example as a measured result.",
+      "Don't animate page changes or require scrolling to play a figure."
+    ]
+  }
+}

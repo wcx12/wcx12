@@ -8,7 +8,10 @@ const base = process.argv[3] || 'http://127.0.0.1:4282/wcx12/';
 if (!/^[a-z0-9-]+$/.test(phase)) throw new Error('Invalid phase');
 const output = path.resolve('output/site-quality-20260926', phase, 'browser');
 await fs.mkdir(output, { recursive: true });
-const routes = ['', 'zh/', 'research/', 'research/vpr/', 'projects/', 'publications/', 'publications/tf-vpr/', 'blog/', 'blog/posts/tiger-generative-retrieval-reading/', 'resume/', 'blog/drafts/', 'not-a-page/'];
+const routes = ['', 'zh/', 'research/', 'research/vpr/', 'research/point-cloud-registration/',
+  'zh/research/medical-image-analysis/', 'projects/', 'projects/major-intel/', 'publications/',
+  'publications/tf-vpr/', 'blog/', 'blog/posts/tiger-generative-retrieval-reading/',
+  'resume/', 'blog/drafts/', 'not-a-page/'];
 const report = { date: new Date().toISOString(), base, phase, node: process.version, checks: [] };
 const browser = await chromium.launch();
 report.chromium = browser.version();
@@ -36,7 +39,14 @@ async function inspect(route, width, theme = 'neon', options = {}) {
       h1: [...document.querySelectorAll('h1')].map(element => element.textContent),
       links: [...document.querySelectorAll('header a')].map(element => ({ text: element.textContent.trim(), href: element.getAttribute('href') }))
     }));
-    if (options.javaScriptEnabled !== false) {
+    if (options.javaScriptEnabled === false) {
+      const obscured = await page.evaluate(() => {
+        const menu = document.querySelector('.site-menu[open] .site-navigation');
+        const heading = document.querySelector('main h1');
+        return menu && heading && menu.getBoundingClientRect().bottom > heading.getBoundingClientRect().top + 1;
+      });
+      if (obscured) errors.push('Expanded navigation covers the page heading without JavaScript');
+    } else {
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       check.violations = axe.violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }));
       check.incomplete = axe.incomplete.map(({ id, nodes }) => ({ id, count: nodes.length }));
@@ -58,7 +68,7 @@ try {
   for (const route of routes) for (const width of [1440, 390]) await inspect(route, width);
   for (const width of [320, 360, 768, 1024, 1920]) for (const route of ['', 'blog/posts/tiger-generative-retrieval-reading/']) await inspect(route, width);
   for (const theme of ['warm', 'mono']) for (const route of ['', 'publications/tf-vpr/', 'blog/posts/tiger-generative-retrieval-reading/']) await inspect(route, 390, theme);
-  for (const route of ['', 'research/', 'publications/tf-vpr/', 'blog/posts/tiger-generative-retrieval-reading/', 'resume/']) await inspect(route, 390, 'mono', { javaScriptEnabled: false });
+  for (const route of ['', 'research/', 'research/vpr/', 'projects/major-intel/', 'publications/tf-vpr/', 'blog/posts/tiger-generative-retrieval-reading/', 'resume/']) await inspect(route, 390, 'mono', { javaScriptEnabled: false });
 } finally { await browser.close(); }
 report.engines = [];
 for (const [name, engine] of Object.entries({ firefox, webkit })) {

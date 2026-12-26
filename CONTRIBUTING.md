@@ -99,13 +99,12 @@ exposes the generated `output/preview/` tree, which is ignored by Git.
 
 ## Update research evidence
 
-Public identity facts live in `profile-data.js`; `index.html` also contains
-the no-JavaScript fallback. When withdrawing a profile fact, update both,
-the bilingual resume sources/templates, README, and generated pages, including
-Person JSON-LD. Remove empty sections and their navigation entries together.
-Do not replace a withdrawn role with an inferred title. Verify the packaged
-site as well as the current tracked sources; this does not erase Git history
-or third-party caches.
+Use `profile-data.js` for public identity facts. Update any corresponding copy
+in `scripts/landing.mjs`, `homepage-i18n.js`, the bilingual resume sources,
+and the profile README. To withdraw a fact, remove references from the
+templates as well. Regenerate the site and check both the visible text and
+Person JSON-LD in the packaged pages. Do not infer a title from a withdrawn
+role. Changes to the site leave Git history and third-party caches intact.
 
 - Add or update repository and publication records in `site-data.js`.
 - Verify status changes with publisher records, not merely the current date.
@@ -121,10 +120,10 @@ or third-party caches.
 - Leave the `{{PUBLICATIONS}}` marker in both resume source files; the build replaces it with
   every canonical publication.
 
-The owner mapping interface prepares a token-free update payload for the
-`Update research mapping` GitHub Actions workflow. Repository write access is
-handled only by the authenticated GitHub workflow UI; canonical repository and
-publication metadata still belongs in `site-data.js`.
+Edit topic assignments in `research-config.json` and run `npm run validate`
+after rebuilding. Keep canonical repository and publication metadata in
+`site-data.js`. The `Update research mapping` workflow still accepts a
+versioned update payload through GitHub Actions.
 
 Public GitHub repository metadata is synchronized shortly after midnight in
 `Asia/Shanghai`, and can be refreshed locally with `npm run sync:repos`. The
@@ -134,91 +133,57 @@ public-evidence notes, demos, and research mappings. New repositories are added
 as unclassified public records; they are never assigned to a research area
 without an explicit mapping. New forks retain upstream attribution.
 
-## Topic interactions
+## Homepage and interactive figures
 
-`research-canvas.js` retains the point-cloud registration renderer.
-`topic-experiences.js` lazy-loads the other bounded, bilingual interactions:
-`topic-perception.js/css` for place recognition and annotation, and
-`topic-workbench.js/css` for scheduling and geometry. Preserve each interaction's
-state when switching topics; do not add a background animation loop or present
-synthetic examples as measured research results. Adding an asset requires updating
-both the build fingerprint/preview scaffold and the Pages allowlist.
+Edit `scripts/landing.mjs` for the homepage content and `scripts/build-blog.mjs`
+for page templates and routes. The build renders both `index.html` and
+`zh/index.html` from these sources. Use `scripts/site-navigation.mjs` for
+shared navigation, `assets/editorial.css` for the public layout, and
+`assets/alignment.js` for the homepage registration controls.
 
-Behavior tests are in `scripts/research-demo.test.mjs` and
-`scripts/e2e/topics.spec.mjs`. `scripts/qa/topic-audit.mjs <artifact-url> <phase>`
-captures bilingual, three-theme screenshots and scoped accessibility reports.
-See `docs/topic-experiences-20260926.md` for the redesign decisions and evidence.
+Link each work to its own page. Keep the title, figure, and primary link
+pointing to the same destination. Check that changing languages preserves the
+current section when both translations contain it. Keep old links such as
+`#research/vpr/demo` working through the compatibility routes in
+`site-motion.js`.
 
-## Motion and visual previews
+- `scripts/research-figures.mjs` renders the initial research figures.
+  `assets/figures.js` and `assets/figures.css` add controls and layout. Keep
+  published measurements traceable to their source table, label synthetic
+  point sets, and distinguish a training diagram from a measured result.
+- `scripts/project-story.mjs` renders `/projects/major-intel/` and
+  `/zh/projects/major-intel/`. Update the replay in `assets/project-story.js`
+  and the styles in `assets/project-story.css` alongside it. Verify both
+  examples against the linked offline router revision with `--no-execute`.
+  No private database is needed.
+- Blog source assets live under `blog-src/assets/`. Keep replay controls
+  separate from article links. Use `assets/reading.css` for public reading
+  layouts and `assets/cv.css` for the academic profile and print view.
 
-The homepage's primary navigation uses the standalone section pages. Duplicate
-browser panels are retained in the default-collapsed `#researchLab`; legacy hash
-links open it. Subject previews are inside the additional `#legacyPreview`
-disclosure. Keep both disclosures native and preserve these deep links.
+Keep text and links readable without JavaScript. Use native controls and
+honor the system's reduced-motion preference and the footer switch.
+Include new assets in the build fingerprint, the local preview, and the
+Pages artifact. Check both languages on a narrow screen and with a keyboard.
 
-`research-scanner.js/css` presents public work as readable material and structured
-records, with a reversible range/drag boundary and one opt-in six-second scan.
-It is illustrative, not live inference or measured compression. Preserve native
-keyboard controls, code-region scrolling, no-autoplay behavior and offscreen /
-reduced-motion cancellation. Its assets belong to the build fingerprint, preview
-scaffold and Pages allowlist. Homepage cursor tracking and poster replay are off;
-the place cover is painted once on demand and on resize/theme changes.
+`npm run test:homepage` checks the generated homepage, navigation, and
+research figures. To inspect the packaged site locally, run these commands
+from the repository root.
 
-`site-motion.js/css` owns finite transitions, motion preferences, navigation
-indicators and reading-position feedback. Its `SiteMotion` API is optional:
-failed enhancements must not block links, content or theme changes. The footer
-switch stores only `wcx12-motion`; an OS reduced-motion preference takes priority.
+```bash
+npm run build:pages
+node scripts/qa/serve.mjs output/pages 4282
+```
 
-The lab loads `featured-posters.js` when its subject preview is opened. This
-module owns cover previews and the hero controller, keeping decoration out of
-the application module. `hero-scene.js/css` loads Three.js only when the hero is
-visible, motion is enabled, and a visitor activates 3D (button/keyboard, or a
-350ms mouse dwell on a desktop preview). Touch/narrow viewports require the
-explicit button. Initial content never waits for WebGL. The renderer stops after settling and pauses
-offscreen/background; its 2D fallback remains available on WebGL failure.
+Open `http://127.0.0.1:4282/wcx12/` or `http://127.0.0.1:4282/wcx12/zh/`.
 
-`hero-topic-art.js` is the shared subject-geometry source for 2D previews and
-Three.js relief illustrations. Only registration uses point-cloud geometry.
-Agent and education now use `hero-editorial.js` with native text and geometric
-pieces; they deliberately do not expose a 3D launch action. Their canvas art is
-retained as a module-failure fallback without the former robot/monitor motifs.
-The other topics retain WebGL. Switching representation must notify suspended
-startup work and refresh accessible descriptions, without losing focused steps.
-Native scenes have finite transitions, cancel when offscreen or motion is disabled,
-and reserve rem-based height for enlarged text. Keep final geometry exact; use
-an overlaid shared-edge stroke, not separated pieces, to show a partition.
-VPR depicts two observations of one landmark; medical depicts sample selection
-and human annotation; Agent depicts task/tool/result; education depicts a
-geometry example and feedback. These are synthetic concept illustrations, not
-model results. Preserve the matching fallback, bilingual captions, exact geometry
-and explicit topic IDs when adding subjects. Unknown IDs must not become a
-registration scene. Tests: `scripts/hero-topic-art.test.mjs` and
-`scripts/e2e/hero-topics.spec.mjs`.
-Each non-registration hero now has three explicit story stages. The homepage
-owns in-memory per-topic state; `featured-posters.js` presents the controls and
-`hero-scene.js.setStage()` mirrors the same state in WebGL. Stage selection must
-update the DOM result and 2D fallback even when motion is disabled. Animation
-completion must never advance semantic state. Keep shapes convex for fan
-triangulation, dispose replaced batches, and cache 2D art by topic AND stage.
-Do not recreate focused controls on late metadata updates or reload WebGL merely
-to advance a stage. These are illustrative walkthroughs, not inference services.
-The build bundles only used Three.js exports with pinned esbuild and preserves
-`assets/vendor/three/LICENSE`. Commit that generated bundle with source changes.
-Inline Lucide icons retain attribution in `assets/vendor/lucide/LICENSE`.
-
-Blog cover geometry is rendered by `scripts/build-blog.mjs` before JS hydration;
-`blog-src/assets/blog.js/css` adds opt-in replay, figure zoom and the TIGER
-walkthrough. Do not animate prose or put replay buttons inside article links.
-Private Notes must never receive public article previews or loaded note data.
-
-The `*-motion.spec.mjs` browser suites cover visible output, cancellation,
-keyboard behavior, themes and responsive layouts. Topic animation lifecycle
-tests run as part of `npm run test:homepage`. Add scripts to the build fingerprint,
-preview fixture and Pages allowlist together; never publish test evidence.
+To refresh social previews with Playwright Chromium, keep that server running,
+run `node scripts/share-views.mjs 4282` in a second terminal, check both
+languages in `assets/og-*.png`, then run `npm run package:pages` again.
+Stop the server with `Ctrl+C`.
 
 ## Generated output
 
-`npm run build:site` writes `blog/`, `research/`, `projects/`, `publications/`,
+`npm run build:site` writes `index.html`, `blog/`, `research/`, `projects/`, `publications/`,
 `zh/`, `resume/`, `publications.md`, `rss.xml`, and `sitemap.xml`. Commit source
 and generated changes together so pull-request quality checks can verify that
 the public output is current. The build fingerprints executable, stylesheet,

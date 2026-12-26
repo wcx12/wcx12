@@ -1,34 +1,22 @@
 (function () {
-  // Establish motion state before the article DOM is parsed, not after layout.
-  var motionDisabled = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try { motionDisabled = motionDisabled || localStorage.getItem('wcx12-motion') === 'off'; } catch (error) {}
-  document.documentElement.dataset.motion = motionDisabled ? 'off' : 'on';
-  document.documentElement.dataset.blogMotion = motionDisabled ? 'off' : 'on';
-  // Native navigation can be cancelled before deferred modules install listeners.
-  function observeTransition(event) {
-    if (!event.viewTransition) return;
-    ['ready', 'finished', 'updateCallbackDone'].forEach(function (name) {
-      event.viewTransition[name].catch(function () {});
-    });
-    var disabled = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { disabled = disabled || localStorage.getItem('wcx12-motion') === 'off'; } catch (error) {}
-    if (disabled) event.viewTransition.skipTransition();
-  }
-  window.addEventListener('pageswap', observeTransition);
-  window.addEventListener('pagereveal', observeTransition);
+  var off = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  var theme = 'neon';
+  try { localStorage.removeItem('wcx12-github-token'); } catch {}
+  try { sessionStorage.removeItem('wcx12-github-token'); } catch {}
   try {
-    var theme = window.localStorage && window.localStorage.getItem('wcx12-theme');
-    if (!/^(neon|warm|mono)$/.test(theme || '')) return;
-    document.documentElement.dataset.theme = theme;
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', {
-        neon: '#101416',
-        warm: '#191819',
-        mono: '#101010'
-      }[theme]);
-    }
-  } catch (error) {
-    document.documentElement.dataset.theme = 'neon';
-  }
+    off = off || localStorage.getItem('wcx12-motion') === 'off';
+    var stored = localStorage.getItem('wcx12-theme');
+    if (/^(neon|warm|mono)$/.test(stored || '')) theme = stored;
+  } catch {}
+  root.dataset.motion = root.dataset.blogMotion = off ? 'off' : 'on';
+  root.dataset.theme = theme;
+  // A native open menu keeps desktop links accessible without JS. Hide it on
+  // small screens until the navigation module has applied its initial state.
+  root.dataset.navLoading = '';
+  document.addEventListener('DOMContentLoaded', function () {
+    delete root.dataset.navLoading;
+  }, { once: true });
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', {neon:'#fffefa', warm:'#faf3e5', mono:'#ffffff'}[theme]);
 }());

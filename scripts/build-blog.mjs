@@ -1,6 +1,8 @@
 import fs from 'node:fs/promises';
 import { renderSiteHeader } from './site-navigation.mjs';
-import { build as bundle } from 'esbuild';
+import { renderLanding } from './landing.mjs';
+import { renderProjectStory } from './project-story.mjs';
+import { renderResearchFigure } from './research-figures.mjs';
 import { notesStudioBody } from './notes-studio-shell.mjs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -22,7 +24,7 @@ import sql from 'highlight.js/lib/languages/sql';
 import typescript from 'highlight.js/lib/languages/typescript';
 import xml from 'highlight.js/lib/languages/xml';
 import yaml from 'highlight.js/lib/languages/yaml';
-import { homepageI18n, homepageSeo } from '../homepage-i18n.js';
+import { homepageSeo } from '../homepage-i18n.js';
 import { localRepos, ORCID_ID, staticPublications } from '../site-data.js';
 import { profileData } from '../profile-data.js';
 import {
@@ -1495,58 +1497,6 @@ function absoluteUrl(relativePath = '') {
   return `${SITE.url}/${relativePath.replace(/^\/+/, '')}`;
 }
 
-function escapeRegExp(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function setHtmlAttribute(tag, attribute, value) {
-  const encoded = escapeHtml(value);
-  const pattern = new RegExp(`\\s${escapeRegExp(attribute)}="[^"]*"`, 'i');
-  if (pattern.test(tag)) return tag.replace(pattern, ` ${attribute}="${encoded}"`);
-  return tag.replace(/(\s*\/?>)$/, ` ${attribute}="${encoded}"$1`);
-}
-
-function translateHomepageMarkup(source, language) {
-  const translations = homepageI18n[language];
-  if (!translations) throw new Error(`Unsupported homepage language: ${language}`);
-  let output = source;
-  const rawHtmlKeys = new Set(['hero_subtitle_html']);
-  const textKeys = [...new Set([...source.matchAll(/\bdata-i18n="([^"]+)"/g)].map((match) => match[1]))];
-
-  for (const key of textKeys) {
-    const value = translations[key];
-    if (typeof value !== 'string') throw new Error(`Homepage translation ${language}.${key} must be a string`);
-    const pattern = new RegExp(`(<([a-z][\\w:-]*)\\b(?=[^>]*\\bdata-i18n="${escapeRegExp(key)}")[^>]*>)([\\s\\S]*?)(<\\/\\2>)`, 'gi');
-    let replacements = 0;
-    output = output.replace(pattern, (match, opening, tagName, body, closing) => {
-      replacements += 1;
-      return `${opening}${rawHtmlKeys.has(key) ? value : escapeHtml(value)}${closing}`;
-    });
-    if (!replacements) throw new Error(`Unable to render homepage translation ${language}.${key}`);
-  }
-
-  for (const [dataAttribute, targetAttribute] of [
-    ['data-i18n-ph', 'placeholder'],
-    ['data-i18n-aria', 'aria-label'],
-    ['data-i18n-title', 'title']
-  ]) {
-    const keys = [...new Set([...source.matchAll(new RegExp(`\\b${dataAttribute}="([^"]+)"`, 'g'))].map((match) => match[1]))];
-    for (const key of keys) {
-      const value = translations[key];
-      if (typeof value !== 'string') throw new Error(`Homepage translation ${language}.${key} must be a string`);
-      const pattern = new RegExp(`<([a-z][\\w:-]*)\\b(?=[^>]*\\b${dataAttribute}="${escapeRegExp(key)}")[^>]*>`, 'gi');
-      let replacements = 0;
-      output = output.replace(pattern, (tag) => {
-        replacements += 1;
-        return setHtmlAttribute(tag, targetAttribute, value);
-      });
-      if (!replacements) throw new Error(`Unable to render homepage attribute ${language}.${key}`);
-    }
-  }
-
-  return output;
-}
-
 function personReference() {
   return {
     '@type': 'Person',
@@ -1805,8 +1755,10 @@ function renderShell({
   const relativeFilePath = path.relative(siteRoot, filePath).replace(/\\/g, '/');
   const isBlogPage = blogPage ?? relativeFilePath.startsWith('blog/');
   const routeLanguage = fixedLanguage === 'zh' ? 'zh' : 'en';
+  const isHome = relativeFilePath === 'index.html' || relativeFilePath === 'zh/index.html';
+  const bodyClass = privateWorkspace ? 'editorial-drafts' : isBlogPage ? 'editorial-blog' : isHome ? 'editorial-home' : 'editorial-content';
   const titleSuffix = isBlogPage ? SITE.title : PORTFOLIO_TITLE;
-  const pageTitle = title === SITE.title ? title : `${title} | ${titleSuffix}`;
+  const pageTitle = isHome || title === SITE.title ? title : `${title} | ${titleSuffix}`;
   const siteName = isBlogPage ? SITE.title : homepageSeo[routeLanguage].siteName;
   const pageDescription = description || SITE.description;
   const canonicalUrl = canonicalUrlOverride || canonicalUrlForFile(filePath);
@@ -1847,7 +1799,7 @@ function renderShell({
     ? ` aria-current="${relativeFilePath === sectionIndexes[section] ? 'page' : 'location'}"`
     : '';
   const alternateLanguage = routeLanguage === 'zh' ? 'en' : 'zh-CN';
-  const alternateHref = alternateUrl ? absoluteUrl(alternateUrl) : '';
+  const alternateHref = alternateUrl || isHome ? absoluteUrl(alternateUrl) : '';
   const englishHref = routeLanguage === 'en' ? canonicalUrl : alternateHref;
   const chineseHref = routeLanguage === 'zh' ? canonicalUrl : alternateHref;
   const languageAlternates = fixedLanguage && alternateHref ? `
@@ -1898,9 +1850,8 @@ function renderShell({
   <meta name="description" content="${escapeHtml(pageDescription)}" />
   <meta name="author" content="${escapeHtml(SITE.author)}" />
   <meta name="robots" content="${escapeHtml(robots)}" />
-  <meta name="theme-color" content="#101416" />
-  <meta name="color-scheme" content="dark" />
-  <style>@view-transition { navigation: auto; }</style>
+  <meta name="theme-color" content="#fffefa" />
+  <meta name="color-scheme" content="light" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 ${languageAlternates}
   <link rel="icon" type="image/svg+xml" href="${ctx.link('favicon.svg')}" />
@@ -1922,23 +1873,27 @@ ${articleMetadata ? `${articleMetadata}\n` : ''}  <meta name="twitter:card" cont
   <meta name="twitter:image:alt" content="${escapeHtml(socialImageAlt)}" />
   <link rel="alternate" type="application/rss+xml" title="${escapeHtml(SITE.title)}" href="${escapeHtml(absoluteUrl('rss.xml'))}" />
   <link rel="sitemap" type="application/xml" href="${escapeHtml(absoluteUrl('sitemap.xml'))}" />
-  <link rel="preload" href="${ctx.link('assets/fonts/space-grotesk-latin.woff2')}" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="${ctx.link('assets/fonts/newsreader-latin.woff2')}" as="font" type="font/woff2" crossorigin />
   <script src="${versionedAssetLink(ctx, 'theme-init.js')}"></script>
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-tokens.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'content.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'blog/assets/blog.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-nav.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-motion.css')}" />
-${extraHead.trim()}
-  <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
   <script type="application/ld+json">${safeMetadata}</script>
+${extraHead.trim()}
+  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/editorial.css')}" />
+${isBlogPage && !privateWorkspace ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/reading.css')}" />` : ''}
+${currentSection === 'profile' ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/cv.css')}" />` : ''}
+${body.includes('data-research-figure') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/figures.css')}" />` : ''}
+  <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
 </head>
-<body class="blog-body">
+<body class="blog-body ${bodyClass}">
   <a class="skip-link" href="#main-content"${i18n('skip_main')}>${escapeHtml(text.skip_main)}</a>
   <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
   ${renderSiteHeader({ link: ctx.link, language: routeLanguage, fixedLanguage, languageControl, current })}
   <main id="main-content" class="blog-shell">
-${body.trim()}
+${bodyClass === 'editorial-content' ? body.trim().replace(/^[ \t]+$/gm, '') : body.trim()}
   </main>
   <footer class="blog-footer">
     <span>&copy; ${SITE.copyrightYear} wcx12</span>
@@ -1950,6 +1905,7 @@ ${body.trim()}
     </nav>
   </footer>
 ${extraScripts.trim()}
+${body.includes('data-research-figure') ? `  <script type="module" src="${versionedAssetLink(ctx, 'assets/figures.js')}"></script>` : ''}
   <script type="module" src="${versionedAssetLink(ctx, 'blog/assets/blog.js')}"></script>
   <script type="module" src="${versionedAssetLink(ctx, 'site-motion.js')}"></script>
 </body>
@@ -2290,14 +2246,6 @@ function referencedKatexFonts(css, katexDistDir) {
 }
 
 async function copyAssets() {
-  const threeDir = path.join(rootDir, 'assets/vendor/three');
-  await fs.mkdir(threeDir, { recursive: true });
-  await bundle({
-    stdin: { contents: 'export { WebGLRenderer, SRGBColorSpace, Scene, PerspectiveCamera, Group, BufferGeometry, BufferAttribute, ShaderMaterial, Color, Vector2, Points, LineSegments, Float32BufferAttribute, LineBasicMaterial, Mesh, MeshBasicMaterial, DoubleSide } from "three";', resolveDir: rootDir },
-    bundle: true, minify: true, format: 'esm', target: 'es2022', legalComments: 'inline',
-    outfile: path.join(threeDir, 'three.module.min.js')
-  });
-  await fs.copyFile(path.join(rootDir, 'node_modules/three/LICENSE'), path.join(threeDir, 'LICENSE'));
   await fs.mkdir(outputAssetsDir, { recursive: true });
   const entries = await fs.readdir(sourceAssetsDir, { withFileTypes: true });
   for (const entry of entries) {
@@ -2342,34 +2290,25 @@ async function computeAssetVersion(posts) {
   const files = [
     'site-tokens.css',
     'content.css',
-    'styles.css',
     'site-nav.css',
     'site-motion.css',
     'site-motion.js',
-    'featured-posters.css',
-    'featured-posters.js',
-    'hero-scene.css',
-    'hero-scene.js',
-    'hero-topic-art.js',
-    'hero-editorial.js',
-    'node_modules/three/build/three.core.js',
-    'research-scanner.js',
-    'research-scanner.css',
-    'node_modules/three/build/three.module.js',
-    'node_modules/esbuild/package.json',
     'theme-init.js',
-    'homepage-bootstrap.js',
-    'script.js',
     'homepage-i18n.js',
     'site-data.js',
     'profile-data.js',
-    'topic-experiences.js',
-    'topic-perception.js',
-    'topic-perception.css',
-    'topic-workbench.js',
-    'topic-workbench.css',
-    'research-canvas.js',
-    'repo-map.js',
+    'scripts/landing.mjs',
+    'scripts/research-figures.mjs',
+    'scripts/project-story.mjs',
+    'assets/editorial.css',
+    'assets/reading.css',
+    'assets/cv.css',
+    'assets/figures.js',
+    'assets/figures.css',
+    'assets/alignment.js',
+    'assets/project-story.js',
+    'assets/project-story.css',
+    'blog-src/assets/cover-drawings.js',
     'blog-src/assets/blog.css',
     'blog-src/assets/blog.js',
     'blog-src/assets/draft-studio.js',
@@ -2401,203 +2340,57 @@ async function computeAssetVersion(posts) {
     hash.update(content.replace(/\r\n?/g, '\n'));
     hash.update('\0');
   }
+  hash.update(await fs.readFile(path.join(rootDir, 'assets/bunny.bin')));
   return hash.digest('hex').slice(0, 12);
 }
 
-async function stampHomepageAssets() {
-  const filePath = path.join(rootDir, 'index.html');
-  const source = await fs.readFile(filePath, 'utf8');
-  const replacements = [
-    {
-      pattern: /(<link\s+rel="stylesheet"\s+href="site-tokens\.css)(?:\?v=[a-f0-9]{12})?("\s*\/?>)/,
-      replacement: `$1?v=${assetVersion}$2`
-    },
-    {
-      pattern: /(<script\s+src="theme-init\.js)(?:\?v=[a-f0-9]{12})?("\s*><\/script>)/,
-      replacement: `$1?v=${assetVersion}$2`
-    },
-    {
-      pattern: /(<link\s+rel="stylesheet"\s+href="styles\.css)(?:\?v=[a-f0-9]{12})?("\s*\/?>)/,
-      replacement: `$1?v=${assetVersion}$2`
-    },
-    {
-      pattern: /(<script\s+type="module"\s+src="homepage-bootstrap\.js)(?:\?v=[a-f0-9]{12})?("\s*><\/script>)/,
-      replacement: `$1?v=${assetVersion}$2`
-    }
-  ];
-  let stamped = source.replace(
-    /(<link\s+rel="stylesheet"\s+href="styles\.css[^\"]*"[^>]*>)(?:\s*<link\s+rel="stylesheet"\s+href="site-nav\.css[^\"]*"[^>]*>)?/,
-    `$1\n  <link rel="stylesheet" href="site-nav.css?v=${assetVersion}" />`
-  );
-  for (const { pattern, replacement } of replacements) {
-    if (!pattern.test(stamped)) throw new Error(`Unable to stamp homepage asset using ${pattern}.`);
-    stamped = stamped.replace(pattern, replacement);
-  }
-  for (const name of ['research-scanner.css', 'site-motion.css', 'featured-posters.css', 'hero-scene.css', 'site-motion.js']) {
-    const escaped = name.replaceAll('.', '\\.');
-    stamped = stamped.replace(new RegExp(`((?:href|src)="${escaped})(?:\\?v=[a-f0-9]{12})?(")`, 'g'), `$1?v=${assetVersion}$2`);
-  }
-  stamped = replaceRequired(stamped, /<header class="topbar(?: site-header)?">[\s\S]*?<\/header>/, renderSiteHeader({
-    homepage: true,
-    link: target => `./${target.replace(/index\.html$/, '')}`,
-    languageControl: '<a id="langToggle" class="ghost-btn" href="./zh/" hreflang="zh-CN" lang="zh-CN" title="切换到中文主页" aria-label="切换到中文主页" data-i18n="lang_btn" data-i18n-title="lang_link_aria" data-i18n-aria="lang_link_aria">中文</a>'
-  }), 'shared homepage navigation');
-  stamped = replaceRequired(stamped, /<noscript>[\s\S]*?<\/noscript>/, renderHomepageNoscript('en'), 'English no-script navigation');
-  stamped = translateHomepageMarkup(stamped, 'en');
-  const domainCount = researchConfig.interests.filter((domain) => domain.children.length).length;
-  stamped = stamped.replace(/(<strong id="focusAreaCount">)[^<]*(<\/strong>)/,
-    `$1${domainCount} / ${researchChildren.length}$2`);
-  stamped = stamped.replace(/(<strong id="heroPublicationCount">)[^<]*(<\/strong>)/,
-    `$1${staticPublications.length}$2`);
-  stamped = localizeHomepageMetadata(stamped, 'en');
-  stamped = localizeHomepageStructuredData(stamped, 'en');
-  stamped = stamped.replace(/\r\n?/g, '\n');
-  if (stamped !== source) await fs.writeFile(filePath, stamped);
-}
-
-function replaceHomepageMeta(source, attribute, key, content) {
-  const pattern = new RegExp(`(<meta\\s+${escapeRegExp(attribute)}="${escapeRegExp(key)}"\\s+content=")[^"]*("\\s*\\/?>)`);
-  if (!pattern.test(source)) throw new Error(`Unable to localize homepage metadata ${attribute}=${key}`);
-  return source.replace(pattern, `$1${escapeHtml(content)}$2`);
-}
-
-function replaceRequired(source, pattern, replacement, label) {
-  const found = pattern instanceof RegExp ? pattern.test(source) : source.includes(pattern);
-  if (!found) throw new Error(`Unable to render homepage ${label}`);
-  return source.replace(pattern, replacement);
-}
-
-function replaceAllRequired(source, search, replacement, label) {
-  if (!source.includes(search)) throw new Error(`Unable to render homepage ${label}`);
-  return source.replaceAll(search, replacement);
-}
-
-function renderHomepageNoscript(language) {
-  const copy = homepageSeo[language]?.noscript;
-  if (!copy) throw new Error(`Missing homepage noscript copy for ${language}`);
-  const links = copy.links.map(([href, label, linkLanguage = '']) => {
-    const languageAttributes = linkLanguage
-      ? ` hreflang="${escapeHtml(linkLanguage)}" lang="${escapeHtml(linkLanguage)}"`
-      : '';
-    return `          <a href="${escapeHtml(href)}"${languageAttributes}>${escapeHtml(label)}</a>`;
-  }).join('\n');
-  return `<noscript>
-      <style>
-        .console,
-        .hero-preview-panel,
-        #researchScanner,
-        #themeSelect,
-        #openCommand { display: none !important; }
-        .hero { grid-template-columns: minmax(0, 1fr) !important; }
-      </style>
-      <section class="noscript-notice" aria-labelledby="noscriptTitle">
-        <p class="panel-eyebrow">${escapeHtml(copy.label)}</p>
-        <h2 id="noscriptTitle">${escapeHtml(copy.title)}</h2>
-        <p>${escapeHtml(copy.description)}</p>
-        <nav aria-label="${escapeHtml(copy.navigationLabel)}">
-${links}
-        </nav>
-      </section>
-    </noscript>`;
-}
-
-function localizeHomepageMetadata(source, language) {
+async function renderHome(posts, language) {
+  const zh = language === 'zh';
+  const route = zh ? 'zh/index.html' : 'index.html';
+  const filePath = path.join(rootDir, route);
+  const ctx = createPageContext(filePath);
   const seo = homepageSeo[language];
-  if (!seo) throw new Error(`Missing homepage SEO metadata for ${language}`);
-  const pageUrl = absoluteUrl(language === 'zh' ? 'zh/' : '');
-  const imageUrl = absoluteUrl(seo.imagePath);
-  let localized = replaceRequired(source, /<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, `${language} title`);
-  localized = replaceRequired(localized, /(<link\s+rel="canonical"\s+href=")[^"]*("\s*\/?>)/, `$1${pageUrl}$2`, `${language} canonical`);
-  localized = replaceHomepageMeta(localized, 'name', 'description', seo.description);
-  localized = replaceHomepageMeta(localized, 'property', 'og:title', seo.title);
-  localized = replaceHomepageMeta(localized, 'property', 'og:description', seo.description);
-  localized = replaceHomepageMeta(localized, 'property', 'og:url', pageUrl);
-  localized = replaceHomepageMeta(localized, 'property', 'og:site_name', seo.siteName);
-  localized = replaceHomepageMeta(localized, 'property', 'og:locale', seo.locale);
-  localized = replaceHomepageMeta(localized, 'property', 'og:locale:alternate', seo.alternateLocale);
-  localized = replaceHomepageMeta(localized, 'property', 'og:image', imageUrl);
-  localized = replaceHomepageMeta(localized, 'property', 'og:image:alt', seo.imageAlt);
-  localized = replaceHomepageMeta(localized, 'name', 'twitter:title', seo.title);
-  localized = replaceHomepageMeta(localized, 'name', 'twitter:description', seo.description);
-  localized = replaceHomepageMeta(localized, 'name', 'twitter:image', imageUrl);
-  localized = replaceHomepageMeta(localized, 'name', 'twitter:image:alt', seo.imageAlt);
-  return localized;
+  const url = canonicalUrlForFile(filePath);
+  const contentLang = zh ? 'zh-CN' : 'en';
+  const metadata = {
+    '@context': 'https://schema.org', '@type': 'ProfilePage', '@id': url + '#profile',
+    url, name: seo.profileName, description: seo.description, inLanguage: contentLang,
+    mainEntity: { ...personEntity(), givenName: 'Chenxu', familyName: 'Wang', knowsAbout: seo.knowsAbout }
+  };
+  const website = {
+    '@context': 'https://schema.org', '@type': 'WebSite', '@id': absoluteUrl('#website'),
+    url: absoluteUrl(), name: 'wcx12', alternateName: seo.websiteName, inLanguage: ['en', 'zh-CN'],
+    publisher: { '@id': absoluteUrl('#person') }
+  };
+  await writePage(route, renderShell({
+    filePath, title: seo.title, description: seo.description, contentLang,
+    alternateUrl: zh ? '' : 'zh/', fixedLanguage: language, pageType: 'profile',
+    socialImagePath: seo.imagePath, socialImageAlt: seo.imageAlt,
+    body: renderLanding(language, ctx, selectLanguagePosts(posts, language), escapeHtml),
+    jsonLd: JSON.stringify(metadata),
+    extraHead: `<link rel="me" href="https://github.com/wcx12" />
+      <link rel="me" href="https://orcid.org/${ORCID_ID}" />
+      <script type="application/ld+json">${JSON.stringify(website).replace(/</g, '\\u003c')}</script>`,
+    extraScripts: `<script type="module" src="${versionedAssetLink(ctx, 'assets/alignment.js')}"></script>`
+  }));
 }
 
-function localizeHomepageStructuredData(source, language) {
-  const seo = homepageSeo[language];
-  const pageUrl = absoluteUrl(language === 'zh' ? 'zh/' : '');
-  const imageUrl = absoluteUrl(seo.imagePath);
-  let profilePages = 0;
-  const localized = source.replace(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g, (match, json) => {
-    const metadata = JSON.parse(json);
-    if (metadata['@type'] === 'ProfilePage') {
-      profilePages += 1;
-      metadata['@id'] = `${pageUrl}#profile`;
-      metadata.url = pageUrl;
-      metadata.name = seo.profileName;
-      metadata.description = seo.description;
-      metadata.inLanguage = language === 'zh' ? 'zh-CN' : 'en';
-      metadata.primaryImageOfPage = {
-        '@type': 'ImageObject',
-        url: imageUrl,
-        width: 1200,
-        height: 630,
-        caption: seo.imageAlt
-      };
-      metadata.mainEntity.knowsAbout = seo.knowsAbout;
-      Object.assign(metadata.mainEntity, personEntity());
-      delete metadata.mainEntity.jobTitle;
-      delete metadata.mainEntity.affiliation;
-    } else if (metadata['@type'] === 'WebSite') {
-      metadata.alternateName = seo.websiteName;
-      metadata.inLanguage = ['en', 'zh-CN'];
-    }
-    const safeJson = JSON.stringify(metadata, null, 2).replace(/</g, '\\u003c');
-    return `<script type="application/ld+json">\n${safeJson}\n  </script>`;
-  });
-  if (profilePages !== 1) throw new Error(`Expected one homepage ProfilePage, found ${profilePages}`);
-  return localized;
-}
-
-async function renderChineseHomepage() {
-  const rootSource = await fs.readFile(path.join(rootDir, 'index.html'), 'utf8');
-  let localized = replaceRequired(
-    rootSource,
-    '<html lang="en" data-fixed-language="en">',
-    '<html lang="zh-CN" data-fixed-language="zh">',
-    'Chinese document language'
-  );
-  for (const [search, replacement, label] of [
-    ['href="./favicon.svg"', 'href="../favicon.svg"', 'Chinese favicon path'],
-    ['href="./sitemap.xml"', 'href="../sitemap.xml"', 'Chinese sitemap path'],
-    ['href="./rss.xml"', 'href="../rss.xml"', 'Chinese RSS path'],
-    ['href="./assets/fonts/space-grotesk-latin.woff2"', 'href="../assets/fonts/space-grotesk-latin.woff2"', 'Chinese font preload path'],
-    ['src="theme-init.js', 'src="../theme-init.js', 'Chinese theme bootstrap path'],
-    ['href="styles.css', 'href="../styles.css', 'Chinese stylesheet path'],
-    ['href="site-nav.css', 'href="../site-nav.css', 'Chinese navigation stylesheet path'],
-    ['href="site-motion.css', 'href="../site-motion.css', 'Chinese shared motion stylesheet path'],
-    ['href="featured-posters.css', 'href="../featured-posters.css', 'Chinese poster stylesheet path'],
-    ['href="hero-scene.css', 'href="../hero-scene.css', 'Chinese spatial hero stylesheet path'],
-    ['href="research-scanner.css', 'href="../research-scanner.css', 'Chinese scanner stylesheet path'],
-    ['src="site-motion.js', 'src="../site-motion.js', 'Chinese shared motion module path'],
-    ['href="site-tokens.css', 'href="../site-tokens.css', 'Chinese shared tokens path'],
-    ['src="homepage-bootstrap.js', 'src="../homepage-bootstrap.js', 'Chinese bootstrap path']
-  ]) {
-    localized = replaceRequired(localized, search, replacement, label);
-  }
-  localized = replaceAllRequired(localized, 'href="./blog/"', 'href="../blog/"', 'Chinese blog paths');
-  localized = replaceRequired(
-    localized,
-    /<a id="langToggle"[^>]*>/,
-    `<a id="langToggle" class="ghost-btn" href="../" hreflang="en" lang="en" title="${escapeHtml(homepageI18n.zh.lang_link_aria)}" aria-label="${escapeHtml(homepageI18n.zh.lang_link_aria)}" data-i18n="lang_btn" data-i18n-title="lang_link_aria" data-i18n-aria="lang_link_aria">`,
-    'Chinese language link'
-  );
-  localized = replaceRequired(localized, /<noscript>[\s\S]*?<\/noscript>/, renderHomepageNoscript('zh'), 'Chinese no-script navigation');
-  localized = translateHomepageMarkup(localized, 'zh');
-  localized = localizeHomepageMetadata(localized, 'zh');
-  localized = localizeHomepageStructuredData(localized, 'zh');
-  await writePage('zh/index.html', localized);
+async function renderMajorIntel(language) {
+  const zh = language === 'zh';
+  const route = projectsRoute(language) + 'major-intel/index.html';
+  const filePath = path.join(rootDir, route);
+  const ctx = createPageContext(filePath);
+  await writePage(route, renderShell({
+    filePath, title: zh ? 'major-intel 的专业检索示例' : 'Inside major-intel',
+    description: zh ? '从一个选专业的问题出发，查看 major-intel 如何检查缺失的信息并制定检索计划。' : 'Explore how major-intel checks for missing information before planning a query about university majors.',
+    body: renderProjectStory(language),
+    contentLang: zh ? 'zh-CN' : 'en', fixedLanguage: language,
+    alternateUrl: projectsRoute(zh ? 'en' : 'zh') + 'major-intel/',
+    socialImagePath: zh ? 'assets/og-projects-zh.png' : 'assets/og-projects.png',
+    socialImageAlt: zh ? 'major-intel 项目说明' : 'major-intel project walkthrough',
+    extraHead: `<link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/project-story.css')}" />`,
+    extraScripts: `<script type="module" src="${versionedAssetLink(ctx, 'assets/project-story.js')}"></script>`
+  }));
 }
 
 export function blogIndexBody(posts, ctx) {
@@ -2752,7 +2545,7 @@ ${preview ? `        <div class="blog-preview-banner" role="status">${post.publi
           <p class="blog-kicker">${escapeHtml(post.category)}</p>
           <h1 class="blog-post-title">${escapeHtml(post.title)}</h1>
           <div class="blog-meta">
-            <a class="blog-author" href="${ctx.link('resume/index.html')}" rel="author">${escapeHtml(SITE.author)}</a>
+            <a class="blog-author" href="${ctx.link(post.lang.startsWith('zh') ? 'zh/resume/index.html' : 'resume/index.html')}" rel="author" data-blog-nav-en="${ctx.link('resume/index.html')}" data-blog-nav-zh="${ctx.link('zh/resume/index.html')}">${escapeHtml(SITE.author)}</a>
             <span data-blog-date="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</span>
             <span data-blog-updated="${escapeHtml(post.updated)}">Updated ${escapeHtml(formatDate(post.updated))}</span>
             <span data-blog-minutes-long="${post.readingMinutes}">${post.readingMinutes} min read</span>${post.series ? `
@@ -2817,34 +2610,16 @@ async function renderDraftPreviews(posts, renderer) {
   await fs.rm(previewRoot, { recursive: true, force: true });
   await fs.mkdir(previewRoot, { recursive: true });
   const scaffold = [
-    'research-scanner.js',
-    'research-scanner.css',
     '404.html',
     'site-tokens.css',
     'content.css',
-    'styles.css',
     'site-nav.css',
     'site-motion.css',
     'site-motion.js',
-    'featured-posters.css',
-    'featured-posters.js',
-    'hero-scene.css',
-    'hero-scene.js',
-    'hero-topic-art.js',
-    'hero-editorial.js',
     'theme-init.js',
-    'homepage-bootstrap.js',
-    'script.js',
     'homepage-i18n.js',
     'site-data.js',
     'profile-data.js',
-    'topic-experiences.js',
-    'topic-perception.js',
-    'topic-perception.css',
-    'topic-workbench.js',
-    'topic-workbench.css',
-    'research-canvas.js',
-    'repo-map.js',
     'research-config.json',
     'favicon.svg',
     'rss.xml',
@@ -2947,7 +2722,7 @@ export function blogArchiveBody(posts, ctx) {
         <ul class="blog-archive-list">
           ${items.map((post) => variantsForPost(posts, post).map((variant) => {
             const lang = String(variant.lang || SITE.lang).slice(0, 2);
-            return `<li lang="${escapeHtml(variant.lang || SITE.lang)}" data-post-row data-post-group="${escapeHtml(postTranslationKey(variant))}" data-post-lang="${escapeHtml(lang)}"${variant === post ? '' : ' hidden'}><a href="${postHref(ctx, variant)}">${escapeHtml(variant.title)}</a> <span class="muted">- <span data-blog-date="${escapeHtml(variant.date)}">${escapeHtml(formatDate(variant.date))}</span> - ${escapeHtml(variant.category)}</span>${variantsForPost(posts, post).length === 1 ? originalLanguageHtml(lang) : ''}</li>`;
+            return `<li lang="${escapeHtml(variant.lang || SITE.lang)}" data-post-row data-post-group="${escapeHtml(postTranslationKey(variant))}" data-post-lang="${escapeHtml(lang)}"${variant === post ? '' : ' hidden'}><a href="${postHref(ctx, variant)}">${escapeHtml(variant.title)}</a> <span class="muted"><span data-blog-date="${escapeHtml(variant.date)}">${escapeHtml(formatDate(variant.date))}</span><span>${escapeHtml(variant.category)}</span></span>${variantsForPost(posts, post).length === 1 ? originalLanguageHtml(lang) : ''}</li>`;
           }).join('')).join('')}
         </ul>
       </section>
@@ -3506,7 +3281,7 @@ export function publicationDatesHtml(publication, language) {
     [publication.issue_date, isZh ? '卷期日期' : 'Issue date', localized(publication.issueLabel, language)]
   ];
   return dates.filter(([date]) => /^\d{4}-\d{2}(?:-\d{2})?$/.test(String(date || '')))
-    .map(([date, label, value]) => `<div><dt>${label}</dt><dd><time datetime="${escapeHtml(date)}">${escapeHtml(value || date)}</time></dd></div>`).join('');
+    .map(([date, label, value]) => `<div><dt>${label}</dt><dd><time datetime="${escapeHtml(date)}">${escapeHtml((value || date).replace(/^(?:Volume date|Issue date|Online publication|卷期日期|在线发表)[:：]\s*/i, ''))}</time></dd></div>`).join('');
 }
 
 function implementationNote(publication, language) {
@@ -3528,11 +3303,12 @@ export function evidenceHtml(ctx, evidence, language) {
     const publicEvidence = localized(repo.evidence, language);
     const license = repo.license_spdx || (isZh ? '未声明仓库许可证' : 'No repository license declared');
     return `<article id="project-${escapeHtml(repo.name)}" class="research-evidence" data-evidence-type="SoftwareSourceCode" data-evidence-key="${escapeHtml(evidence.key)}">
-      <h3 class="research-evidence-title"><a href="${escapeHtml(repo.html_url)}" rel="noreferrer">${escapeHtml(repo.name)}</a></h3>
+      <h3 class="research-evidence-title"><a href="${repo.name === 'major-intel' ? ctx.link(projectsRoute(language) + 'major-intel/index.html') : escapeHtml(repo.html_url)}" rel="noreferrer">${escapeHtml(repo.name)}</a></h3>
       <p${language === 'zh' && repo.descriptionZh ? '' : ' lang="en"'}>${escapeHtml(language === 'zh' ? (repo.descriptionZh || repo.description) : repo.description)}</p>
       ${publicEvidence ? `<p class="project-artifact"><strong>${isZh ? '产物' : 'Artifacts'}</strong> ${escapeHtml(publicEvidence)}</p>` : ''}
       <nav class="project-entry-links" aria-label="${isZh ? '项目入口' : 'Project links'}">
-        ${repo.demo_url ? `<a href="${escapeHtml(repo.demo_url)}" rel="noreferrer">${isZh ? '打开演示' : 'Open demo'}</a>` : ''}
+        ${repo.name === 'major-intel' ? `<a href="${ctx.link(projectsRoute(language) + 'major-intel/index.html')}">${isZh ? '查看检索示例' : 'Walk through a query'}</a>` : ''}
+        ${repo.demo_url ? `<a href="${escapeHtml((isZh && repo.demo_url_zh) || repo.demo_url)}" rel="noreferrer">${repo.name === 'university-island' ? (isZh ? '进入大学岛 · 3D 互动地图' : 'Explore the 3D campus') : (isZh ? '打开演示' : 'Open demo')}</a>` : ''}
         <a href="${escapeHtml(repo.html_url)}#readme" rel="noreferrer">${isZh ? 'README / 运行说明' : 'README / setup'}</a>
         ${repositoryEvidenceRefs(repo).map((ref) => `<a href="${escapeHtml(ref.url)}" rel="noreferrer">${ref.kind === 'research_artifact' ? (isZh ? '研究产物' : 'Research artifact') : (isZh ? '实验记录' : 'Experiment record')}</a>`).join('')}
       </nav>
@@ -3657,7 +3433,7 @@ function repositoryResearchTopics(repo) {
 }
 
 export function selectedProjectEvidence(evidence) {
-  return ['FusionTrack', 'major-intel', 'shuxuepeiyou']
+  return ['FusionTrack', 'major-intel', 'university-island', 'shuxuepeiyou']
     .map((name) => evidence.find((item) => item.value.name === name && !item.value.fork && !item.value.archived))
     .filter(Boolean);
 }
@@ -3690,7 +3466,7 @@ async function renderProjects(language) {
     <header class="research-header">
       <p class="blog-kicker">${isZh ? '公开软件与资料索引' : 'Public software and materials index'}</p>
       <h1>${isZh ? '项目' : 'Projects'}</h1>
-      <p>${isZh ? '研究软件、检索原型与教学资源。' : 'Research software, retrieval prototypes, and teaching resources.'}</p>
+      <p>${isZh ? '从点云配准和专业检索，到校园地图与数学讲义。' : 'Registration experiments, a search prototype, a 3D campus and tools for teaching mathematics.'}</p>
       <a class="btn btn-outline" href="${ctx.link(`${researchRoute(language)}index.html`)}">${isZh ? '浏览研究方向' : 'Browse research topics'}</a>
     </header>
     ${projectGroup('selected', isZh ? '代表项目' : 'Selected projects', '', selectedEvidence)}
@@ -3770,18 +3546,18 @@ async function renderResearchIndex(posts, language) {
     <header class="research-header">
       <p class="blog-kicker">${isZh ? '可核验的研究索引' : 'Verifiable research index'}</p>
       <h1>${isZh ? '研究方向' : 'Research'}</h1>
-      <p>${isZh ? '论文与研究产物；探索中的原型、教学实践与阅读笔记。' : 'Papers and research artifacts; exploratory prototypes, teaching practice, and reading notes.'}</p>
+      <p>${isZh ? '当视角改变、扫描不完整或标注有限时，视觉模型能从已有信息中学到什么？' : 'What can visual models learn from a change of viewpoint, a partial scan or a handful of labels?'}</p>
       <a class="btn btn-outline" href="${ctx.link(`${publicationsRoute(language)}index.html`)}">${isZh ? '查看全部论文' : 'View all publications'}</a>
     </header>
     ${topicGroup(
       'evidence',
-      isZh ? '已有公开证据' : 'Evidence-backed research',
-      isZh ? '由同行评议论文或可核验的公开研究产物支持。' : 'Supported by a peer-reviewed paper or an inspectable public research artifact.'
+      isZh ? '论文与实验' : 'Studies and experiments',
+      isZh ? '打开研究方向，直接试用图解或查看论文和代码。' : 'Choose a topic to try the figures and inspect the papers or code.'
     )}
     ${topicGroup(
       'exploring',
       isZh ? '探索中' : 'Exploring',
-      isZh ? '目前处于原型或方向探索阶段，不作为成熟研究成果展示。' : 'Prototype or topic-stage work; not presented as a mature research result.'
+      isZh ? '正在开发的工具、教学实践和阅读笔记。' : 'Tools in progress, teaching materials and reading notes.'
     )}`;
   const canonicalUrl = absoluteUrl(relativeRoute);
   const metadata = JSON.stringify({
@@ -3842,9 +3618,9 @@ export function researchTopicBody(posts, child, language, ctx) {
       <div class="blog-hero-actions">
         <a class="btn btn-outline" href="${ctx.link(`${researchRoute(language)}index.html`)}">${isZh ? '全部研究方向' : 'All research topics'}</a>
         ${reading && evidence.some((item) => item.type === 'BlogPosting') ? `<a class="btn btn-primary" href="#evidence-BlogPosting">${isZh ? '阅读笔记' : 'Read notes'}</a>` : ''}
-        ${child.animation && !reading ? `<a class="btn btn-outline research-demo-link" href="${ctx.link(`${isZh ? 'zh/' : ''}index.html`)}#research/${escapeHtml(child.id)}/demo">${isZh ? '打开概念演示' : 'Open concept demo'}</a>` : ''}
       </div>
     </header>
+    ${renderResearchFigure(child.id, language, { id: 'figure' })}
     ${evidence.length ? evidenceSections(ctx, evidence, language) : emptyEvidenceSection(language)}`;
 }
 
@@ -3947,6 +3723,7 @@ async function renderPublicationDetail(publication, language) {
           <a class="btn btn-outline" href="${ctx.link(`${publicationsRoute(language)}index.html`)}">${isZh ? '全部论文' : 'All publications'}</a>
         </div>
       </header>
+      ${topic ? renderResearchFigure(topic.id, language, { id: 'figure' }) : ''}
       ${publicationResearchNotesHtml(publication, language) ? `<section class="research-section" aria-labelledby="publication-findings-title"><div class="research-section-head"><h2 id="publication-findings-title">${isZh ? '方法、结果与局限' : 'Method, results, and limitations'}</h2></div>${publicationResearchNotesHtml(publication, language)}</section>` : ''}
       <section class="research-section" aria-labelledby="publication-record-title">
         <div class="research-section-head"><h2 id="publication-record-title">${isZh ? '书目信息' : 'Bibliographic record'}</h2><span>${escapeHtml(publication.year)}</span></div>
@@ -3964,8 +3741,8 @@ async function renderPublicationDetail(publication, language) {
         </dl>
       </section>
       ${topic ? `<section class="research-section" aria-labelledby="publication-topic-title">
-        <div class="research-section-head"><h2 id="publication-topic-title">${isZh ? '研究方向' : 'Research area'}</h2><span>${escapeHtml(topic.id)}</span></div>
-        <p><a class="publication-topic-link" href="${topicUrl}">${escapeHtml(localized(topic.title, language))}</a> &middot; ${escapeHtml(localized(topic.label, language))}</p>
+        <div class="research-section-head"><h2 id="publication-topic-title">${isZh ? '研究方向' : 'Research area'}</h2></div>
+        <p><a class="publication-topic-link" href="${topicUrl}">${escapeHtml(localized(topic.title, language))}</a></p>
       </section>` : ''}
       ${publication.code_url ? `<section class="research-section" aria-labelledby="publication-code-title">
         <div class="research-section-head"><h2 id="publication-code-title">${isZh ? '官方实现' : 'Official implementation'}</h2><span>GitHub</span></div>
@@ -4090,7 +3867,7 @@ async function renderPublicationsMarkdown() {
     groups.get(status).push(`### ${publication.title}\n\n- Record: ${absoluteUrl(publicationRoute('en', publication))}\n- Authors: ${readableAuthors(publication)}\n- Citation: ${publicationCitationLine(publication)}\n- Status: ${status}${publication.open_access ? '; open access' : ''}${dates}\n- DOI: ${publication.link}\n- BibTeX: ${absoluteUrl(citationFilePath(publication, 'bib'))}\n- RIS: ${absoluteUrl(citationFilePath(publication, 'ris'))}${codeLines}\n- Research area: ${publicationArea(publication)}`);
   }
   const sections = [...groups].map(([status, records]) => `## ${status}\n\n${records.join('\n\n')}`);
-  const markdown = `# Publications\n\n${sections.join('\n\n')}\n\nOnly publications authored by Chenxu Wang (wcx12) are listed here. The interactive publication view on the homepage also links each entry to its DOI record.\n`;
+  const markdown = `# Publications\n\n${sections.join('\n\n')}\n\nOnly publications authored by Chenxu Wang (wcx12) are listed here. The [publication index](${absoluteUrl('publications/')}) provides the DOI and source code for each paper.\n`;
   await fs.writeFile(path.join(rootDir, 'publications.md'), markdown);
 }
 
@@ -4100,6 +3877,7 @@ async function renderResearchPages(posts) {
     const languagePosts = selectLanguagePosts(posts, language);
     await renderResearchIndex(languagePosts, language);
     await renderProjects(language);
+    await renderMajorIntel(language);
     for (const child of researchChildren) await renderResearchTopic(languagePosts, child, language);
     for (const publication of staticPublications) await renderPublicationDetail(publication, language);
     await renderPublications(language);
@@ -4223,6 +4001,7 @@ async function renderSitemap(posts) {
       lastmod: topicDates.get(child.id)
     })),
     { route: projectsRoute(language), lastmod: latestProjectDate },
+    { route: projectsRoute(language) + 'major-intel/', lastmod: dateOnly(localRepos.find(repo => repo.name === 'major-intel')?.updated_at) },
     { route: publicationsRoute(language), lastmod: latestPublicationDate },
     ...staticPublications.map((publication) => ({
       route: publicationRoute(language, publication),
@@ -4268,8 +4047,7 @@ async function main() {
     await clearGeneratedDirectories();
     await fs.mkdir(outputDir, { recursive: true });
     await copyAssets();
-    await stampHomepageAssets();
-    await renderChineseHomepage();
+    for (const language of ['en', 'zh']) await renderHome(posts, language);
 
     for (const post of posts) {
       await renderPost(post, posts, renderer);

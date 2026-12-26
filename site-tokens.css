@@ -14,26 +14,16 @@
   src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
 }
 
-:root {
-  color-scheme: dark;
-  --bg: #101416;
-  --panel: #181e21;
-  --text: #eef3f3;
-  --muted: #b4c1c7;
-  --cyan: #75dcc8;
-  --violet: #b4c4f3;
-  --pink: #f2b8bf;
-  --line: #607078;
-  --page-bg: var(--bg);
+/* Reading surfaces share a paper ground, an optical serif and a compact UI face. */
+@font-face{font-family:Newsreader;src:url("./assets/fonts/newsreader-latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+:root,:root[data-theme]{
+  color-scheme:light;
+  --paper:#fffefa;--ink:#192b32;--muted:#526569;--rule:#d1dcd9;
+  --accent:#076d63;--rust:#a6411d;
+  --sans:"Space Grotesk","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:Newsreader,Georgia,"Songti SC","Noto Serif CJK SC","SimSun",serif;
+  --font-reading:var(--serif);--font-ui:var(--sans);
   --hero-bg: transparent;
-  --card-bg: #1a2327;
-  --soft-bg: #202b30;
-  --field-bg: #121a1e;
-  --glow: rgba(117, 220, 200, 0.14);
-  --scroll-track: #202b30;
-  --scroll-thumb: #819aa2;
-  --font-ui: "Space Grotesk", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  --font-reading: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-code: "JetBrains Mono", Consolas, "Microsoft YaHei", monospace;
   --text-small: 0.875rem;
   --text-body: 1rem;
@@ -56,46 +46,13 @@
   --focus-ring: 3px solid var(--pink);
   --motion-fast: 120ms;
   --motion-standard: 200ms;
-  --motion-scene: 650ms;
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
-  --ease-spring: cubic-bezier(.2, 1.1, .4, 1);
-  --z-header: 50;
-  --z-overlay: 100;
-  /* Layout breakpoints: compact 40rem; reading rail 64rem. */
-  --breakpoint-compact: 40rem;
-  --breakpoint-wide: 64rem;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+  --z-header:50;--z-overlay:100;
+  --text:var(--ink);--cyan:var(--accent);--pink:var(--rust);--line:var(--rule);
+  --bg:var(--paper);--page-bg:var(--paper);--panel:var(--paper);--card-bg:var(--paper);
+  --field-bg:var(--paper);--soft-bg:color-mix(in srgb,var(--accent) 5%,var(--paper));
+  --violet:#445777;--scroll-thumb:#657975;--scroll-track:var(--paper);--glow:transparent;
+  --wrap:min(69rem,90%);
 }
-
-:root[data-theme="warm"] {
-  --bg: #191819;
-  --panel: #242225;
-  --text: #f5f0eb;
-  --muted: #ccc2bd;
-  --cyan: #f2ce9e;
-  --violet: #acd8c8;
-  --pink: #edb7c7;
-  --line: #80736e;
-  --card-bg: #29272a;
-  --soft-bg: #302c2c;
-  --field-bg: #211f22;
-  --glow: rgba(242, 206, 158, 0.14);
-  --scroll-track: #302c2c;
-  --scroll-thumb: #baa595;
-}
-
-:root[data-theme="mono"] {
-  --bg: #101010;
-  --panel: #1c1c1c;
-  --text: #f5f5f5;
-  --muted: #bdbdbd;
-  --cyan: #f5f5f5;
-  --violet: #d4d4d4;
-  --pink: #fff;
-  --line: #6b6b6b;
-  --card-bg: #222;
-  --soft-bg: #2b2b2b;
-  --field-bg: #171717;
-  --glow: rgba(255, 255, 255, 0.08);
-  --scroll-track: #282828;
-  --scroll-thumb: #aaa;
-}
+:root[data-theme="warm"]{--paper:#faf3e5;--ink:#352b20;--muted:#68583f;--rule:#d5c9b4;--accent:#785013;--rust:#97351c}
+:root[data-theme="mono"]{--paper:white;--ink:#181818;--muted:#525252;--rule:#cacaca;--accent:#232323;--rust:#515151;--violet:#444}

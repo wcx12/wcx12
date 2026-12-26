@@ -3,24 +3,25 @@ export const ORCID_ID = "0009-0005-6139-4327";
 export const localRepos = [
   {
     "name": "university-island",
-    "description": "University Island · 王晨旭的可驾驶大学记忆地图 | An interactive Three.js portfolio",
-    "descriptionZh": "从 GitHub 自动同步的公开仓库；详细说明请查看项目 README。",
+    "description": "University Island is a map of my years at Beijing Institute of Technology. Walk, cycle or drive between eight places I remember.",
+    "descriptionZh": "大学岛记下了我在北理工的四年。你可以步行、骑车或开车，走访记忆里的八个地点。",
     "language": "JavaScript",
     "stargazers_count": 0,
     "updated_at": "2026-11-28T10:22:20Z",
     "default_branch": "main",
     "html_url": "https://github.com/wcx12/university-island",
     "demo_url": "https://wcx12.github.io/university-island/",
+    "demo_url_zh": "https://wcx12.github.io/university-island/zh/index.html",
     "readme_url": "https://raw.githubusercontent.com/wcx12/university-island/main/README.md",
     "license_spdx": null,
-    "stage_key": "public_repository",
+    "stage_key": "deployed_website",
     "stage": {
-      "en": "Public repository",
-      "zh": "公开仓库"
+      "en": "Deployed website",
+      "zh": "已部署网站"
     },
     "evidence": {
-      "en": "Automatically synchronized public repository; maturity and research classification have not yet been curated.",
-      "zh": "自动同步的公开仓库；项目阶段与研究分类尚未人工整理。"
+      "en": "The bilingual Three.js map has a photo hunt in the research studio and a reading list at the library. A text route is available without 3D.",
+      "zh": "在中英双语的 Three.js 地图上，到研究工作室看图找地点，或去图书馆抽一张荐读卡。也可以沿文字路线游览。"
     },
     "interests": []
   },

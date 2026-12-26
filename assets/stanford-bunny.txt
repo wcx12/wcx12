@@ -1,0 +1,12 @@
+Stanford Bunny
+Source: Stanford Computer Graphics Laboratory, Stanford 3D Scanning Repository
+https://graphics.stanford.edu/data/3Dscanrep/
+https://graphics.stanford.edu/pub/3Dscanrep/bunny.tar.gz
+
+The repository permits free redistribution and use for noncommercial purposes
+with credit. See the repository for the full terms and commercial-use contact.
+
+bunny.bin stores positions and normals for a subsample of the reconstructed
+bun_zipper.ply mesh. It is generated with scripts/sample-bunny.mjs.
+bunny-still.webp shows the initial state of the same alignment illustration.
+Both point sets depict the same surface in two poses.

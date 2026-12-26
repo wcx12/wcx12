@@ -73,10 +73,24 @@ test('verified publication records preserve scholarly identities and published s
 test('README describes the canonical study period without claiming current enrollment or graduation', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const period = profileData.education.period.en.replace('\u2013', ' to ');
-  assert.ok(readme.includes(`alt="Study period: ${period}"`));
-  assert.ok(readme.includes(`BIT (${period})`));
-  assert.ok(readme.includes(`I studied at **${profileData.education.institution.en}** from **${period}**.`));
+  assert.ok(readme.includes(`I studied ${profileData.education.major.en.toLowerCase()} at **${profileData.education.institution.en}** from **${period}**.`));
   assert.doesNotMatch(readme, /BIT Student|I am studying|Expected graduation|badge\/Graduation-/);
+});
+
+test('README links directly to bilingual pages and identifies first-author work', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const homepage = 'https://wcx12.github.io/wcx12/';
+  for (const route of ['', 'zh/', 'publications/', 'resume/', 'zh/resume/', 'projects/major-intel/', 'blog/']) {
+    assert.ok(readme.includes(`](${homepage}${route})`), `missing direct link to ${route || 'home'}`);
+  }
+  const papers = readme.split('## First-author papers')[1]?.split('## ')[0];
+  assert.ok(papers);
+  for (const paper of [tfVpr, synergistic]) {
+    assert.equal(paper.authors.split(';')[0], profileData.name);
+    assert.ok(papers.includes(`[${paper.title}](${homepage}publications/${paper.slug}/)`));
+    assert.ok(papers.includes(`[DOI](${paper.link})`));
+    assert.ok(papers.includes(`[Code](${paper.code_url})`));
+  }
 });
 
 test('README records the published issue without inventing an online publication date', async () => {

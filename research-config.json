@@ -15,8 +15,8 @@
         {
           "id": "point-cloud-registration",
           "title": {
-            "en": "Registration",
-            "zh": "配准"
+            "en": "Point cloud registration",
+            "zh": "点云配准"
           },
           "label": {
             "en": "alignment",
@@ -25,8 +25,8 @@
           "animation": "point-cloud",
           "indexable": true,
           "description": {
-            "en": "Robust point set registration under noisy, partial, and imperfect observations.",
-            "zh": "研究噪声、缺失与不完美观测条件下的稳健点集配准。"
+            "en": "When two scans overlap only in part, which points can we trust to align them?",
+            "zh": "两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？"
           }
         }
       ]
@@ -45,8 +45,8 @@
         {
           "id": "vpr",
           "title": {
-            "en": "VPR",
-            "zh": "VPR"
+            "en": "Visual place recognition",
+            "zh": "视觉地点识别"
           },
           "label": {
             "en": "Visual Place Recognition",
@@ -54,14 +54,14 @@
           },
           "animation": "vpr",
           "description": {
-            "en": "Visual place recognition, retrieval, and localization-oriented benchmark work.",
-            "zh": "围绕视觉地点识别、检索与定位基准展开的研究。"
+            "en": "Can we find a street in a photo archive when the camera angle or the season changes?",
+            "zh": "换个拍摄角度或季节，还能从图库中找出同一条街吗？"
           }
         },
         {
           "id": "medical-image-analysis",
           "title": {
-            "en": "Medical Image Analysis",
+            "en": "Medical image analysis",
             "zh": "医学影像分析"
           },
           "label": {
@@ -70,8 +70,8 @@
           },
           "animation": "medical-image",
           "description": {
-            "en": "Medical image classification, active learning, and sample-efficient visual model training.",
-            "zh": "围绕医学影像分类、主动学习与样本高效视觉模型训练展开的研究。"
+            "en": "How can a classifier learn from medical images when only a few have expert labels?",
+            "zh": "只有少量影像经过专家标注，怎样训练分类模型？"
           }
         }
       ]
@@ -90,8 +90,8 @@
         {
           "id": "agent",
           "title": {
-            "en": "Agent",
-            "zh": "Agent"
+            "en": "Retrieval agents",
+            "zh": "检索智能体"
           },
           "label": {
             "en": "Agentic Systems",
@@ -100,19 +100,25 @@
           "animation": "agent",
           "indexable": true,
           "description": {
-            "en": "Agentic workflows with planning, tool use, retrieval, and evaluation loops.",
-            "zh": "关注规划、工具调用、检索与评测闭环的大模型智能体工作流。"
+            "en": "When a query lacks context, should the system search or ask a follow-up question?",
+            "zh": "检索条件不全时，系统该直接查询，还是先追问一句？"
           }
         },
         {
           "id": "generative-retrieval",
-          "title": { "en": "Generative Retrieval", "zh": "生成式检索" },
-          "label": { "en": "recommendation & Semantic IDs", "zh": "推荐与语义 ID" },
+          "title": {
+            "en": "Generative retrieval",
+            "zh": "生成式检索"
+          },
+          "label": {
+            "en": "recommendation & Semantic IDs",
+            "zh": "推荐与语义 ID"
+          },
           "animation": "none",
           "indexable": true,
           "description": {
-            "en": "Reading notes on generative recommendation, semantic item identifiers, and residual quantization.",
-            "zh": "围绕生成式推荐、物品语义标识与残差量化的阅读笔记与探索。"
+            "en": "How does a recommender generate an item identifier, and why do some codes go unused?",
+            "zh": "推荐系统如何生成物品的语义 ID？为什么有些编码从未被用到？"
           }
         }
       ]
@@ -131,7 +137,7 @@
         {
           "id": "ai4edu",
           "title": {
-            "en": "Learning Tools",
+            "en": "Learning tools",
             "zh": "学习工具"
           },
           "label": {
@@ -140,8 +146,8 @@
           },
           "animation": "education",
           "description": {
-            "en": "Educational software, interactive mathematics visualizations, teaching resources, and exploratory AI-supported learning workflows.",
-            "zh": "围绕教育软件、交互式数学可视化、教学资源与探索中的 AI 辅助学习工作流。"
+            "en": "How can students test a geometric idea by moving a point or changing the viewing angle?",
+            "zh": "移动一个点，或换个角度观察，能帮学生验证哪些几何猜想？"
           }
         }
       ]
@@ -152,10 +158,16 @@
       "point-cloud-registration"
     ],
     "wcx12": [],
-    "hlpp-crossword": ["ai4edu"],
+    "hlpp-crossword": [
+      "ai4edu"
+    ],
     "codex-pet-battle": [],
-    "shuxuepeiyou": ["ai4edu"],
-    "tetrahedron-visualizer": ["ai4edu"],
+    "shuxuepeiyou": [
+      "ai4edu"
+    ],
+    "tetrahedron-visualizer": [
+      "ai4edu"
+    ],
     "BIT-The-mathematical-foundation-of-big-Data": [],
     "major-intel": [
       "agent"

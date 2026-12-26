@@ -32,6 +32,8 @@ test('every generated surface loads the same navigation stylesheet after page st
   const files = ['index.html', 'zh/index.html', 'research/index.html', 'projects/index.html', 'publications/index.html', 'resume/index.html',
     'zh/research/index.html', 'zh/projects/index.html', 'zh/publications/index.html', 'zh/resume/index.html',
     'blog/index.html', 'blog/archive/index.html', 'blog/drafts/index.html',
+    'projects/major-intel/index.html', 'zh/projects/major-intel/index.html',
+    'research/point-cloud-registration/index.html', 'zh/research/vpr/index.html',
     ...sourcePosts.map((post) => `blog/posts/${post.slug}/index.html`)];
   for (const file of files) {
     const html = await read(file);
@@ -48,32 +50,46 @@ test('every generated surface loads the same navigation stylesheet after page st
   }
 });
 
-test('homepage commands remain available outside the global navigation', async () => {
-  const html = await read('index.html');
-  assert.equal((html.match(/id="openCommand"/g) || []).length, 1);
-  assert.match(html, /<nav class="command-row"[\s\S]*?id="openCommand"[\s\S]*?<\/nav>/);
-});
-
-test('both navigation controllers use the same responsive breakpoint and close on focus departure', async () => {
-  for (const file of ['script.js', 'blog-src/assets/blog.js']) {
-    const source = await read(file);
-    assert.match(source, /matchMedia\('\(min-width: 1024px\)'\)/);
-    assert.match(source, /addEventListener\('focusout'/);
+test('the shared navigation is usable on both the homepage and content pages, without a second command menu', async () => {
+  for (const file of ['index.html', 'zh/index.html', 'projects/index.html', 'zh/research/index.html']) {
+    const html = await read(file);
+    assert.match(html, /<script\b[^>]*src="[^"]*blog\/assets\/blog\.js\?v=[a-f0-9]{12}"/);
+    assert.match(html, /id="blogLangLink"/);
+    assert.match(html, /<select\b[^>]*id="blogThemeSelect"[^>]*aria-label="[^"]+"/);
+    assert.match(html, /<nav\b[^>]*aria-label="(?:Primary navigation|主导航)"/);
+    assert.doesNotMatch(html, /openCommand|utilityMenuPanel|command-row|role="combobox"/);
   }
-  const css = await read('site-nav.css');
-  assert.match(css, /max-width: 1023px/);
-  assert.match(css, /scrollbar-gutter: stable/);
-  assert.match(css, /flex-direction: row/);
-  assert.match(css, /flex-wrap: nowrap/);
-  assert.match(css, /grid-template-columns: repeat\(5, 114px\) 156px 64px/);
-  assert.match(css, /\[hidden\].*display: none !important/);
 });
 
-test('interactive view activation updates the corresponding global navigation item', async () => {
-  const source = await read('script.js');
-  const activation = source.slice(source.indexOf('function activateView('), source.indexOf('function activateView(') + 1000);
-  assert.match(activation, /site-nav-link\[data-site-section\]/);
-  assert.match(activation, /link\.dataset\.siteSection === resolvedViewId/);
-  assert.match(activation, /setAttribute\('aria-current', 'location'\)/);
-  assert.match(activation, /removeAttribute\('aria-current'\)/);
+test('the common menu follows the responsive breakpoint and closes on focus departure, Escape or outside click', async () => {
+  const source = await read('blog-src/assets/blog.js');
+  assert.match(source, /matchMedia\('\(min-width: 1024px\)'\)/);
+  assert.match(source, /addEventListener\('focusout'/);
+  assert.match(source, /addEventListener\('pointerdown'/);
+  assert.match(source, /event\.key !== 'Escape'[\s\S]*?setBlogMenuOpen\(false\);[\s\S]*?blogMenuToggle\?\.focus\(\)/);
+  const css = await read('site-nav.css');
+  assert.match(css, /max-width:\s*1023px/);
+  assert.match(css, /scrollbar-gutter:\s*stable/);
+  assert.match(css, /\.site-menu-toggle\s*\{[^}]*min-height:\s*44px/);
+  assert.match(css, /\.site-navigation\s*\{[^}]*max-height:\s*calc\([^)]*100dvh[^)]*\)[^}]*overflow:\s*auto/);
+  assert.match(css, /\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/);
+});
+
+test('current navigation identifies the document or parent section irrespective of the active illustration', async () => {
+  for (const prefix of ['', 'zh/']) {
+    for (const [route, section, current] of [
+      ['', null, null],
+      ['projects/', 'projects', 'page'],
+      ['projects/major-intel/', 'projects', 'location'],
+      ['research/', 'research', 'page'],
+      ['research/vpr/', 'research', 'location'],
+      ['publications/tf-vpr/', 'publications', 'location'],
+      ['resume/', 'profile', 'page']
+    ]) {
+      const html = await read(prefix + route + 'index.html');
+      const header = html.match(/<header class="[^"]*site-header">([\s\S]*?)<\/header>/)[1];
+      const active = [...header.matchAll(/<a\b[^>]*data-site-section="([^"]+)"[^>]*aria-current="([^"]+)"/g)].map(match => match.slice(1));
+      assert.deepEqual(active, section ? [[section, current]] : [], prefix + route);
+    }
+  }
 });

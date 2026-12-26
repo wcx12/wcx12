@@ -3,25 +3,20 @@ import { readFile } from 'node:fs/promises';
 import { profileData } from '../../profile-data.js';
 
 const article = 'blog/posts/tiger-generative-retrieval-reading/';
-async function openResearchLab(page) {
-  const lab = page.locator('#researchLab');
-  if (await lab.getAttribute('open') === null) await lab.locator(':scope > summary').click();
-}
 async function home(page) {
   await page.goto('./');
-  await openResearchLab(page);
-  await expect(page.locator('#openCommand')).toBeVisible();
+  await expect(page.locator('main h1')).toContainText('Chenxu Wang');
 }
 async function menu(page) {
   const toggle = page.locator('.site-menu-toggle');
-  if (await toggle.isVisible() && !(await page.locator('.site-menu').getAttribute('open'))) await toggle.click();
+  if (await toggle.isVisible() && await page.locator('.site-menu').getAttribute('open') === null) await toggle.click();
 }
 test('paper, code, language context, contact and browser back', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await home(page);
-  await expect(page.locator('.hero-actions a[href^="mailto:"]')).toHaveAttribute('href', /c2675668@gmail.com/);
-  await page.locator('.selected-work a[href*="publications/tf-vpr"]').click();
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /c2675668@gmail.com/);
+  await page.locator('main a[href*="publications/tf-vpr"]').first().click();
   await expect(page.locator('h1')).toContainText('TF-VPR');
   await expect(page.locator('.blog-hero-actions a').filter({ hasText: 'Official code' })).toHaveAttribute('href', 'https://github.com/ddfs430/TF-VPR');
   await page.locator('#blogLangLink').click();
@@ -41,7 +36,7 @@ test('mobile navigation, persistent theme and page reflow', async ({ page }) => 
   await page.setViewportSize({ width: 390, height: 844 });
   await home(page);
   await menu(page);
-  await page.locator('#themeSelect').selectOption('mono');
+  await page.locator('#blogThemeSelect').selectOption('mono');
   await page.locator('.site-navigation a[data-site-section="research"]').click();
   await expect(page.locator('h1')).toHaveText('Research');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'mono');
@@ -58,75 +53,60 @@ test('mobile navigation, persistent theme and page reflow', async ({ page }) => 
   }
 });
 
-test('command input preserves IME and keyboard selection remains visible', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 650 });
-  await home(page);
-  await page.locator('#openCommand').click();
-  const input = page.locator('#commandInput');
-  await expect(input).toBeFocused();
-  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true, keyCode: 229 });
-  await expect(page.locator('#commandPalette')).toHaveAttribute('aria-hidden', 'false');
-  await expect(input).toBeFocused();
-  const before = await page.evaluate(() => scrollY);
-  for (let index = 0; index < 11; index++) await input.press('ArrowDown');
-  const visible = await page.evaluate(() => {
-    const input = document.getElementById('commandInput');
-    const option = document.getElementById(input.getAttribute('aria-activedescendant'));
-    const row = option.getBoundingClientRect();
-    const list = document.getElementById('commandList').getBoundingClientRect();
-    return row.top >= list.top - 1 && row.bottom <= list.bottom + 1;
-  });
-  expect(visible).toBe(true);
-  expect(await page.evaluate(() => scrollY)).toBe(before);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#openCommand')).toBeFocused();
-  await expect(page.locator('main')).not.toHaveAttribute('inert');
-  await page.locator('#openCommand').click();
-  await input.fill('publications');
-  await input.press('Enter');
-  await expect(page.locator('#commandPalette')).toHaveAttribute('aria-hidden', 'true');
-  await expect(page.locator('#publications')).toBeVisible();
-  for (const [route, queries] of [['./', [['Blog', 'writing'], ['Resume', 'profile']]], ['zh/', [['博客', 'writing'], ['履历', 'profile'], ['论文', 'publications']]]]) {
-    await page.goto(route);
-    await openResearchLab(page);
-    for (const [query, view] of queries) {
-      await page.locator('#openCommand').click();
-      await input.fill(query);
-      await input.press('Enter');
-      await expect(page.locator(`#${view}`)).toBeVisible();
-    }
+test('mobile navigation is keyboard operable in both languages and closes without trapping focus', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 650 });
+  for (const prefix of ['', 'zh/']) {
+    await page.goto(prefix || './');
+    const toggle = page.locator('.site-menu-toggle');
+    await expect(page.locator('.site-menu')).not.toHaveAttribute('open', '');
+    await toggle.press('Enter');
+    await expect(page.locator('.site-navigation')).toBeVisible();
+    await expect(page.locator('#blogLangLink')).toBeInViewport({ ratio: 0.99 });
+    await page.locator('#blogLangLink').press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('.site-navigation')).toBeHidden();
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+    await toggle.press('Space');
+    const publications = page.locator('[data-site-section="publications"]');
+    await publications.press('Enter');
+    await expect(page.locator('[data-site-section="publications"]')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('main')).toContainText('TF-VPR');
   }
 });
 
-for (const dependency of ['script.js', 'site-data.js', 'homepage-i18n.js', 'scripts/portfolio-ranking.js', 'scripts/research-config-schema.js']) {
-  test(`failed ${dependency} keeps static paths and recovery available`, async ({ page }) => {
-    await page.route(`**/wcx12/${dependency}?*`, route => route.abort());
-    await page.goto('zh/');
-    await openResearchLab(page);
-    await expect(page.locator('.enhancement-error')).toBeVisible();
-    await expect(page.locator('#openCommand')).not.toBeVisible();
-    await page.locator('.enhancement-fallback a[href*="publications"]').click();
-    await expect(page).toHaveURL(/zh\/publications\/$/);
-    await expect(page.locator('main')).toContainText('TF-VPR');
+test('failed client scripts still leave static destinations, contact and article content', async ({ page }) => {
+  const failed = [];
+  await page.route('**/*', route => {
+    if (route.request().resourceType() !== 'script') return route.continue();
+    failed.push(route.request().url());
+    return route.abort();
   });
-}
+  await page.goto('zh/');
+  expect(failed.length).toBeGreaterThan(0);
+  await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  await page.locator('main a[href*="publications/tf-vpr"]').first().click();
+  await expect(page).toHaveURL(/zh\/publications\/tf-vpr\/$/);
+  await expect(page.locator('main')).toContainText('TF-VPR');
+  await expect(page.locator('main a[href^="https://doi.org/"]').first()).toBeVisible();
+});
 
-test('blocked local storage and missing optional APIs do not lose publications', async ({ page }) => {
+test('blocked local storage and unavailable external APIs do not lose publications', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
   });
-  await page.route('https://pub.orcid.org/**', route => route.fulfill({ status: 429, body: 'limited' }));
+  await page.route('https://**/*', route => route.abort());
   await home(page);
-  await page.locator('.command-row [data-view="publications"]').click();
-  await expect(page.locator('#pubList')).toContainText('TF-VPR');
-  await expect(page.locator('#pubList')).toContainText('Synergistic learning');
-  await expect(page.locator('#pubList')).toContainText('Published');
-  await expect(page.locator('#pubList')).not.toContainText('Issue scheduled');
-  await expect(page.locator('#pubList')).not.toContainText('In press');
-  await page.locator('.pub-detail').first().click();
-  await expect(page.getByRole('dialog').filter({ hasText: 'TF-VPR' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.pub-detail').first()).toBeFocused();
+  await page.locator('.site-navigation [data-site-section="publications"]').click();
+  const papers = page.locator('main');
+  await expect(papers).toContainText('TF-VPR');
+  await expect(papers).toContainText('Synergistic learning');
+  await expect(papers).toContainText('Published');
+  await expect(papers).not.toContainText(/Issue scheduled|In press/);
+  const target = papers.locator('a[href*="tf-vpr/"]').first();
+  await target.press('Enter');
+  await expect(page.locator('h1')).toContainText('TF-VPR');
+  await page.goBack();
+  await expect(target).toBeInViewport();
 });
 
 test('published medical paper stays consistent across languages, profile and citation downloads', async ({ page }, testInfo) => {
@@ -184,7 +164,9 @@ test('article terms, disclosures, keyboard scrolling, deep links and return', as
   await page.goto(`${article}#fig-tiger-semantic-id-flow`);
   await page.reload();
   await expect(page.locator('#fig-tiger-semantic-id-flow')).toBeInViewport();
-  await page.locator('.site-header .brand, .site-header .blog-brand').click();
+  // The new header scrolls with the document. Clicking an off-screen brand would
+  // first scroll away from this deep link and intentionally save a different offset.
+  await page.goto('./');
   await page.goBack();
   await expect(page).toHaveURL(/#fig-tiger-semantic-id-flow$/);
   await expect(page.locator('#fig-tiger-semantic-id-flow')).toBeInViewport();
@@ -208,8 +190,8 @@ test('no JavaScript keeps papers, writing, contact and wide tables usable', asyn
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   const page = await context.newPage();
   await page.goto(baseURL);
-  await expect(page.locator('.hero-actions a[href^="mailto:"]')).toBeVisible();
-  await page.locator('.selected-work a[href*="tf-vpr"]').click();
+  await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
+  await page.locator('main a[href*="tf-vpr"]').first().click();
   await expect(page.locator('h1')).toContainText('TF-VPR');
   await page.goto(new URL(article, baseURL).href);
   const table = page.locator('.blog-content > table').filter({ hasText: 'P5' }).first();
@@ -225,9 +207,9 @@ test('public profile retains education and location without an employment sectio
   for (const language of ['en', 'zh']) {
     const prefix = language === 'zh' ? 'zh/' : '';
     await page.goto(prefix || './');
-    await expect(page.locator('#typeTarget')).toHaveText(profileData.location[language]);
-    await expect(page.locator('[data-i18n="hero_affiliation"]')).toHaveText(profileData.education.institution[language]);
-    await expect(page.locator('[data-i18n="timeline_2026"]')).toHaveCount(0);
+    await expect(page.locator('main')).toContainText(profileData.location[language]);
+    await expect(page.locator('main')).toContainText(profileData.education.institution[language]);
+    await expect(page.locator('[data-profile-kind="experience"]')).toHaveCount(0);
     await page.goto(`${prefix}resume/`);
     await expect(page.locator('.profile-identity')).toContainText(profileData.location[language]);
     await expect(page.locator('[data-profile-kind="education"]')).toContainText(profileData.education.major[language]);
@@ -277,48 +259,21 @@ test('resume printing retains identity and hides navigation; unknown route recov
   await expect(page.locator('h1')).toContainText('Chenxu Wang');
 });
 
-test('repository search, README rendering, failure and dialog focus', async ({ page }) => {
-  await page.route('https://raw.githubusercontent.com/**', route => route.fulfill({
-    contentType: 'text/plain', body: '# Synthetic README\n\n**Rendered content**\n\n[Unsafe](javascript:alert(1))'
-  }));
-  await home(page);
-  await page.locator('.command-row [data-view="projects"]').click();
-  await page.locator('#repoSearch').fill('no-such-project-12345');
-  await expect(page.locator('#repoGrid .repo-card')).toHaveCount(0);
-  await expect(page.locator('#repoGrid')).not.toBeEmpty();
-  await page.locator('#repoSearch').fill('major-intel');
-  await expect(page.locator('#repoMapRetry')).not.toBeVisible();
-  const trigger = page.locator('.repo-detail[data-repo="major-intel"]');
-  await trigger.click();
-  await expect(page.locator('#readmeDrawerBody').getByRole('heading', { name: 'Synthetic README' })).toBeVisible();
-  await expect(page.locator('#readmeDrawerBody strong').filter({ hasText: 'Rendered content' })).toBeVisible();
-  await expect(page.locator('#readmeDrawerBody a[href^="javascript:"]')).toHaveCount(0);
-  await page.keyboard.press('Escape');
-  await expect(trigger).toBeFocused();
-  await page.unroute('https://raw.githubusercontent.com/**');
-  await page.route('https://raw.githubusercontent.com/**', route => route.fulfill({ status: 503, body: 'Unavailable' }));
-  await trigger.click();
-  await expect(page.locator('#readmeDrawerBody')).toContainText(/unavailable|unable|could not/i);
-  await expect(page.locator('#readmeDrawerLink')).toHaveAttribute('href', 'https://github.com/wcx12/major-intel');
-  await page.keyboard.press('Escape');
-});
-
-test('registration retains its visible outcome and nonblank canvas under reduced motion', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await home(page);
-  await page.locator('.command-row [data-view="research"]').click();
-  const canvas = page.locator('#interestCanvas');
-  await expect(page.locator('#interestDemoAction')).toBeEnabled();
-  await canvas.scrollIntoViewIfNeeded();
-  await expect.poll(() => canvas.evaluate(node => {
-    const pixels = node.getContext('2d').getImageData(0, 0, node.width, node.height).data;
-    return new Set(new Uint32Array(pixels.buffer)).size;
-  })).toBeGreaterThan(20);
-  await page.locator('#interestDemoAction').click();
-  await expect(page.locator('#interestCanvasStatus')).toContainText('complete');
-  await page.locator('#interestDemoReset').click();
-  await expect(page.locator('#interestCanvasStatus')).not.toContainText('complete');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+test('public project descriptions and README links do not depend on fetching GitHub content', async ({ page }) => {
+  const requests = [];
+  await page.route('https://**/*', route => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('projects/');
+  const project = page.locator('#project-major-intel');
+  await expect(project).toContainText('SQL');
+  await expect(project.locator('a[href="https://github.com/wcx12/major-intel#readme"]')).toBeVisible();
+  await project.locator('a[href*="major-intel/"]').first().click();
+  await expect(page.locator('main h1')).toContainText(/major-intel/i);
+  await expect(page.locator('main a[href="https://github.com/wcx12/major-intel"]:visible').first()).toBeVisible();
+  await expect(page.locator('main a[href^="javascript:"]')).toHaveCount(0);
+  expect(requests).toEqual([]);
 });
 
 test('copy code provides clipboard content and confirmation', async ({ page, context, browserName }) => {

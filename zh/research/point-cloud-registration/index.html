@@ -5,21 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'" />
-  <title>配准研究 | Chenxu Wang (wcx12)</title>
-  <meta name="description" content="研究噪声、缺失与不完美观测条件下的稳健点集配准。" />
+  <title>点云配准研究 | Chenxu Wang (wcx12)</title>
+  <meta name="description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
   <meta name="author" content="Chenxu Wang" />
   <meta name="robots" content="index,follow,max-image-preview:large" />
-  <meta name="theme-color" content="#101416" />
-  <meta name="color-scheme" content="dark" />
-  <style>@view-transition { navigation: auto; }</style>
+  <meta name="theme-color" content="#fffefa" />
+  <meta name="color-scheme" content="light" />
   <link rel="canonical" href="https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/" />
 
   <link rel="alternate" hreflang="en" href="https://wcx12.github.io/wcx12/research/point-cloud-registration/" />
   <link rel="alternate" hreflang="zh-CN" href="https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/" />
   <link rel="alternate" hreflang="x-default" href="https://wcx12.github.io/wcx12/research/point-cloud-registration/" />
   <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
-  <meta property="og:title" content="配准研究 | Chenxu Wang (wcx12)" />
-  <meta property="og:description" content="研究噪声、缺失与不完美观测条件下的稳健点集配准。" />
+  <meta property="og:title" content="点云配准研究 | Chenxu Wang (wcx12)" />
+  <meta property="og:description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/" />
   <meta property="og:site_name" content="Chenxu Wang 研究主页" />
@@ -31,24 +30,28 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="wcx12 研究方向与公开成果索引页面" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="配准研究 | Chenxu Wang (wcx12)" />
-  <meta name="twitter:description" content="研究噪声、缺失与不完美观测条件下的稳健点集配准。" />
+  <meta name="twitter:title" content="点云配准研究 | Chenxu Wang (wcx12)" />
+  <meta name="twitter:description" content="两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？" />
   <meta name="twitter:image" content="https://wcx12.github.io/wcx12/assets/og-research-zh.png" />
   <meta name="twitter:image:alt" content="wcx12 研究方向与公开成果索引页面" />
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
-  <link rel="preload" href="../../../assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=e5545efdfe38"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=e5545efdfe38" />
-  <link rel="stylesheet" href="../../../content.css?v=e5545efdfe38" />
-  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=e5545efdfe38" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=e5545efdfe38" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=e5545efdfe38" />
+  <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script src="../../../theme-init.js?v=cbcd2d125ff3"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../content.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../blog/assets/blog.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=cbcd2d125ff3" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=cbcd2d125ff3" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#page","name":"点云配准","description":"两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？","url":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/","inLanguage":"zh-CN","about":{"@type":"DefinedTerm","termCode":"point-cloud-registration","name":"点云配准","description":"两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？"},"mainEntity":{"@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-research-zh.png","width":1200,"height":630,"caption":"wcx12 研究方向与公开成果索引页面"}},{"@type":"ItemList","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence","numberOfItems":1,"itemListElement":[{"@type":"SoftwareSourceCode","@id":"https://github.com/wcx12/FusionTrack#software","name":"FusionTrack","description":"面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。","url":"https://github.com/wcx12/FusionTrack","codeRepository":"https://github.com/wcx12/FusionTrack","sameAs":"https://wcx12.github.io/FusionTrack/","programmingLanguage":"Python","creativeWorkStatus":"研究仓库","dateModified":"2026-06-02T16:16:58Z","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}}]}]}</script>
 
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=cbcd2d125ff3" />
+
+
+  <link rel="stylesheet" href="../../../assets/figures.css?v=cbcd2d125ff3" />
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#page","name":"配准","description":"研究噪声、缺失与不完美观测条件下的稳健点集配准。","url":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/","inLanguage":"zh-CN","about":{"@type":"DefinedTerm","termCode":"point-cloud-registration","name":"配准","description":"研究噪声、缺失与不完美观测条件下的稳健点集配准。"},"mainEntity":{"@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-research-zh.png","width":1200,"height":630,"caption":"wcx12 研究方向与公开成果索引页面"}},{"@type":"ItemList","@id":"https://wcx12.github.io/wcx12/zh/research/point-cloud-registration/#evidence","numberOfItems":1,"itemListElement":[{"@type":"SoftwareSourceCode","@id":"https://github.com/wcx12/FusionTrack#software","name":"FusionTrack","description":"面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。","url":"https://github.com/wcx12/FusionTrack","codeRepository":"https://github.com/wcx12/FusionTrack","sameAs":"https://wcx12.github.io/FusionTrack/","programmingLanguage":"Python","creativeWorkStatus":"研究仓库","dateModified":"2026-06-02T16:16:58Z","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"}}]}]}</script>
 </head>
-<body class="blog-body">
+<body class="blog-body editorial-content">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
   <div id="blogProgress" class="blog-progress" aria-hidden="true"></div>
   <header class="blog-topbar site-header">
@@ -69,22 +72,46 @@
   <main id="main-content" class="blog-shell">
 <header class="research-header" data-topic-tier="evidence">
       <p class="blog-kicker">对齐</p>
-      <h1>配准</h1>
-      <p>研究噪声、缺失与不完美观测条件下的稳健点集配准。</p>
+      <h1>点云配准</h1>
+      <p>两次扫描只有部分重叠时，哪些点能帮我们把它们对齐？</p>
       <div class="blog-hero-actions">
         <a class="btn btn-outline" href="../">全部研究方向</a>
-        
-        <a class="btn btn-outline research-demo-link" href="../../#research/point-cloud-registration/demo">打开概念演示</a>
+
       </div>
     </header>
+    <figure class="ref-figure" id="figure" data-research-figure="point-cloud-registration" lang="zh-CN">
+
+    <figcaption>旋转会让两组点偏离多远？</figcaption>
+    <p class="rf-lead">同一轮廓的第二次观测缺失了一部分点。离旋转中心越远，实心点与对应空心点之间的距离就越大。</p>
+    <div class="rf-legend">
+      <span class="rf-key-ref">参考轮廓</span>
+      <span class="rf-key-scan">部分观测</span>
+    </div>
+    <svg class="rf-cloud" viewBox="-100 -62 200 124" aria-hidden="true">
+      <g class="rf-guide"><line data-residual x1="-88" y1="-10" x2="-80.603" y2="-36.704"/><line data-residual x1="-84" y1="-20" x2="-73.708" y2="-44.979"/><line data-residual x1="-73" y1="-23" x2="-62.320" y2="-44.433"/><line data-residual x1="-62" y1="-24" x2="-51.549" y2="-41.984"/><line data-residual x1="-50" y1="-23" x2="-40.445" y2="-37.325"/><line data-residual x1="-39" y1="-23" x2="-29.984" y2="-33.926"/><line data-residual x1="25" y1="-30" x2="33.047" y2="-20.806"/><line data-residual x1="33" y1="-21" x2="37.874" y2="-9.775"/><line data-residual x1="45" y1="-18" x2="48.360" y2="-3.213"/><line data-residual x1="57" y1="-18" x2="59.773" y2="0.495"/><line data-residual x1="68" y1="-21" x2="71.161" y2="1.041"/><line data-residual x1="79" y1="-17" x2="80.387" y2="8.244"/><line data-residual x1="87" y1="-9" x2="85.523" y2="18.325"/><line data-residual x1="87" y1="3" x2="81.815" y2="29.738"/><line data-residual x1="81" y1="13" x2="73.018" y2="37.394"/><line data-residual x1="69" y1="15" x2="60.988" y2="35.588"/><line data-residual x1="28" y1="33" x2="16.432" y2="40.037"/><line data-residual x1="17" y1="34" x2="5.661" y2="37.589"/><line data-residual x1="5" y1="31" x2="-4.824" y2="31.028"/><line data-residual x1="-3" y1="23" x2="-9.961" y2="20.947"/><line data-residual x1="-15" y1="21" x2="-20.755" y2="15.337"/><line data-residual x1="-26" y1="22" x2="-31.526" y2="12.889"/><line data-residual x1="-38" y1="23" x2="-43.248" y2="10.132"/><line data-residual x1="-48" y1="28" x2="-54.303" y2="11.797"/><line data-residual x1="-59" y1="30" x2="-65.383" y2="10.300"/><line data-residual x1="-70" y1="27" x2="-74.917" y2="4.047"/><line data-residual x1="-79" y1="20" x2="-81.314" y2="-5.391"/><line data-residual x1="-83" y1="10" x2="-82.028" y2="-16.138"/></g>
+      <g class="rf-anchors"><circle cx="-88" cy="-10" r="3.1"/><circle cx="-84" cy="-20" r="3.1"/><circle cx="-73" cy="-23" r="3.1"/><circle cx="-62" cy="-24" r="3.1"/><circle cx="-50" cy="-23" r="3.1"/><circle cx="-39" cy="-23" r="3.1"/><circle cx="-27" cy="-21" r="3.1"/><circle cx="-17" cy="-27" r="3.1"/><circle cx="-9" cy="-35" r="3.1"/><circle cx="3" cy="-36" r="3.1"/><circle cx="15" cy="-36" r="3.1"/><circle cx="25" cy="-30" r="3.1"/><circle cx="33" cy="-21" r="3.1"/><circle cx="45" cy="-18" r="3.1"/><circle cx="57" cy="-18" r="3.1"/><circle cx="68" cy="-21" r="3.1"/><circle cx="79" cy="-17" r="3.1"/><circle cx="87" cy="-9" r="3.1"/><circle cx="87" cy="3" r="3.1"/><circle cx="81" cy="13" r="3.1"/><circle cx="69" cy="15" r="3.1"/><circle cx="57" cy="14" r="3.1"/><circle cx="47" cy="20" r="3.1"/><circle cx="38" cy="28" r="3.1"/><circle cx="28" cy="33" r="3.1"/><circle cx="17" cy="34" r="3.1"/><circle cx="5" cy="31" r="3.1"/><circle cx="-3" cy="23" r="3.1"/><circle cx="-15" cy="21" r="3.1"/><circle cx="-26" cy="22" r="3.1"/><circle cx="-38" cy="23" r="3.1"/><circle cx="-48" cy="28" r="3.1"/><circle cx="-59" cy="30" r="3.1"/><circle cx="-70" cy="27" r="3.1"/><circle cx="-79" cy="20" r="3.1"/><circle cx="-83" cy="10" r="3.1"/></g>
+      <g data-moving transform="rotate(18)"><circle cx="-88" cy="-10" r="1.75"/><circle cx="-84" cy="-20" r="1.75"/><circle cx="-73" cy="-23" r="1.75"/><circle cx="-62" cy="-24" r="1.75"/><circle cx="-50" cy="-23" r="1.75"/><circle cx="-39" cy="-23" r="1.75"/><circle cx="25" cy="-30" r="1.75"/><circle cx="33" cy="-21" r="1.75"/><circle cx="45" cy="-18" r="1.75"/><circle cx="57" cy="-18" r="1.75"/><circle cx="68" cy="-21" r="1.75"/><circle cx="79" cy="-17" r="1.75"/><circle cx="87" cy="-9" r="1.75"/><circle cx="87" cy="3" r="1.75"/><circle cx="81" cy="13" r="1.75"/><circle cx="69" cy="15" r="1.75"/><circle cx="28" cy="33" r="1.75"/><circle cx="17" cy="34" r="1.75"/><circle cx="5" cy="31" r="1.75"/><circle cx="-3" cy="23" r="1.75"/><circle cx="-15" cy="21" r="1.75"/><circle cx="-26" cy="22" r="1.75"/><circle cx="-38" cy="23" r="1.75"/><circle cx="-48" cy="28" r="1.75"/><circle cx="-59" cy="30" r="1.75"/><circle cx="-70" cy="27" r="1.75"/><circle cx="-79" cy="20" r="1.75"/><circle cx="-83" cy="10" r="1.75"/></g>
+    </svg>
+    <div class="rf-readouts">
+      <span>旋转角度 <b data-angle>18°</b></span>
+      <span aria-live="polite" aria-atomic="true">RMSE <b data-rmse>19.92</b></span>
+    </div>
+    <div class="rf-adjust rf-enhance">
+      <input type="range" min="-28" max="28" value="18" step="1" aria-label="旋转角度（度）"/>
+      <button data-align type="button">对齐</button>
+      <button data-reset type="button">重置</button>
+    </div>
+    <p class="rf-source">二维合成示例。细线连接已知的 28 对点。RMSE 为这些距离的均方根，单位为图中坐标单位。实际配准还需要寻找对应关系。</p>
+  </figure>
     <section class="research-section" aria-labelledby="evidence-SoftwareSourceCode">
       <div class="research-section-head"><h2 id="evidence-SoftwareSourceCode">研究相关项目</h2><span>1</span></div>
-      
+
       <div class="research-evidence-list"><article id="project-FusionTrack" class="research-evidence" data-evidence-type="SoftwareSourceCode" data-evidence-key="repo:FusionTrack">
       <h3 class="research-evidence-title"><a href="https://github.com/wcx12/FusionTrack" rel="noreferrer">FusionTrack</a></h3>
       <p>面向多模态目标融合、轨迹分析与异常检测的毕业设计研究软件，包含独立的点云配准模块。</p>
       <p class="project-artifact"><strong>产物</strong> code/registration 提供匹配、位姿估计、评测工具与实验记录；仓库同时包含异常检测基准和毕业论文源码。</p>
       <nav class="project-entry-links" aria-label="项目入口">
+
         <a href="https://wcx12.github.io/FusionTrack/" rel="noreferrer">打开演示</a>
         <a href="https://github.com/wcx12/FusionTrack#readme" rel="noreferrer">README / 运行说明</a>
         <a href="https://github.com/wcx12/FusionTrack/tree/main/code/registration" rel="noreferrer">研究产物</a><a href="https://github.com/wcx12/FusionTrack/blob/main/code/registration/EXPERIMENT_RECORD.md" rel="noreferrer">实验记录</a>
@@ -110,7 +137,8 @@
     </nav>
   </footer>
 
-  <script type="module" src="../../../blog/assets/blog.js?v=e5545efdfe38"></script>
-  <script type="module" src="../../../site-motion.js?v=e5545efdfe38"></script>
+  <script type="module" src="../../../assets/figures.js?v=cbcd2d125ff3"></script>
+  <script type="module" src="../../../blog/assets/blog.js?v=cbcd2d125ff3"></script>
+  <script type="module" src="../../../site-motion.js?v=cbcd2d125ff3"></script>
 </body>
 </html>

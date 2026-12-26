@@ -15,7 +15,7 @@ export const profileData = {
     period: { en: 'Sep 2022–Jun 2026', zh: '2022.09–2026.06' }
   },
   about: {
-    en: 'I’m Chenxu Wang (wcx12). I studied Data Science at Beijing Institute of Technology from Sep 2022 to Jun 2026.',
-    zh: '我是 Chenxu Wang（wcx12），2022.09–2026.06 就读于北京理工大学数据科学专业。'
+    en: 'I study how visual models match places and learn from limited labels, and build tools for exploring data.',
+    zh: '我研究视觉模型如何辨认地点、利用有限的标注学习，也开发用于探索数据的工具。'
   }
 };
