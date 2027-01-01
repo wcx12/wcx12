@@ -29,6 +29,60 @@ test('article table of contents follows the actual heading while figures remain 
   await expect(page.locator('.katex').first()).toBeAttached();
 });
 
+test('a late reading font cannot displace a shared results heading', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseFont;
+  const gate = new Promise(resolve => { releaseFont = resolve; });
+  await page.route('**/fonts/newsreader-latin.woff2', async route => {
+    await gate;
+    await route.continue();
+  });
+  const id = 'full-data-order-replication-across-five-datasets';
+  const result = page.locator('#' + id);
+  try {
+    await page.goto('blog/posts/tiger-semantic-id-codebook-capacity-en/#' + id, { waitUntil: 'domcontentloaded' });
+    await expect(result).toBeInViewport();
+  } finally {
+    releaseFont();
+  }
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
+  await expect(result).toBeInViewport();
+  await expect(page.locator('.reading-place')).toHaveText(await result.textContent());
+});
+
+test('mobile readers can check a table, change language and use the contents without losing their place', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('zh/research/generative-recommendation/');
+  await page.locator('#capacity caption a').click();
+  const result = page.locator('.blog-content [id="查看完整数据-sports-六组同总容量结果"]');
+  await expect(result).toBeInViewport();
+  const table = page.locator('.blog-content table[aria-labelledby="查看完整数据-sports-六组同总容量结果"]');
+  await expect(table).toHaveAttribute('data-frozen-key', '');
+  const key = table.locator('tbody tr').first().locator('td').first();
+  const x = (await key.boundingBox()).x;
+  await table.evaluate(node => { node.scrollLeft = node.scrollWidth; });
+  expect(await table.evaluate(node => node.scrollLeft)).toBeGreaterThan(50);
+  expect(Math.abs((await key.boundingBox()).x - x)).toBeLessThan(2);
+  const menu = page.locator('.blog-toc-mobile');
+  const summary = menu.locator(':scope > summary');
+  await expect(summary).toBeInViewport();
+  await expect(menu.locator('.reading-place')).toContainText('六组同总容量结果');
+  await summary.click();
+  await expect(menu.locator('a[aria-current]')).toBeInViewport();
+  await summary.press('Escape');
+  await expect(summary).toBeFocused();
+  await expect(result).toBeInViewport();
+  await summary.click();
+  await menu.locator('a[href*="五个数据集的顺序复现"]').click();
+  await expect(menu).not.toHaveAttribute('open', '');
+  await expect(page.locator('[id="查看完整数据-五个数据集的顺序复现"]')).toBeInViewport();
+  await page.locator('.site-menu-toggle').click();
+  await page.locator('#blogLangLink').click();
+  await expect(page).toHaveURL(/-en\/#full-data-order-replication-across-five-datasets$/);
+  await expect(page.locator('#full-data-order-replication-across-five-datasets')).toBeInViewport();
+});
+
 
 test('theme changes settle on the latest choice without hijacking navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -59,7 +113,7 @@ test('ordinary navigation keeps the visible work title in place on Back, with no
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   for (const path of ['publications/tf-vpr/', 'projects/major-intel/', 'blog/posts/tiger-semantic-id-codebook-capacity-en/']) {
-    const link = page.locator(`main a[href*="${path}"]`).first();
+    const link = page.locator(`main a[href$="${path}"]`).first();
     await link.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const before = await page.evaluate(() => scrollY);
     const target = await link.evaluate(node => node.href);

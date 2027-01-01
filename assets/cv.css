@@ -26,11 +26,12 @@ body.editorial-content .research-profile {
   letter-spacing: -.03em;
 }
 .editorial-content .research-profile .profile-identity {
-  margin: 0;
+  margin: 0;display:flex;align-items:baseline;gap:.2rem .6rem;
   color: var(--muted);
   font: 500 .94rem/1.5 var(--sans);
 }
-.editorial-content .research-profile .profile-identity > * + *::before {content: "·"; color: inherit}
+.editorial-content .research-profile .profile-identity > * + *::before {content: "·"; display:inline; color:inherit; margin-right:.6rem}
+.editorial-content .research-profile:lang(zh) .profile-summary {font:400 1.04rem/1.82 var(--sans);text-wrap:pretty}
 .editorial-content .research-profile .profile-summary {
   margin-top: .85rem;
   max-width: 58ch;
@@ -212,7 +213,7 @@ body.editorial-content .research-profile {
   .editorial-content:has(.research-profile) .blog-shell {width: 100%; max-width: none; padding: 0}
   .editorial-content .research-profile .profile-heading h1 {font-size: 24pt; margin: 0}
   .editorial-content .research-profile .profile-identity {font-size: 10pt}
-  .editorial-content .research-profile .profile-summary {font-size: 10pt; margin-top: 3pt; line-height: 1.3}
+  .editorial-content .research-profile .profile-heading .profile-summary {font-size: 10pt; margin-top: 3pt; line-height: 1.3}
   .editorial-content .research-profile .profile-section {grid-template-columns: 8rem 1fr; padding: 8pt 0}
   .editorial-content .research-profile .profile-section-head h2 {font-size: 11pt}
   .editorial-content .research-profile .profile-section[data-profile-kind="education"] .profile-section-body > p {display: none}

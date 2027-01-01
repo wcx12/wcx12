@@ -69,6 +69,37 @@ for (const prefix of ['', 'zh/']) {
   });
 }
 
+test('switching languages keeps the admissions question, context and current step together', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('zh/projects/major-intel/?extra=private#mi-title');
+  const length = await page.evaluate(() => history.length);
+  const context = page.locator('[data-story-context]');
+  const next = page.locator('[data-story-next]');
+  const answer = page.locator('[data-story-panel="3"] .mi-status:visible');
+  await context.check();
+  await next.click();
+  await next.click();
+  await expect(answer).toHaveText('planned');
+  expect(await page.evaluate(() => history.length)).toBe(length);
+  await page.locator('.site-menu-toggle').click();
+  await page.locator('#blogLangLink').click();
+  const target = new URL(page.url());
+  expect(target.pathname).toBe('/wcx12/projects/major-intel/');
+  expect(target.hash).toBe('#mi-title');
+  expect(Object.fromEntries(target.searchParams)).toEqual({ step: '3', context: 'full' });
+  await expect(context).toBeChecked();
+  await expect(answer).toHaveText('planned');
+  await context.uncheck();
+  await page.reload();
+  await expect(answer).toHaveText('needs_clarification');
+  await page.goBack();
+  await expect(answer).toHaveText('planned');
+  await page.goto('projects/major-intel/?step=99&context=other');
+  await expect(page.locator('[data-story-panel="1"]')).toBeVisible();
+  await expect(context).not.toBeChecked();
+  await expect(page.locator('#blogLangLink')).not.toHaveAttribute('href', /step=|context=/);
+});
+
 test('major-intel keyboard controls and both outcomes remain accessible in every theme', async ({ page }) => {
   await page.goto('zh/projects/major-intel/');
   const example = page.locator('[data-major-story]');

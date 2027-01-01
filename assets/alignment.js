@@ -59,6 +59,7 @@ function mount(points) {
   button.addEventListener('click', () => {
     control.value = control.value === '100' ? '20' : '100';
     render();
+    control.dispatchEvent(new Event('change'));
   });
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   render();

@@ -379,8 +379,18 @@ test('major pages use representative social cards in metadata and structured dat
     ['zh/research/index.html', '/assets/og-research-zh.png'],
     ['projects/index.html', '/assets/og-projects.png'],
     ['zh/projects/index.html', '/assets/og-projects-zh.png'],
+    ['projects/major-intel/index.html', '/assets/og-major.png'],
+    ['zh/projects/major-intel/index.html', '/assets/og-major-zh.png'],
+    ['teaching/index.html', '/assets/og-teaching.png'],
+    ['zh/teaching/index.html', '/assets/og-teaching-zh.png'],
     ['publications/index.html', '/assets/og-publications.png'],
     ['zh/publications/index.html', '/assets/og-publications-zh.png'],
+    ...['vpr', 'medical-image-analysis', 'point-cloud-registration', 'generative-recommendation',
+      'tf-vpr', 'synergistic-learning-active-learning'].flatMap(slug => {
+      const area = ['tf-vpr', 'synergistic-learning-active-learning'].includes(slug) ? 'publications' : 'research';
+      return [[`${area}/${slug}/index.html`, `/assets/og-${slug}.png`],
+        [`zh/${area}/${slug}/index.html`, `/assets/og-${slug}-zh.png`]];
+    }),
     ['blog/posts/building-a-research-writing-system/index.html', '/blog/posts/building-a-research-writing-system/media/social-card.png']
   ].filter(([relative]) => {
     const slug = relative.match(/^blog\/posts\/([^/]+)\/index\.html$/)?.[1];
@@ -476,7 +486,7 @@ test('generated blog discovery keeps one language fallback per article and accur
     if (file === 'blog/index.html') {
       assert.doesNotMatch(source, /<h2[^>]*data-blog-i18n="section_featured_title"/, 'featured articles must not duplicate latest cards');
       const links = matches(source, /href="tags\/([^"]+)\/"/g).map(([, slug]) => slug);
-      assert.deepEqual(links.sort(), discovery.activeTagEntries.map(([tag]) => slugify(tag)).sort());
+      assert.deepEqual(links.sort(), discovery.indexTagEntries.map(([tag]) => slugify(tag)).sort());
       if (displayPosts.length >= 3) assert.ok(source.includes(`<strong>${links.length}</strong> <span data-blog-i18n="stat_topics">`), 'tag statistic must count available entry points');
     }
   }
@@ -893,7 +903,7 @@ test('generated code blocks and article contents remain keyboard reachable', asy
     for (const [, pre] of matches(source, /(<pre\b[^>]*>)/gi)) {
       assert.match(pre, /tabindex="0"/i, `${path.relative(rootDir, file)}: scrollable pre must be focusable`);
     }
-    assert.match(source, /<details class="blog-toc blog-toc-mobile">[\s\S]*?<summary[^>]*data-blog-i18n="toc_title"/, `${path.relative(rootDir, file)}: missing collapsible mobile contents navigation`);
+    assert.match(source, /<details class="blog-toc blog-toc-mobile">\s*<summary><span data-blog-i18n="toc_title"/, `${path.relative(rootDir, file)}: missing collapsible mobile contents navigation`);
     assert.doesNotMatch(source, /class="code-copy"/, `${path.relative(rootDir, file)}: script-only copy controls must not exist before enhancement`);
     if (file.includes('building-a-research-writing-system')) {
       assert.match(source, /href="https:\/\/github\.com\/wcx12\/wcx12\/blob\/main\/scripts\/blog-content\.mjs"/);
@@ -1300,7 +1310,7 @@ test('research profile has complete English and Chinese fixed-language records',
   assert.doesNotMatch(english, /class="blog-post-card research-profile"/);
   for (const source of [english, chinese]) {
     assert.match(source, /<header class="profile-masthead">/);
-    assert.match(source, /<p class="profile-identity"><span class="profile-handle">@wcx12<\/span>/);
+    assert.match(source, /<p class="profile-identity"><span lang="zh-CN">王晨旭<\/span><span class="profile-handle">@wcx12<\/span>/);
     assert.match(source, /<div class="profile-command">[\s\S]*?<p class="profile-command-label">/);
     assert.match(source, /<dl class="profile-facts">/);
     assert.match(source, /<details class="profile-directory" open>[\s\S]*?<summary class="profile-directory-toggle">/);

@@ -99,7 +99,8 @@ for (const [language, html] of Object.entries(home)) {
     const all = [...scripts, ...styles];
     assert.ok(scripts.some(src => src.includes('assets/landing.js?')));
     assert.ok(!scripts.some(src => src.includes('assets/alignment.js?')));
-    assert.ok(styles.some(href => href.includes('assets/job-example.css?')));
+    assert.ok(!styles.some(href => href.includes('assets/job-example.css?')), 'job controls only appear on the engineering page');
+    assert.ok(body.includes('href="#practice"') && body.includes('href="#selected-research"'));
     assert.ok(scripts.some(src => src.includes('site-motion.js?')));
     assert.ok(styles.some(href => href.includes('assets/editorial.css?')));
     assert.ok(styles.some(href => href.includes('site-tokens.css?')));

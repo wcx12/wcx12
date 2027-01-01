@@ -40,6 +40,16 @@ export function deriveBlogDiscovery(posts) {
         : 'catalog';
   const activeTagEntries = blogTopicCounts(posts, 'tags').filter(([, count]) => count >= 2);
   const activeTags = new Set(activeTagEntries.map(([tag]) => tag));
+  // Keep every published tag URL. Offer just one shortcut when multiple tags
+  // would take the reader to exactly the same set of posts.
+  const byArticles = new Map();
+  for (const pair of activeTagEntries) {
+    const [tag] = pair;
+    const group = JSON.stringify(posts.filter(post => post.tags.includes(tag)).map(postTranslationKey));
+    const previous = byArticles.get(group);
+    if (!previous || tag.length < previous[0].length) byArticles.set(group, pair);
+  }
+  const indexTagEntries = [...byArticles.values()];
   const featured = state === 'catalog' ? posts.filter((post) => post.featured).slice(0, 3) : [];
   const featuredSlugs = new Set(featured.map((post) => post.slug));
   const recent = posts.filter((post) => !featuredSlugs.has(post.slug)).slice(0, 6);
@@ -51,6 +61,7 @@ export function deriveBlogDiscovery(posts) {
     recent,
     featured,
     activeTagEntries,
+    indexTagEntries,
     activeTags,
     showSearch: state === 'catalog',
     showStats: posts.length >= 3,

@@ -4,7 +4,7 @@
 
 I study visual recognition and generative recommendation. How can a model recognize a street after dark? What makes an item easier for a recommender to retrieve? I use controlled experiments to understand when a change in representation helps.
 
-I studied data science at **Beijing Institute of Technology** from **Sep 2022 to Jun 2026**. I’m based in Shenzhen, China.
+I studied data science and big data technology at **Beijing Institute of Technology** from **Sep 2022 to Jun 2026**. I’m based in Shenzhen, China.
 
 ## First-author papers
 
@@ -29,7 +29,7 @@ For both papers I contributed to study design, methodology, data preparation and
 
 ## Retrieval and data quality
 
-[When should two listings count as one?](https://wcx12.github.io/wcx12/projects/) An interactive example uses fictional job listings to show how missing fields and duplicate records can change search results.
+[When should two listings count as one?](https://wcx12.github.io/wcx12/projects/) On a job search team, I worked on vector retrieval, linked match explanations to the original listings and checked for duplicates across sources. The interactive example uses fictional job listings.
 
 [major-intel](https://github.com/wcx12/major-intel) is a separate public prototype for college admissions queries. [Follow two offline examples](https://wcx12.github.io/wcx12/projects/major-intel/) to see when the tool asks for more information.
 

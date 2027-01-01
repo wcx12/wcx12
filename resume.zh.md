@@ -3,7 +3,7 @@
 ## 教育背景
 
 - **{{EDUCATION_INSTITUTION}}**\
-  {{EDUCATION_MAJOR}}，{{EDUCATION_PERIOD}}
+  {{EDUCATION_MAJOR}}，本科，{{EDUCATION_PERIOD}}
 
 我把北理四年里印象最深的地方放进了一张三维地图，叫做[大学岛](https://wcx12.github.io/university-island/zh/)。
 
@@ -26,6 +26,8 @@
 
 ## 代表项目
 
+- **[岗位检索与匹配](../projects/) · 团队项目，2026 年下半年**\
+  我参与开发岗位向量召回模块，将推荐理由关联到原始岗位信息，并核验不同来源的重复公告。评测字段提取时，我按原始公告划分数据，避免同一公告的转载版本同时出现在训练集和测试集。
 - **[FusionTrack](https://github.com/wcx12/FusionTrack) · 本科毕业设计**\
   在一次[点云配准](../research/point-cloud-registration/)实验中，我发现增加迭代次数能减小旋转误差，却让两个点集之间的距离变大了。[实验记录](https://github.com/wcx12/FusionTrack/blob/main/code/registration/EXPERIMENT_RECORD.md#L817-L836)
 - **[major-intel](../projects/major-intel/) · 公开检索原型**\

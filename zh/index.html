@@ -40,21 +40,21 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../theme-init.js?v=de0f5eb009bf"></script>
-  <link rel="stylesheet" href="../site-tokens.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="../content.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="../blog/assets/blog.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="../site-nav.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="../site-motion.css?v=de0f5eb009bf" />
+  <script src="../theme-init.js?v=eb644ec604dd"></script>
+  <link rel="stylesheet" href="../site-tokens.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="../content.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="../blog/assets/blog.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="../site-nav.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="../site-motion.css?v=eb644ec604dd" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://wcx12.github.io/wcx12/zh/#profile","url":"https://wcx12.github.io/wcx12/zh/","name":"Chenxu Wang (wcx12) | 机器学习研究者","description":"王晨旭（Chenxu Wang，wcx12）的研究主页，收录视觉地点识别和医学图像分类论文、生成式推荐和点云配准实验，以及检索系统实践。","inLanguage":"zh-CN","mainEntity":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/","alternateName":"wcx12","email":"mailto:c2675668@gmail.com","identifier":{"@type":"PropertyValue","propertyID":"ORCID","value":"0009-0005-6139-4327","url":"https://orcid.org/0009-0005-6139-4327"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Beijing Institute of Technology"},"homeLocation":{"@type":"Place","name":"Shenzhen, China"},"sameAs":["https://github.com/wcx12","https://orcid.org/0009-0005-6139-4327"],"givenName":"Chenxu","familyName":"Wang","knowsAbout":["视觉地点识别","医学图像分类","生成式推荐","点云配准","信息检索"]},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-home-zh.png","width":1200,"height":630,"caption":"wcx12 机器学习研究主页"}}</script>
 <link rel="me" href="https://github.com/wcx12" />
       <link rel="me" href="https://orcid.org/0009-0005-6139-4327" />
       <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://wcx12.github.io/wcx12/#website","url":"https://wcx12.github.io/wcx12/","name":"wcx12","alternateName":"wcx12 研究主页","inLanguage":["en","zh-CN"],"publisher":{"@id":"https://wcx12.github.io/wcx12/#person"}}</script>
-  <link rel="stylesheet" href="../assets/editorial.css?v=de0f5eb009bf" />
+  <link rel="stylesheet" href="../assets/editorial.css?v=eb644ec604dd" />
 
 
 
-  <link rel="stylesheet" href="../assets/job-example.css?v=de0f5eb009bf" />
+
 
 
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
@@ -82,8 +82,8 @@
       <div class="intro-copy">
         <h1>Chenxu Wang</h1>
         <p class="intro-role"><span lang="zh-CN">王晨旭</span> · 中国深圳</p>
-        <p>我研究视觉识别与生成式推荐。我的两篇第一作者论文发表于 <cite>Neurocomputing</cite>，分别探讨地点识别和有限标注下的医学图像分类。</p>
-        <p>我也参与检索系统开发，关注物品编码和重复记录对排序的影响。</p>
+        <p>我研究<a href="#selected-research">视觉识别与生成式推荐</a>。我以第一作者在 <cite>Neurocomputing</cite> 发表了两篇论文，分别研究地点识别和少量标注下的医学图像分类。</p>
+        <p>在<a href="#practice">岗位检索与匹配</a>项目中，我参与了向量召回、匹配理由展示和重复公告核验。</p>
         <p class="intro-education">北京理工大学 · 2022–2026</p>
         <nav class="intro-links" aria-label="联系与履历">
           <a href="mailto:c2675668@gmail.com">邮件</a>
@@ -93,11 +93,10 @@
         </nav>
       </div>
       <figure class="recall" data-recall aria-labelledby="recall-title">
-    <p class="recall-kicker">TF-VPR · 论文图解</p>
-    <h2 id="recall-title">图注意力在哪些场景更有帮助？</h2>
-    <p class="recall-info">首位召回率衡量排在第一的图片匹配正确地点的比例。两组描述符的维度均为 17 × 768。</p>
+    <h2 id="recall-title">图注意力在哪些场景更有效？</h2>
+    <p class="recall-info">排在第一的照片拍的是同一个地方吗？在 TF-VPR 实验中，我们固定描述符维度为 <span class="measure">17 × 768</span>，比较加入图注意力（GAM）前后的首位召回率。</p>
     <div class="recall-settings" role="group" aria-label="对比数据集" hidden>
-      <button type="button" data-set="0" aria-pressed="true" aria-controls="recall-results">夜间</button><button type="button" data-set="1" aria-pressed="false" aria-controls="recall-results">晴天</button><button type="button" data-set="2" aria-pressed="false" aria-controls="recall-results">雨天</button><button type="button" data-set="3" aria-pressed="false" aria-controls="recall-results">MSLS-val</button>
+      <button type="button" data-set="0" data-benchmark="SVOX Night" aria-pressed="true" aria-controls="recall-results">夜间</button><button type="button" data-set="1" data-benchmark="SVOX Sun" aria-pressed="false" aria-controls="recall-results">晴天</button><button type="button" data-set="2" data-benchmark="SVOX Rain" aria-pressed="false" aria-controls="recall-results">雨天</button><button type="button" data-set="3" data-benchmark="MSLS-val" aria-pressed="false" aria-controls="recall-results">MSLS-val</button>
     </div>
     <div id="recall-results" data-recall-results aria-live="polite" aria-atomic="true"><div data-series="0">
       <div class="recall-bar">
@@ -145,16 +144,18 @@
       </div>
       <p data-delta>MSLS-val · 提升 0.3 个百分点。</p>
     </div></details>
-    <figcaption><a href="https://doi.org/10.1016/j.neucom.2026.133399">Wang 等，2026，表 5</a> · CAM + CLS 与 CAM + GAM + CLS</figcaption>
+    <figcaption><a href="https://doi.org/10.1016/j.neucom.2026.133399">Wang 等，2026，表 5</a> · CAM + CLS 与 CAM + GAM + CLS
+      <a class="recall-detail" data-dataset-link href="publications/tf-vpr/?dataset=SVOX+Night#matched">对照四组结果</a>
+    </figcaption>
   </figure>
     </header>
 
-    <section class="folio research-picks">
+    <section class="folio research-picks" id="selected-research">
       <div class="folio-heading"><h2>代表研究</h2><a href="publications/">全部论文</a></div>
       <article class="paper-row" data-publication="tf-vpr">
       <div class="paper-aside"><strong>TF-VPR</strong>第一作者 · 2026 <cite>Neurocomputing</cite></div>
       <div class="paper-primary">
-        <h3><a href="publications/tf-vpr/">不做任务微调，怎样公平比较地点识别模型？</a></h3>
+        <h3><a href="publications/tf-vpr/" data-dataset-link>不做任务微调，怎样公平比较地点识别模型？</a></h3>
         <p>我们统一了数据集、特征提取和评测流程。在 SVOX 的对照实验中，图注意力改善了夜间的识别效果，晴天的首位召回率则保持不变。</p>
         <p class="study-note"><b>我的贡献</b> 我参与研究构思、方法设计、数据整理和定量分析，撰写论文初稿。</p>
         <div class="study-links"><a href="https://doi.org/10.1016/j.neucom.2026.133399">论文原文</a><a href="https://github.com/ddfs430/TF-VPR">配套代码 · ddfs430</a></div>
@@ -172,9 +173,9 @@
       <article class="paper-row">
       <div class="paper-aside"><strong>生成式推荐</strong>研究探索</div>
       <div class="paper-primary">
-        <h3><a href="research/generative-recommendation/">为什么用上了更多码字，推荐却未必更准？</a></h3>
-        <p>在 Amazon 运动与户外类目的实验中，TIGER 原始配置第一层的 256 个码字只用到了 1 个。在后续实验中，我们把第一层容量从 512 增至 1024。更多商品拥有了唯一编码，测试集上的排序指标 NDCG@10 却从 0.3070 降到了 0.2905。</p>
-        <p class="study-note"><b>实验范围</b> 后两组配置的总容量相同。实验覆盖五个 Amazon 类目，只用了一个随机种子。</p>
+        <h3><a href="research/generative-recommendation/">商品编码更容易区分，推荐就更准吗？</a></h3>
+        <p>在 Amazon 运动与户外类目的 TIGER 实验中，我把第一层码本容量加倍，第三层减半。独占一个编码的商品比例从 67.75% 升到 74.47%，测试集排序指标 NDCG@10 却从 0.3070 降到 0.2905。</p>
+        <p class="study-note"><b>实验范围</b> 两组配置的可用编码总数相同。实验覆盖五个 Amazon 类目，使用了一个随机种子。</p>
         <div class="study-links"><a href="../blog/posts/tiger-semantic-id-codebook-capacity/">实验笔记</a><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html">TIGER 原始论文</a></div>
       </div>
     </article>
@@ -191,80 +192,32 @@
 
     <section class="folio" id="practice">
       <div class="folio-heading"><h2>检索系统实践</h2><a href="projects/">工程案例</a></div>
-      <div class="practice-layout">
-        <div class="paper-aside"><strong>数据质量与匹配</strong>概念演示</div>
-        <div>
-          <article class="job-example" data-job-example>
-    <h3>两条招聘公告，是一个岗位还是两个？</h3>
-    <p class="job-intro">重复公告会挤掉其他实习机会，误合并又可能漏掉真正的岗位。用下面这组虚构的书店招聘公告，看看哪些线索足以支持判断。</p>
-    <fieldset class="job-cases">
-      <legend class="sr-only">选择第二条公告的情形</legend>
-      <label>
-        <input type="radio" name="job-case" value="url" data-job-case="url" checked>
-        <span>换了网址</span>
-      </label><label>
-        <input type="radio" name="job-case" value="city" data-job-case="city">
-        <span>同文异地</span>
-      </label><label>
-        <input type="radio" name="job-case" value="missing" data-job-case="missing">
-        <span>编号缺失</span>
-      </label>
-    </fieldset>
-    <div class="job-outcomes" aria-live="polite" aria-atomic="true">
-      <div data-job-panel="url">
-        <div class="job-pair"><div class="job-listing">
-    <span>已记录的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>杭州　编号 Q-17</div>
-    <small>原招聘页 /early</small>
-  </div><div class="job-listing">
-    <span>新看到的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>杭州　编号 Q-17</div>
-    <small>原网页跳转到 /new</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>合并为一条</strong> 发布方、岗位编号和城市相同，原网页也指向新地址。保留一条记录，更新链接即可。</p>
-      </div><div data-job-panel="city">
-        <div class="job-pair"><div class="job-listing">
-    <span>已记录的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>杭州　编号 Q-17</div>
-    <small>原招聘页 /early</small>
-  </div><div class="job-listing">
-    <span>新看到的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>苏州　编号 Q-26</div>
-    <small>苏州分店招聘页 /suzhou</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>分别保留</strong> 两家分店沿用了同一段文案，但城市和岗位编号都不同。合并会让求职者错过苏州的机会。</p>
-      </div><div data-job-panel="missing">
-        <div class="job-pair"><div class="job-listing">
-    <span>已记录的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>杭州　编号 Q-17</div>
-    <small>原招聘页 /early</small>
-  </div><div class="job-listing">
-    <span>新看到的公告</span>
-    <strong>栖湾书店 · 数据实习生</strong>
-    <div>杭州　未给编号</div>
-    <small>转载页，缺少原始链接</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>暂不判断</strong> 城市和职位名称相同，也可能是新一轮招聘。先核实原始公告和发布日期，再决定是否合并。</p>
+      <article class="paper-row">
+      <div class="paper-aside"><strong>岗位检索与匹配</strong>团队项目 · 2026</div>
+      <div class="paper-primary">
+        <h3><a href="projects/">两条公告，算一个岗位还是两个？</a></h3>
+        <p>同一岗位被多次转载，会挤掉搜索结果里的其他机会。两家分店也可能沿用同一段招聘文案。哪些信息能帮我们区分这两种情况？</p>
+        <p class="study-note"><b>我的贡献</b> 我参与开发岗位向量召回模块，把匹配理由关联到原始公告，并核验不同来源的重复记录。</p>
+        <div class="study-links"><a href="projects/#practice">比较三种虚构情形</a><a href="projects/#evaluation">查看评测方法</a></div>
       </div>
-    </div>
-    <p class="job-note">这里判断两条公告是否指向同一岗位。要评估推荐效果，还得单独检查系统能否找到符合意向的岗位，以及排序是否合理。</p>
-  </article>
-          <a class="practice-more" href="projects/major-intel/">另一个公开原型 · major-intel 何时应该追问？</a>
-        </div>
+    </article>
+      <article class="paper-row">
+      <div class="paper-aside"><strong>major-intel</strong>公开原型</div>
+      <div class="paper-primary">
+        <h3><a href="projects/major-intel/">专业检索工具何时应该追问？</a></h3>
+        <p>考生给出了分数，却没说在哪个省参加高考。两个离线示例展示工具如何判断查询条件是否齐全。</p>
+
+        <div class="study-links"><a href="projects/major-intel/">查看两次查询</a></div>
       </div>
+    </article>
     </section>
     <section class="folio">
       <div class="folio-heading"><h2>精选文章</h2><a href="../blog/">全部文章</a></div>
       <a class="work-line" href="../blog/posts/tiger-generative-retrieval-reading/">
-        <time datetime="2026-08-30">2026-08-30</time>
+        <span class="work-meta"><time datetime="2026-08-30">2026-08-30</time></span>
         <h3 lang="zh">TIGER：从语义 ID 到生成式推荐</h3>
       </a><a class="work-line" href="../blog/posts/building-a-research-writing-system-zh/">
-        <time datetime="2026-07-10">2026-07-10</time>
+        <span class="work-meta"><time datetime="2026-07-10">2026-07-10</time></span>
         <h3 lang="zh">为我的主页搭建研究写作系统</h3>
       </a>
     </section>
@@ -283,10 +236,10 @@
       <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="查看 ORCID 记录 0009-0005-6139-4327">ORCID</a>
     </nav>
   </footer>
-<script type="module" src="../assets/landing.js?v=de0f5eb009bf"></script>
+<script type="module" src="../assets/landing.js?v=eb644ec604dd"></script>
 
 
-  <script type="module" src="../blog/assets/blog.js?v=de0f5eb009bf"></script>
-  <script type="module" src="../site-motion.js?v=de0f5eb009bf"></script>
+  <script type="module" src="../blog/assets/blog.js?v=eb644ec604dd"></script>
+  <script type="module" src="../site-motion.js?v=eb644ec604dd"></script>
 </body>
 </html>

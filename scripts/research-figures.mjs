@@ -17,6 +17,41 @@ const recalls = [
   ['SVOX Overcast', [51.1, 54.0, 54.4]]
 ];
 
+// Table 5 also holds CLS fixed in a different pair of rows. Do not subtract
+// a value from these rows from the CAM-only ablation above.
+export function matchedDescriptors(t) {
+  return [
+    [t('Night', '夜间'), 'SVOX Night', 38.2, 40.7],
+    [t('Sun', '晴天'), 'SVOX Sun', 61.7, 61.7],
+    [t('Rain', '雨天'), 'SVOX Rain', 57.1, 57.6],
+    ['MSLS-val', 'MSLS-val', 57.4, 57.7]
+  ];
+}
+
+export function paperResult(slug, language) {
+  const t = (en, zh) => language === 'zh' ? zh : en;
+  if (slug === 'tf-vpr') {
+    return `<section class="paper-result" id="matched" aria-labelledby="matched-title">
+      <h2 id="matched-title">${t('What does graph attention add at the same descriptor size?', '描述符维度相同时，图注意力能带来多少提升？')}</h2>
+      <p>${t('Both runs used the global token (CLS) and descriptors of size <span class="measure">17 × 768</span>. Graph attention (GAM) helped most at night. In sunlight the scores were identical.', '两组都保留全局标记 CLS，描述符的维度均为 <span class="measure">17 × 768</span>。加入图注意力（GAM）后，夜间的提升最大，晴天的结果持平。')}</p>
+      <table>
+        <caption>${source(slug, t('Table 5', '表 5'))} · ${t('Recall@1 with CAM + CLS and CAM + GAM + CLS. Gains in percentage points.', '首位召回率对照。两组分别为 CAM + CLS 和 CAM + GAM + CLS，差值以百分点计。')}</caption>
+        <thead><tr><th scope="col">${t('Dataset','数据集')}</th><th scope="col">${t('No GAM','不加 GAM')}</th><th scope="col">${t('With GAM','加入 GAM')}</th><th scope="col">${t('Gain','差值')}</th></tr></thead>
+        <tbody>${matchedDescriptors(t).map(([, name, before, after]) => `<tr data-matched="${name}"><th scope="row">${name}</th><td>${before.toFixed(1)}%</td><td>${after.toFixed(1)}%</td><td>${before === after ? '' : '+'}${(after - before).toFixed(1)}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="result-note">${t('The next comparison starts from CLS alone. Its CAM variants omit CLS, so their scores differ from the two columns above.', '下一组实验以单独使用 CLS 为基线。后两种配置用 CAM 汇总局部特征，不再拼接 CLS，因此得分与上表不同。')}</p>
+    </section>`;
+  }
+  if (slug === 'synergistic-learning-active-learning') {
+    return `<section class="paper-result" id="budget" aria-labelledby="budget-title">
+      <h2 id="budget-title">${t('What changed with a budget of 300 labels?', '只标注 300 张图像，改变训练目标有多大用？')}</h2>
+      <p>${t('On NCT-CRC-HE, both runs used BADGE to select images. With the same annotation budget, adding consistency regularisation increased mean classification accuracy over five runs from <strong>77.23%</strong> to <strong>82.47%</strong>, a gain of 5.24 percentage points.', '在 NCT-CRC-HE 上，两组都用 BADGE 选样，标注预算相同。加入一致性正则化后，五次运行的平均分类准确率从 <strong>77.23%</strong> 提高到 <strong>82.47%</strong>，提升 5.24 个百分点。')}</p>
+      <p class="result-note">${source(slug, t('Tables 1 and 2', '表 1、表 2'))} · ${t('This result is specific to that dataset, sampling method and budget. The diagram below illustrates the training objectives.', '这组结果对应上述数据集、选样方法和标注预算。下图用示意点解释训练目标。')}</p>
+    </section>`;
+  }
+  return '';
+}
+
 function source(slug, text) {
   const publication = staticPublications.find(item => item.slug === slug);
   return `<a href="${publication.link}" rel="noreferrer">${text}</a>`;
@@ -36,7 +71,7 @@ function recall(zh) {
       <b data-vpr-score>${values[i].toFixed(1)}%</b>
     </div>`).join('');
   return `
-    <figcaption>${zh ? '第一次检索就找对地点的概率有多高？' : 'How often does the first result match the place?'}</figcaption>
+    <figcaption>${zh ? '以 CLS 为基线，怎样汇总图像特征更有效？' : 'How does pooling local features compare with CLS alone?'}</figcaption>
     <p class="rf-lead">${zh
       ? '每张查询图像只看排名第一的结果。正确匹配地点的查询占比就是 Top-1 召回率。'
       : 'Take only the first match for each query image. Recall@1 measures the share of queries that return the right place.'}</p>

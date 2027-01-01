@@ -197,6 +197,10 @@ to the public site.
 
 ## Verification
 
+The Markdown plugin and the browser bundle share the top-level KaTeX version
+through the npm override in `package.json`. When changing it, rebuild the site
+and check the rendered equations in both languages with the browser tests.
+
 ```bash
 npm run validate
 npm run build:pages

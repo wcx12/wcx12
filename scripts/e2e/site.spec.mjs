@@ -16,7 +16,7 @@ test('paper, code, language context, contact and browser back', async ({ page })
   page.on('pageerror', error => errors.push(error.message));
   await home(page);
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /c2675668@gmail.com/);
-  await page.locator('main a[href*="publications/tf-vpr"]').first().click();
+  await page.locator('[data-publication="tf-vpr"] h3 a').click();
   await expect(page.locator('h1')).toContainText('TF-VPR');
   await expect(page.locator('.blog-hero-actions a').filter({ hasText: 'Official code' })).toHaveAttribute('href', 'https://github.com/ddfs430/TF-VPR');
   await page.locator('#blogLangLink').click();
@@ -86,7 +86,7 @@ test('failed client scripts still leave static destinations, contact and article
   await page.goto('zh/');
   expect(failed.length).toBeGreaterThan(0);
   await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
-  await page.locator('main a[href*="publications/tf-vpr"]').first().click();
+  await page.locator('[data-publication="tf-vpr"] h3 a').click();
   await expect(page).toHaveURL(/zh\/publications\/tf-vpr\/$/);
   await expect(page.locator('main')).toContainText('TF-VPR');
   await expect(page.locator('main a[href^="https://doi.org/"]').first()).toBeVisible();
@@ -178,7 +178,13 @@ test('small blog lists one result per article and language switches to its trans
   await page.goto('blog/');
   const english = page.locator('[data-post-card]:visible');
   expect(await english.count()).toBe(3);
+  const writing = page.locator('.writing-link');
+  await expect(writing.first()).toContainText('Chinese original');
+  await expect(writing.last()).toContainText('English');
+  await expect(writing.last()).toHaveAttribute('href', /codebook-capacity-en\/$/);
   await page.locator('#blogLangToggle').click();
+  await expect(writing.last()).toContainText('中文版');
+  await expect(writing.last()).toHaveAttribute('href', /codebook-capacity\/$/);
   expect(await english.count()).toBe(3);
   await expect(page.locator('#blogSearch')).toHaveCount(0);
   await page.locator('[data-post-card]:visible').filter({ hasText: '写作系统' }).locator('h3 a').click();
@@ -193,8 +199,10 @@ test('no JavaScript keeps papers, writing, contact and wide tables usable', asyn
   const page = await context.newPage();
   await page.goto(baseURL);
   await expect(page.locator('main a[href^="mailto:"]')).toBeVisible();
+  await page.locator('a[href$="projects/#practice"]').click();
   await page.locator('[data-job-case="missing"]').check();
   await expect(page.locator('[data-job-decision]:visible')).toHaveText('Check the source');
+  await page.goBack();
   await page.locator('main a[href*="tf-vpr"]').first().click();
   await expect(page.locator('h1')).toContainText('TF-VPR');
   await page.goto(new URL(article, baseURL).href);
@@ -216,6 +224,7 @@ test('public profile retains education and location without an employment sectio
     await expect(page.locator('[data-profile-kind="experience"]')).toHaveCount(0);
     await page.goto(`${prefix}resume/`);
     await expect(page.locator('.profile-identity')).toContainText(profileData.location[language]);
+    await expect(page.locator('.profile-identity')).toContainText('王晨旭');
     await expect(page.locator('[data-profile-kind="education"]')).toContainText(profileData.education.major[language]);
     const island = page.locator('main a[href*="github.io/university-island/"]');
     await expect(island).toHaveAttribute('href', 'https://wcx12.github.io/university-island/' + prefix);
@@ -229,6 +238,9 @@ test('public profile retains education and location without an employment sectio
       await link.click();
       await expect(page.locator(href)).toBeInViewport();
     }
+    const translatedSkills = await page.locator('[data-profile-kind="skills"]').getAttribute('data-alternate-fragment');
+    const target = new URL(await page.locator('#blogLangLink').getAttribute('href'));
+    expect(decodeURIComponent(target.hash)).toBe('#' + translatedSkills);
     for (const width of [1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => scrollTo(0, 0));

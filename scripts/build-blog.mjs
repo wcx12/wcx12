@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 import { renderSiteHeader } from './site-navigation.mjs';
+import { detailImage } from './detail-previews.mjs';
 import { renderJobExample } from './job-example.mjs';
 import { renderSemanticComparison } from './semantic-comparison.mjs';
 import { teachingBody, pointCloudStudy, contributionNote } from './portfolio-sections.mjs';
 import { renderLanding } from './landing.mjs';
 import { renderProjectStory } from './project-story.mjs';
-import { renderResearchFigure } from './research-figures.mjs';
+import { paperResult, renderResearchFigure } from './research-figures.mjs';
 import { notesStudioBody } from './notes-studio-shell.mjs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -2112,23 +2113,47 @@ export function createMarkdownRenderer({ publishedSlugs = null } = {}) {
     return defaultLinkClose(tokens, idx, options, env, self);
   };
 
+  function headingId(title, counts) {
+    const baseSlug = slugify(title);
+    const count = counts.get(baseSlug) || 0;
+    counts.set(baseSlug, count + 1);
+    return count ? `${baseSlug}-${count + 1}` : baseSlug;
+  }
+
+  // These translations have been checked section by section. If either outline
+  // diverges, keep a working article-level link instead of guessing a section.
+  function pairHeadings(tokens, alternate) {
+    const aligned = ['tiger-semantic-id-codebook-capacity', 'building-a-research-writing-system'];
+    if (!aligned.includes(alternate?.translationKey)) return;
+    const headings = list => list.flatMap((token, i) => token.type === 'heading_open'
+      ? [{ token, title: list[i + 1].content }] : []);
+    const local = headings(tokens);
+    const other = headings(md.parse(alternate.content, { post: alternate }));
+    if (local.length !== other.length || local.some(({ token }, i) => token.tag !== other[i].token.tag)) return;
+    const counts = new Map();
+    local.forEach(({ token }, i) => {
+      token.meta = { ...token.meta, alternateFragment: headingId(other[i].title, counts) };
+    });
+  }
+
   const defaultHeadingOpen = md.renderer.rules.heading_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
   md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     const level = Number(tokens[idx].tag.slice(1));
     const title = tokens[idx + 1]?.content || '';
-    const baseSlug = slugify(title);
-    const count = env.headingCounts.get(baseSlug) || 0;
-    env.headingCounts.set(baseSlug, count + 1);
-    const id = count ? `${baseSlug}-${count + 1}` : baseSlug;
+    const id = headingId(title, env.headingCounts);
     tokens[idx].attrSet('id', id);
+    const alternate = tokens[idx].meta?.alternateFragment;
+    if (alternate) tokens[idx].attrSet('data-alternate-fragment', alternate);
     if (level >= 2 && level <= 3) env.toc.push({ level, id, title });
     return defaultHeadingOpen(tokens, idx, options, env, self);
   };
 
   return {
-    render(markdown, post = null) {
+    render(markdown, post = null, alternate = null) {
       const env = { toc: [], headingCounts: new Map(), disclosureCounts: new Map(), post, termCounter: 0, termStack: [] };
-      const html = md.render(markdown, env);
+      const tokens = md.parse(markdown, env);
+      if (alternate) pairHeadings(tokens, alternate);
+      const html = md.renderer.render(tokens, md.options, env);
       return { html, toc: env.toc };
     },
     renderSections(markdown, post = null) {
@@ -2401,7 +2426,7 @@ async function renderMajorIntel(language) {
     body: renderProjectStory(language),
     contentLang: zh ? 'zh-CN' : 'en', fixedLanguage: language,
     alternateUrl: projectsRoute(zh ? 'en' : 'zh') + 'major-intel/',
-    socialImagePath: zh ? 'assets/og-projects-zh.png' : 'assets/og-projects.png',
+    socialImagePath: zh ? 'assets/og-major-zh.png' : 'assets/og-major.png',
     socialImageAlt: zh ? 'major-intel 项目说明' : 'major-intel project walkthrough',
     extraHead: `<link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/project-story.css')}" />`,
     extraScripts: `<script type="module" src="${versionedAssetLink(ctx, 'assets/project-story.js')}"></script>`
@@ -2415,8 +2440,20 @@ export function blogIndexBody(posts, ctx) {
   // Featured is an editorial badge; latest always remains chronological and unique.
   const recent = displayPosts.slice(0, 6);
   const showArchive = discovery.archive.discoverable;
-  const latestHref = displayPosts[0] ? postHref(ctx, displayPosts[0]) : '';
-  const tagLinks = discovery.activeTagEntries
+  const latest = displayPosts[0];
+  const guide = latest?.slug === 'tiger-generative-retrieval-reading';
+  const experiment = guide && displayPosts.find(post => post.translationKey === 'tiger-semantic-id-codebook-capacity');
+  function writingLink(post, key, label) {
+    const variants = variantsForPost(posts, post);
+    const en = selectLanguagePosts(variants, 'en')[0];
+    const zh = selectLanguagePosts(variants, 'zh')[0];
+    const href = postHref(ctx, en);
+    return `<a class="btn writing-link" href="${href}" data-blog-nav-en="${href}" data-blog-nav-zh="${postHref(ctx, zh)}"${en === zh ? ` hreflang="${escapeHtml(en.lang)}"` : ''}>
+      <span data-blog-i18n="${key}">${label}</span>
+      <span class="writing-length">${en === zh ? originalLanguageHtml(en.lang) : '<span data-blog-i18n="edition_language">English</span>'} · <span data-blog-minutes="${en.readingMinutes}" data-blog-zh-minutes="${zh.readingMinutes}">${en.readingMinutes} min</span></span>
+    </a>`;
+  }
+  const tagLinks = discovery.indexTagEntries
     .map(([tag, count]) => `<a class="blog-tag" href="${tagHref(ctx, tag)}">${escapeHtml(tag)} (${count})</a>`)
     .join('');
 
@@ -2447,13 +2484,14 @@ export function blogIndexBody(posts, ctx) {
       <p data-blog-i18n="hero_desc">Research notes, experiments, and engineering practice.</p>
       <p class="blog-hero-author"><span data-blog-i18n="hero_byline">By</span> <a href="${ctx.link('resume/index.html')}" rel="author" data-blog-nav-en="${ctx.link('resume/index.html')}" data-blog-nav-zh="${ctx.link('zh/resume/index.html')}">Chenxu Wang</a></p>
       ${hintHtml('hint_hero')}
-${displayPosts.length > 1 ? `      <div class="blog-hero-actions">
-        <a class="btn btn-primary" href="${latestHref}" data-blog-nav-en="${latestHref}" data-blog-nav-zh="${postHref(ctx, selectLanguagePosts(variantsForPost(posts, displayPosts[0]), 'zh')[0])}" data-blog-i18n="hero_read_latest">Read latest</a>${showArchive ? `
+${displayPosts.length > 1 ? `      <div class="blog-hero-actions writing-actions">
+        ${guide ? writingLink(latest, 'hero_guide', 'TIGER paper guide') : writingLink(latest, 'hero_read_latest', 'Read latest')}
+        ${experiment ? writingLink(experiment, 'hero_experiment', 'My TIGER experiments') : ''}${showArchive ? `
         <a class="btn btn-outline" href="${ctx.link('blog/archive/index.html')}" data-blog-i18n="hero_browse_archive">Browse archive</a>` : ''}
       </div>` : ''}${showStats ? `
       <div class="blog-index-stats">
         <span><strong>${displayPosts.length}</strong> <span data-blog-i18n="stat_published">Published</span></span>
-        <span><strong>${discovery.activeTagEntries.length}</strong> <span data-blog-i18n="stat_topics">Browseable tags</span></span>
+        <span><strong>${discovery.indexTagEntries.length}</strong> <span data-blog-i18n="stat_topics">Browseable tags</span></span>
       </div>` : ''}
     </section>
 
@@ -2522,13 +2560,13 @@ async function renderPost(post, posts, renderer, options = {}) {
   const relativeFile = `blog/posts/${post.slug}/index.html`;
   const filePath = path.join(siteRoot, relativeFile);
   const ctx = createPageContext(filePath, siteRoot);
-  const { html, toc } = renderer.render(post.content, post);
+  const alternatePost = preview ? null : variantsForPost(posts, post).find(candidate => candidate.lang !== post.lang);
+  const { html, toc } = renderer.render(post.content, post, alternatePost);
   const languagePosts = selectLanguagePosts(posts, post.lang || SITE.lang);
   const index = languagePosts.findIndex((item) => item.slug === post.slug || postTranslationKey(item) === postTranslationKey(post));
   const newer = !preview && index > 0 ? languagePosts[index - 1] : null;
   const older = !preview && index >= 0 && index < languagePosts.length - 1 ? languagePosts[index + 1] : null;
   const related = preview ? [] : relatedPostsFor(post, languagePosts);
-  const alternatePost = preview ? null : variantsForPost(posts, post).find(candidate => candidate.lang !== post.lang);
   const tagRow = renderTags(ctx, post.tags, deriveBlogDiscovery(languagePosts).activeTags);
   const mathCss = post.math ? `<link rel="stylesheet" href="${versionedAssetLink(ctx, 'blog/assets/katex.min.css')}" />` : '';
   const renderedToc = post.toc ? tocHtml(toc) : '<p class="muted" data-blog-i18n="toc_disabled">Contents disabled.</p>';
@@ -2573,7 +2611,7 @@ ${alternatePost ? '' : originalLanguageHtml(post.lang)}
           ${blogCoverSlot(post)}
         </header>
         <details class="blog-toc blog-toc-mobile">
-          <summary data-blog-i18n="toc_title">Contents</summary>
+          <summary><span data-blog-i18n="toc_title">Contents</span><span class="reading-place" aria-hidden="true"></span></summary>
           <div class="blog-toc-mobile-body">
             ${hintHtml('hint_toc')}
             ${renderedToc}
@@ -2878,6 +2916,9 @@ async function renderResume(renderer, language) {
   let publicationMarkers = 0;
   const sections = renderer.renderSections(withoutDocumentTitle);
   const profileSectionKinds = ['education', 'publications', 'interests', 'projects', 'skills'];
+  const otherResume = await fs.readFile(path.join(rootDir, isZh ? 'resume.md' : 'resume.zh.md'), 'utf8');
+  const translatedSections = renderer.renderSections(otherResume.replace(/^#\s+[^\r\n]+\r?\n+/, ''));
+  if (translatedSections.length !== sections.length) throw new Error('The two CVs need corresponding sections');
   const profileSectionNavLabels = isZh
     ? ['教育背景', '论文', '研究兴趣', '代表项目', '技术能力']
     : ['Education', 'Papers', 'Research', 'Projects', 'Skills'];
@@ -2889,7 +2930,7 @@ async function renderResume(renderer, language) {
       publicationMarkers += 1;
       return publicationList;
     });
-    return `<section id="${escapeHtml(section.id)}" class="profile-section" data-profile-section="${escapeHtml(section.id)}" data-profile-kind="${profileSectionKinds[index] || 'section'}" aria-labelledby="${escapeHtml(section.id)}-title">
+    return `<section id="${escapeHtml(section.id)}" class="profile-section" data-profile-section="${escapeHtml(section.id)}" data-profile-kind="${profileSectionKinds[index] || 'section'}" data-alternate-fragment="${escapeHtml(translatedSections[index].id)}" aria-labelledby="${escapeHtml(section.id)}-title">
       <header class="profile-section-head">
         <div>
           <h2 id="${escapeHtml(section.id)}-title">${escapeHtml(section.title)}</h2>
@@ -2911,7 +2952,7 @@ async function renderResume(renderer, language) {
             <p class="blog-kicker">${text.kicker}</p>
           </div>
           <h1>${escapeHtml(profileData.name)}</h1>
-          <p class="profile-identity"><span class="profile-handle">@${escapeHtml(profileData.username)}</span><span>${escapeHtml(localized(profileData.location, language))}</span></p>
+          <p class="profile-identity"><span lang="zh-CN">王晨旭</span><span class="profile-handle">@${escapeHtml(profileData.username)}</span><span>${escapeHtml(localized(profileData.location, language))}</span></p>
           <p class="profile-summary">${escapeHtml(localized(profileData.about, language))}</p>
         </div>
         <div class="profile-command">
@@ -3454,20 +3495,32 @@ async function renderProjects(language) {
     type: 'SoftwareSourceCode', key: `repo:${repo.name}`, value: repo
   })));
   const title = t('Engineering', '工程实践');
-  const description = t('How duplicate listings, missing fields and follow-up questions affect the results of a search.', '从重复的招聘公告到缺少条件的专业查询，看看信息质量如何改变检索结果。');
+  const description = t('How many different jobs appear in the first ten results? In a job search project, I had to distinguish new openings from reposts and check the evidence behind each match.', '排在前十的招聘信息里，有几个不同的岗位？做岗位检索时，我需要分清新机会和旧公告的转载，还要核对每条匹配理由的依据。');
   const body = `
     <header class="research-header">
       <h1>${t('Retrieval in practice', '检索与匹配')}</h1>
       <p>${description}</p>
+      <div class="blog-hero-actions">
+        <a class="btn btn-outline" href="#practice">${t('Compare listings', '对照公告')}</a>
+        <a class="btn btn-outline" href="#evaluation">${t('Evaluate retrieval', '检索评测')}</a>
+        ${evidence.length ? `<a class="btn btn-outline" href="#project-major-intel">${t('Admissions prototype', '高考志愿检索原型')}</a>` : ''}
+      </div>
     </header>
+    <section class="research-section" data-portfolio-section aria-labelledby="my-work">
+      <div class="research-section-head"><h2 id="my-work">${t('My role on the team', '我的分工')}</h2><span>${t('Second half of 2026', '2026 年下半年')}</span></div>
+      <div class="practice-notes">
+        <p>${t('I structured job descriptions and helped build vector retrieval to find openings that fit a person’s preferences. As matches arrived, I displayed them in the app and linked each explanation to the original job description.', '我把职位描述整理成岗位画像，参与开发向量召回模块，按求职偏好查找候选岗位。在小程序里，我接入异步匹配任务，逐条展示返回的结果，让求职者可以从匹配理由回到原始岗位信息。')}</p>
+        <p>${t('Reposts complicate evaluation. If a copy appears in the training set and another in the test set, a field extractor may appear to handle unseen listings better than it does. I grouped copies by their original posting before splitting the data.', '评测字段提取时，同一份公告可能有多个转载版本。如果一个版本用于训练，另一个版本用于测试，就可能高估模型处理新公告的能力。我先按原始公告分组，再以组为单位划分训练集和测试集。')}</p>
+      </div>
+    </section>
     <section id="practice" class="research-section" data-portfolio-section aria-labelledby="records-title">
       <div class="research-section-head"><h2 id="records-title">${t('Matching records', '岗位数据核验')}</h2><span>${t('Fictional example', '虚构示例')}</span></div>
       ${renderJobExample(language)}
     </section>
-    <section class="research-section" data-portfolio-section aria-labelledby="test-title">
+    <section id="evaluation" class="research-section" data-portfolio-section aria-labelledby="test-title">
       <div class="research-section-head"><h2 id="test-title">${t('What would I test?', '怎样验证检索结果？')}</h2></div>
       <dl class="publication-research-notes">
-        <div><dt>${t('Field extraction', '字段提取')}</dt><dd>${t('Check the city, posting ID and application deadline against the source. Count missing values separately from errors. Keep all versions of a listing in the same data split.', '回到原公告核对城市、岗位编号和截止日期。未提及和提取错误分开统计。同一公告的多个版本分到同一组，避免训练集和测试集重复。')}</dd></div>
+        <div><dt>${t('Field extraction', '字段提取')}</dt><dd>${t('Check the city, posting ID and application deadline against the source. Count fields missing from the source separately from fields that were misread or overlooked.', '对照原公告逐项核实城市、岗位编号和截止日期。公告没有给出、模型没有提取、提取错误，这三种情况分开统计。')}</dd></div>
         <div><dt>${t('Retrieval', '候选召回')}</dt><dd>${t('For a given query, mark the openings that meet its constraints. Count how many the search finds and review every omission. A missing field alone cannot rule out a match.', '先为同一条求职意向标出所有符合条件的岗位，再看系统找到了多少，逐个排查遗漏原因。字段缺失时保留疑问，避免直接判为不符合。')}</dd></div>
         <div><dt>${t('Ranking', '结果排序')}</dt><dd>${t('Compare the top ten results before and after merging duplicates. Did distinct, relevant openings move up? Check whether any genuine options disappeared.', '对照去重前后的前十条结果，检查不同的合适岗位有没有排得更靠前，以及误合并是否让求职者错过机会。')}</dd></div>
       </dl>
@@ -3514,6 +3567,8 @@ async function renderTeaching(language) {
     title: zh ? '数学教学与可视化' : 'Teaching mathematics',
     description: zh ? '从几何图形理解乘积法则、凸函数与泰勒展开，配套中文讲义和互动图解。' : 'Explore the product rule, convexity and Taylor series through interactive diagrams and Chinese lecture notes.',
     body: teachingBody(language), schemaType: 'CollectionPage',
+    socialImagePath: zh ? 'assets/og-teaching-zh.png' : 'assets/og-teaching.png',
+    socialImageAlt: zh ? '王晨旭的数学图解与讲义，包含乘积微分法则、凸函数和 Taylor 展开' : 'Mathematics lessons on the product rule, convexity and Taylor series',
     contentLang: zh ? 'zh-CN' : 'en', fixedLanguage: language,
     alternateUrl: teachingRoute(zh ? 'en' : 'zh')
   }));
@@ -3637,7 +3692,7 @@ export function researchTopicBody(posts, child, language, ctx) {
         ${reading && evidence.some((item) => item.type === 'BlogPosting') ? `<a class="btn btn-primary" href="#evidence-BlogPosting">${isZh ? '阅读笔记' : 'Read notes'}</a>` : ''}
       </div>
     </header>
-    ${child.id === 'generative-recommendation' && experiment ? renderSemanticComparison(language, postHref(ctx, experiment.value)) : renderResearchFigure(child.id, language, { id: 'figure' })}
+    ${child.id === 'generative-recommendation' && experiment ? renderSemanticComparison(language, postHref(ctx, experiment.value), experiment.value.lang) : renderResearchFigure(child.id, language, { id: 'figure' })}
     ${child.id === 'point-cloud-registration' ? pointCloudStudy(language) : ''}
     ${evidence.length ? evidenceSections(ctx, evidence, language) : emptyEvidenceSection(language)}`;
 }
@@ -3686,8 +3741,8 @@ async function renderResearchTopic(posts, child, language) {
     body,
     jsonLd: metadata,
     schemaType: 'CollectionPage',
-    socialImagePath: isZh ? 'assets/og-research-zh.png' : 'assets/og-research.png',
-    socialImageAlt: isZh ? 'wcx12 研究方向与公开成果索引页面' : 'wcx12 research topics and public evidence index page',
+    socialImagePath: detailImage('research', child.id, isZh),
+    socialImageAlt: `${title} · ${description}`,
     contentLang: isZh ? 'zh-CN' : 'en',
     fixedLanguage: language,
     alternateUrl: alternateRoute,
@@ -3742,6 +3797,7 @@ async function renderPublicationDetail(publication, language) {
         </div>
       </header>
       ${contributionNote(publication.slug, language)}
+      ${paperResult(publication.slug, language)}
       ${topic ? renderResearchFigure(topic.id, language, { id: 'figure' }) : ''}
       ${publicationResearchNotesHtml(publication, language) ? `<section class="research-section" aria-labelledby="publication-findings-title"><div class="research-section-head"><h2 id="publication-findings-title">${isZh ? '方法、结果与局限' : 'Method, results, and limitations'}</h2></div>${publicationResearchNotesHtml(publication, language)}</section>` : ''}
       <section class="research-section" aria-labelledby="publication-record-title">
@@ -3800,8 +3856,8 @@ async function renderPublicationDetail(publication, language) {
     articleAuthorUrl: absoluteUrl(resumeRoute(language)),
     articleSection: topic ? localized(topic.title, language) : publication.venue,
     articleTags: topic ? [localized(topic.title, language), localized(topic.label, language), publication.venue] : [publication.venue],
-    socialImagePath: isZh ? 'assets/og-publications-zh.png' : 'assets/og-publications.png',
-    socialImageAlt: isZh ? 'Chenxu Wang 论文与出版记录' : 'Chenxu Wang publications and publisher-linked records',
+    socialImagePath: detailImage('publications', publication.slug, isZh),
+    socialImageAlt: `${publication.title} · ${summary}`,
     contentLang: isZh ? 'zh-CN' : 'en',
     fixedLanguage: language,
     alternateUrl: alternateRoute

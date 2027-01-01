@@ -3,7 +3,7 @@
 ## Education
 
 - **{{EDUCATION_INSTITUTION}}**\
-  {{EDUCATION_MAJOR}}, {{EDUCATION_PERIOD}}
+  Undergraduate studies in {{EDUCATION_MAJOR}}, {{EDUCATION_PERIOD}}
 
 [University Island](https://wcx12.github.io/university-island/) is a 3D map of the places I remember from my four years at BIT.
 
@@ -26,6 +26,8 @@ As first author on both papers, I contributed to the study design, methods, data
 
 ## Selected Projects
 
+- **[Job search and matching](../projects/) · Team project, second half of 2026**\
+  I helped build vector retrieval for job listings, linked match explanations to the source text and checked for duplicate postings. For field extraction tests, I kept copies of the same posting in one split to prevent overlap between training and test data.
 - **[FusionTrack](https://github.com/wcx12/FusionTrack) · Undergraduate thesis**\
   In a [point cloud registration](../research/point-cloud-registration/) experiment, I found that more refinement steps reduced rotation error but increased the distance between the two point sets. [Experiment log](https://github.com/wcx12/FusionTrack/blob/main/code/registration/EXPERIMENT_RECORD.md#L817-L836)
 - **[major-intel](../projects/major-intel/) · Public retrieval prototype**\

@@ -27,7 +27,7 @@ for (const story of document.querySelectorAll('[data-major-story]')) {
     button.addEventListener('click', () => chooseStep(Number(button.dataset.storyStep)));
   }
   context.addEventListener('change', compare);
-  next.addEventListener('click', () => chooseStep(active % steps.length + 1));
+  next.addEventListener('click', () => steps[active % steps.length].click());
   chooseStep(active);
   compare();
   for (const el of story.querySelectorAll('.mi-steps, .mi-advance, .mi-context')) el.hidden = false;

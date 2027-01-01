@@ -78,10 +78,12 @@ function initRegistration(figure) {
   figure.querySelector('[data-align]').addEventListener('click', () => {
     input.value = 0;
     update();
+    input.dispatchEvent(new Event('change'));
   });
   figure.querySelector('[data-reset]').addEventListener('click', () => {
     input.value = initialAngle;
     update();
+    input.dispatchEvent(new Event('change'));
   });
   update();
 }

@@ -259,7 +259,7 @@ This is why this article never uses tuple-test to select configurations.
 
 The Sports official baseline uses three `[256,256,256]` codebooks, KMeans initialization, and a straight-through gradient estimator. The RQ-VAE is trained for 400k steps, and the generative model is trained for 10k steps. It is the fixed reference for all subsequent modifications, not a weak baseline we selected after seeing the current results.
 
-#### Full Data: Sports Official Baseline
+### Full Data: Sports Official Baseline
 
 | Metric | Result |
 |---|---:|
@@ -277,7 +277,7 @@ The first layer has only one effective branch, but the second and third layers s
 
 The main value of this phase is not finding the final method, but ruling out wrong explanations. Balanced KMeans shows that the embedding geometry allows high coverage; reset shows that dead codes are indeed part of the problem; but the recommendation results show that neither is sufficient.
 
-#### Full Data: Initialization, Exploration, And Reset
+### Full Data: Initialization, Exploration, And Reset
 
 | Method | Motivation | RQ loss | usage L0/L1/L2 | H(full) | unique / singleton | valid NDCG | test NDCG |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -287,7 +287,7 @@ The main value of this phase is not finding the final method, but ruling out wro
 
 Offline balanced residual KMeans can produce 100% usage in all three layers in both raw-768 and encoder-32 spaces. At initialization, it also reaches `94.35%` unique and `89.92%` singleton, with a maximum full bucket size of only 24. The representation reconcentrates after training, so the main issue lies in training dynamics, not in the data being impossible to disperse by quantization.
 
-#### Conclusion Boundary: Which Explanations This Phase Rules Out
+### Conclusion Boundary: Which Explanations This Phase Rules Out
 
 1. **The embeddings are not naturally a single cluster.** Offline balanced clustering can cover all codes.
 2. **Dead codes are not the only cause of collapse.** Reset improves usage but does not recover downstream performance.
@@ -298,7 +298,7 @@ Offline balanced residual KMeans can produce 100% usage in all three layers in b
 
 The original intent of layerwise learning-rate decay is to make later layers face a more stable residual. But when older layers are frozen too early, or kept at only a very small learning rate, the earlier layers themselves can degrade. The key change in active-prefix is that, when training a new layer, already activated prefix layers can still adapt jointly.
 
-#### Full Data: Layerwise Training Series
+### Full Data: Layerwise Training Series
 
 | Method | Core change | usage L0/L1/L2 | H(full) | unique / singleton | valid NDCG | test NDCG |
 |---|---|---:|---:|---:|---:|---:|
@@ -308,7 +308,7 @@ The original intent of layerwise learning-rate decay is to make later layers fac
 
 The layerwise+reset configuration has 100% usage in the later two layers, yet its downstream result is one of the worst in this group. This again shows that "every layer is fully used" does not mean full paths are balanced, nor that the decoder can learn them.
 
-#### Control Experiment: Why Longer Generative-Model Training Did Not Change The Conclusion
+### Control Experiment: Why Longer Generative-Model Training Did Not Change The Conclusion
 
 We fixed the same active-prefix RQ-VAE, continued training from the original 10k decoder best checkpoint, and restored the optimizer state. Within 20k steps, no new checkpoint exceeded the original best; the final valid/test remained `0.2749/0.2353`.
 
@@ -318,7 +318,7 @@ This experiment rules out only one narrow explanation: the gap between active-pr
 
 The goal of the soft regularizer is to approximate the true assignment with differentiable probabilities. It works in engineering terms and brings real NDCG gains; the problem is that the actual SID is determined by hard argmin, while soft probabilities can look uniform near decision boundaries.
 
-#### Technical Details: Exact Definition Of The Soft Distribution Regularizer
+### Technical Details: Exact Definition Of The Soft Distribution Regularizer
 
 For item $i$ and code $k$ in layer $l$, first compute the normalized distance $\widetilde d_{ik}^{(l)}$, then define a soft assignment with temperature $\tau$:
 
@@ -357,7 +357,7 @@ $$
 
 The code defines row-std normalization by first subtracting each item's minimum distance, then dividing by the standard deviation of that item's distances to all codes. This addresses distance scale; it does not change the hard argmin.
 
-#### Technical Details: 500-Step Numeric-Scale Probes
+### Technical Details: 500-Step Numeric-Scale Probes
 
 | Probe | eval total | usage L0/L1/L2 | Observation |
 |---|---:|---:|---|
@@ -371,7 +371,7 @@ The code defines row-std normalization by first subtracting each item's minimum 
 
 These probes were used only to find the numerical scale. They have no decoder and should not be compared as recommendation results.
 
-#### Full Data: Global Regularization, Prefix Regularization, And Soft/Hard Mismatch
+### Full Data: Global Regularization, Prefix Regularization, And Soft/Hard Mismatch
 
 Global soft 100k increases Sports L0 usage from `0.4%` to `24.6%`, H(full) from `9.330` to `10.683`, and valid/test NDCG from `0.2376/0.2122` to `0.2633/0.2301`.
 
@@ -397,7 +397,7 @@ The gentle full training run reached L0 usage `29.3%`, H(full) `10.766`, and uni
 
 The core of hard-ST is not increasing the entropy weight again, but changing which assignment the regularizer uses in the forward pass. The statistics used during training and the final SIDs both observe the same hard argmin, while gradients are approximately propagated through soft probabilities.
 
-#### Technical Details: hard-ST Forward And Backward
+### Technical Details: hard-ST Forward And Backward
 
 Let the soft assignment be $q_{ik}$, and let the hard argmin one-hot be
 
@@ -426,7 +426,7 @@ $$
 
 This is precisely hard-forward / soft-backward: the regularization loss counts real hard buckets in the forward pass, while still updating distances and codebooks in the backward pass. It is a gradient estimator, not the true derivative of hard argmin.
 
-#### Full Data: hard-ST Short Probe And Full Training
+### Full Data: hard-ST Short Probe And Full Training
 
 The 10k probe already reached: usage `98.4%/94.9%/96.9%`, H(full) `10.939`, unique `74.11%`, singleton `60.79%`, and maximum full bucket size 38.
 
@@ -444,7 +444,7 @@ Full 100k equal-width result:
 
 Relative to global soft, valid/test NDCG improved from `0.2633/0.2301` to `0.3228/0.2835`; relative to active-prefix, test NDCG improved from `0.2353` to `0.2835`.
 
-#### Conclusion Boundary: What The hard-ST Comparison Can Prove
+### Conclusion Boundary: What The hard-ST Comparison Can Prove
 
 hard-ST and the official baseline do not differ by only one Boolean switch: the official RQ budget is 400k, while the hard-ST main matrix is 100k; hard-ST also uses global and prefix regularization and their associated parameters. Therefore, the experiment supports "the full hard-ST training recipe is better," but cannot precisely attribute all gains to straight-through hard assignment alone.
 
@@ -460,7 +460,7 @@ $$
 
 and changes only whether capacity is placed in the earlier, middle, or later layers. This rules out "one configuration only has a larger paper combinatorial space," but it does not rule out end-to-end differences caused by different output heads and quantization geometry.
 
-#### Experimental Design: Why We First Ran Two Short Capacity Probes
+### Experimental Design: Why We First Ran Two Short Capacity Probes
 
 | 10k probe | usage L0/L1/L2 | H(full) | effective full paths | unique / singleton | maximum full bucket |
 |---|---:|---:|---:|---:|---:|
@@ -469,7 +469,7 @@ and changes only whether capacity is placed in the earlier, middle, or later lay
 
 `[128,256,512]` improved H(full), unique, and singleton at the same time, so it entered the full pipeline. The short probes had no decoder and served only as a compute-screening step.
 
-#### Full Data: Six Same-Total-Capacity Results On Sports
+### Full Data: Six Same-Total-Capacity Results On Sports
 
 | Capacity layout | RQ total / recon | effective branches $B_0/B_1/B_2$ | H(full) | effective full paths | unique / singleton | valid NDCG | test NDCG |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -486,7 +486,7 @@ This table directly rules out three single-metric rules:
 - Back-loading has the lowest reconstruction, but is not the winner.
 - `[512,128,256]` and `[512,256,128]` have the same first layer, but the latter is better, showing that middle-layer branching cannot be ignored.
 
-#### Conclusion Boundary: What Changes When The Capacity Layout Changes
+### Conclusion Boundary: What Changes When The Capacity Layout Changes
 
 Changing $K_l$ changes at least three things:
 
@@ -500,7 +500,7 @@ Therefore, this experiment identifies the end-to-end effect of the capacity conf
 
 The moderately front-loaded configuration originally generates three layers in the order `L0 -> L1 -> L2`. The order ablation fully reuses the RQ-VAE and item-to-SID mapping, changing only the decoder input/output order to `L2 -> L1 -> L0`.
 
-#### Full Data: Sports Forward Versus Reverse Order
+### Full Data: Sports Forward Versus Reverse Order
 
 | decoder order | valid NDCG@10 | test NDCG@10 | dynamic preference | dynamic constraint | dynamic conflict |
 |---|---:|---:|---:|---:|---:|
@@ -509,7 +509,7 @@ The moderately front-loaded configuration originally generates three layers in t
 
 Because the SIDs, collisions, and RQ representation are fully fixed, this difference is closer to a causal effect of "prediction order" than cross-capacity comparisons are. It still depends on the current T5 decoder and training protocol, and cannot be automatically extrapolated to arbitrary generative architectures.
 
-#### Full Data: Order Replication Across Five Datasets
+### Full Data: Order Replication Across Five Datasets
 
 | Dataset | forward valid NDCG | reverse valid NDCG | absolute drop | forward test NDCG | reverse test NDCG |
 |---|---:|---:|---:|---:|---:|
@@ -521,7 +521,7 @@ Because the SIDs, collisions, and RQ representation are fully fixed, this differ
 
 The forward order is higher on all five validation sets and all five frozen test sets. Musical has the smallest gap, showing that directionality is a stable pattern while the effect size is still dataset-dependent.
 
-#### Evaluation Protocol: Sports Item-Level And Tuple Metrics Side By Side
+### Evaluation Protocol: Sports Item-Level And Tuple Metrics Side By Side
 
 | Sports configuration | item test NDCG@10 | tuple test NDCG@10 |
 |---|---:|---:|
@@ -537,7 +537,7 @@ The two values have different scales and candidate spaces, so subtracting them d
 
 The cross-dataset experiments use the same seed2024, the same validation-only selection rule, and the same four core capacity configurations. Toys and Office were run first under preregistration; Video and Musical were preregistered as the remaining feasible Amazon categories before observing their results.
 
-#### Full Data: Sizes Of The Five Datasets
+### Full Data: Sizes Of The Five Datasets
 
 | Dataset | users | items | interactions | train interactions | avg interactions/user | interactions/item |
 |---|---:|---:|---:|---:|---:|---:|
@@ -547,7 +547,7 @@ The cross-dataset experiments use the same seed2024, the same validation-only se
 | Video_Games | `44,409` | `14,862` | `396,755` | `307,937` | `8.934` | `26.70` |
 | Musical_Instruments | `23,759` | `9,137` | `197,639` | `150,121` | `8.318` | `21.63` |
 
-#### Full Data: Validation And Test NDCG@10 For Four Capacity Configurations
+### Full Data: Validation And Test NDCG@10 For Four Capacity Configurations
 
 | Dataset | back-loaded `[128,256,512]` | equal-width `[256,256,256]` | moderately front-loaded `[512,256,128]` | extremely front-loaded `[1024,256,64]` | validation winner |
 |---|---:|---:|---:|---:|---|
@@ -564,7 +564,7 @@ The cross-dataset experiments use the same seed2024, the same validation-only se
 
 Video's frozen test value favors moderate front-loading, but the selection rule cannot be rewritten after seeing the test set, so the final selection remains the extreme front-loading chosen by validation.
 
-#### Full Data: 20 Effective-Path Results Across Five Datasets
+### Full Data: 20 Effective-Path Results Across Five Datasets
 
 Coverage is defined as $N_{\mathrm{eff}}/N$, not the actual unique SID ratio.
 
@@ -593,7 +593,7 @@ Coverage is defined as $N_{\mathrm{eff}}/N$, not the actual unique SID ratio.
 
 If we look only at effective paths, extreme front-loading is almost always better; if we look at NDCG, it is the winner only on Video. Total path count is therefore a necessary diagnostic quantity, not a model-selection objective.
 
-#### Technical Details: Unique IDs, Singleton, Maximum Bucket, And Coverage
+### Technical Details: Unique IDs, Singleton, Maximum Bucket, And Coverage
 
 Let the set of actually observed complete SIDs be $\mathcal S_{\mathrm{obs}}$, and let each complete SID bucket contain $n_s$ items.
 
@@ -628,7 +628,7 @@ which is not the unique SID ratio. Unique counts only non-empty buckets; $N_{\ma
 
 The first-layer effective branching of the five official baselines is far below the nominal 256. Toys and Video can reach 100% usage in later-layer codebooks, but that still does not refute first-layer collapse, because many later-layer codewords may unfold only under a very small number of early prefixes.
 
-#### Full Data: Five-Dataset Comparison Between Official Baseline And Equal-Width hard-ST
+### Full Data: Five-Dataset Comparison Between Official Baseline And Equal-Width hard-ST
 
 | Dataset | official effective branches $B_0/B_1/B_2$ | official H(full) | official effective paths | official/Hard-ST unique | official/Hard-ST valid NDCG | official/Hard-ST test NDCG |
 |---|---:|---:|---:|---:|---:|---:|
@@ -640,7 +640,7 @@ The first-layer effective branching of the five official baselines is far below 
 
 Equal-width hard-ST improves unique SID, validation NDCG, and frozen test NDCG on all five datasets. This supports the claim that shallow collapse in the official recipe is reproducible across datasets, but it is still a comparison of full recipes, not a single-component causal estimate.
 
-#### Full Data: How Collisions Inflate tuple-test
+### Full Data: How Collisions Inflate tuple-test
 
 | Dataset | official/Hard-ST non-singleton items | official/Hard-ST item test NDCG | official/Hard-ST tuple test NDCG |
 |---|---:|---:|---:|
@@ -657,7 +657,7 @@ Therefore tuple HR/NDCG must be reported together with unique, singleton, maximu
 
 Musical is not weak overall. Its best validation NDCG, `0.3882`, is higher than Sports, Toys, and Office. The word "counterexample" refers only to the relative ranking of capacity layouts differing from most datasets.
 
-#### Full Data: Three Key Musical Configurations
+### Full Data: Three Key Musical Configurations
 
 | Musical configuration | valid NDCG | RQ reconstruction | effective branches $B_0/B_1/B_2$ | H(full) | effective paths | unique SID |
 |---|---:|---:|---:|---:|---:|---:|
@@ -667,7 +667,7 @@ Musical is not weak overall. Its best validation NDCG, `0.3882`, is higher than 
 
 Extreme front-loading is higher in effective paths and unique, yet lowest in validation NDCG. This is the clearest counterexample to "more total paths is better."
 
-#### Technical Details: Similar Total Entropy Can Still Hide Completely Different Layer Allocation
+### Technical Details: Similar Total Entropy Can Still Hide Completely Different Layer Allocation
 
 The entropy-chain decomposition of the back-loaded configuration is
 
@@ -711,7 +711,7 @@ $$
 
 The two configurations have similar total information, but extreme front-loading pushes most information into the first layer and rapidly exhausts conditional increments in the later layers. It can produce more unique SIDs, yet no longer forms the same strong "coarse split followed by refinement" structure.
 
-#### Evidence Interpretation: What The Generative Model's Layerwise Loss Shows
+### Evidence Interpretation: What The Generative Model's Layerwise Loss Shows
 
 | Musical configuration | hierarchy-0 loss | hierarchy-1 loss | hierarchy-2 loss | total loss |
 |---|---:|---:|---:|---:|
@@ -722,7 +722,7 @@ The two configurations have similar total information, but extreme front-loading
 
 The more capacity is front-loaded, the harder L0 classification becomes and the easier L1/L2 become. This is consistent with "later conditional branching is exhausted." But the lowest total loss belongs to moderate front-loading, while the NDCG winner is back-loading, so token-level likelihood is also not a sufficient proxy for ranking quality.
 
-#### Conclusion Boundary: Data Size Is Not Yet A Sufficient Explanation For The Musical Counterexample
+### Conclusion Boundary: Data Size Is Not Yet A Sufficient Explanation For The Musical Counterexample
 
 Musical is indeed the smallest dataset: 150,121 train interactions and 9,137 items. But the current cross-dataset comparison cannot confirm scale as the only cause:
 
@@ -741,7 +741,7 @@ Extreme front-loading pushes Musical's per-L0-class support lower, which may inc
 
 To truly test the scale effect, Video should be downsampled to Musical's train-interaction count while preserving Video's item/metadata structure, and then the capacity matrix should be repeated.
 
-#### Additional Clue: What The Item Category Hierarchy Suggests
+### Additional Clue: What The Item Category Hierarchy Suggests
 
 We use the Amazon metadata category tree as a posterior proxy, observing whether the coarse catalog layer is concentrated and whether deeper layers continue to unfold. This is not a training label and not proof; it only helps formulate a mechanism hypothesis.
 
@@ -765,7 +765,7 @@ The current experiments do not prove that it is the only cause, a sufficient cau
 
 ## Which Conclusions Are Solid, And Which Are Still Interpretations
 
-#### Evidence Grading: Conclusions Stably Supported By The Current Five Datasets
+### Evidence Grading: Conclusions Stably Supported By The Current Five Datasets
 
 | Proposition | Direct evidence |
 |---|---|
@@ -776,7 +776,7 @@ The current experiments do not prove that it is the only cause, a sufficient cau
 | capacity allocation is task-dependent | 3 moderate-front winners, 1 extreme-front winner, 1 back-loaded winner |
 | tuple metrics are affected by optimistic collision bias | three datasets show worse item metrics but higher tuple metrics |
 
-#### Evidence Grading: Partially Supported Propositions
+### Evidence Grading: Partially Supported Propositions
 
 | Proposition | Current judgment | Missing evidence |
 |---|---|---|
@@ -785,7 +785,7 @@ The current experiments do not prove that it is the only cause, a sufficient cau
 | Musical is hurt by overly fast later-branch decay | reasonable mechanism candidate | oracle-prefix, layer-loss, and prefix-entropy interventions |
 | smaller data prefers back-loaded capacity | current evidence insufficient | downsampling experiments with matched domain structure |
 
-#### Evidence Grading: Simple Rules Already Weakened
+### Evidence Grading: Simple Rules Already Weakened
 
 - Use more codes, and recommendation will naturally improve.
 - Higher unique SID or more effective paths necessarily means higher NDCG.
@@ -798,7 +798,7 @@ The current experiments do not prove that it is the only cause, a sufficient cau
 
 The next round should not continue expanding the capacity grid without a goal. The most informative experiments are those that hold as many parts fixed as possible and intervene on one mechanism.
 
-#### Follow-Up Validation: Six Minimal Experiments In Priority Order
+### Follow-Up Validation: Six Minimal Experiments In Priority Order
 
 1. **Oracle-prefix decoder, without retraining RQ.** At inference time, first force the correct $S_0$, then force the correct $(S_0,S_1)$. If extreme front-loading catches up quickly under correct prefixes, the main bottleneck is early-routing error propagation.
 2. **Fixed SID, changing only L0 loss weight or label smoothing.** If extreme front-loading recovers, wide-L0 decoder learnability contributes substantially, rather than tokenizer information being insufficient by itself.
@@ -825,7 +825,7 @@ To avoid "choosing the model after seeing the test set," the experiments follow 
 4. **Use item-level metrics as the basis for main conclusions.** Tuple metrics count hitting the same semantic ID as success and can be optimistically biased by collisions, so they are diagnostic only.
 5. **Use the same random seed for all main matrices.** This makes the current matrix internally comparable, but it is also the most important statistical limitation of the article.
 
-#### Method Boundary: Which Differences Cannot Be Attributed To A Single Switch
+### Method Boundary: Which Differences Cannot Be Attributed To A Single Switch
 
 The official baseline trains the RQ-VAE for 400k steps, while the hard-ST main matrix trains for 100k steps; hard-ST also uses global and prefix distribution regularization. Therefore, this article supports "the full hard-ST training recipe is better than the unmodified official configuration," but cannot precisely attribute all gains to straight-through hard assignment alone.
 

@@ -19,10 +19,15 @@ const report = { at: new Date().toISOString(), base: base.href,
 const locales = ['', 'zh/'];
 const routes = [
   ...locales.flatMap(prefix => ['', 'research/', 'research/generative-recommendation/',
-    'research/point-cloud-registration/', 'projects/', 'projects/major-intel/',
+    'research/point-cloud-registration/', 'research/vpr/', 'research/medical-image-analysis/',
+    'projects/', 'projects/major-intel/', 'publications/',
     'teaching/', 'publications/tf-vpr/', 'publications/synergistic-learning-active-learning/',
     'resume/'].map(route => prefix + route)),
-  'research/vpr/', 'zh/research/medical-image-analysis/', 'blog/posts/tiger-generative-retrieval-reading/'
+  'blog/', 'blog/archive/',
+  ...(await fs.readdir(path.join(artifact, 'blog'), { recursive: true }))
+    .map(file => file.split(path.sep).join('/'))
+    .filter(file => /^(posts|tags)\/[^/]+\/index\.html$/.test(file))
+    .map(file => 'blog/' + file.slice(0, -'index.html'.length))
 ];
 const moved = new Map(locales.flatMap(prefix => [
   [prefix + 'research/agent/', prefix + 'projects/'],
@@ -39,10 +44,13 @@ try {
   const resources = ['site-tokens.css', 'site-nav.css', 'site-motion.js', 'site-motion.css',
     'theme-init.js', 'site-data.js', 'research-config.json', 'assets/editorial.css', 'assets/alignment.js', 'assets/bunny.bin',
     'assets/landing.js', 'assets/job-example.css', 'assets/semantic-comparison.css', 'assets/portfolio-sections.css',
+    ...(await fs.readdir(path.join(artifact, 'assets'))).filter(file => /^og-[\w-]+\.png$/.test(file)).map(file => 'assets/' + file),
     'assets/fonts/newsreader-latin.woff2', 'assets/figures.js',
     'assets/figures.css', 'assets/project-story.js', 'assets/project-story.css',
     'assets/reading.css', 'assets/cv.css', 'blog/assets/blog.js', 'blog/assets/blog.css',
-    'blog/assets/cover-drawings.js', 'sitemap.xml', '404.html'];
+    'blog/assets/cover-drawings.js', 'blog/assets/katex.min.css', 'blog/assets/katex.min.js',
+    'blog/assets/auto-render.min.js', 'blog/assets/markdown-it.min.js', 'blog/assets/js-yaml.min.js',
+    'blog/drafts/index.html', 'sitemap.xml', '404.html'];
   for (const file of [...allRoutes.map(route => `${route}index.html`), ...resources]) {
     const url = new URL(file, base);
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
@@ -91,22 +99,24 @@ try {
         await expect(recall.locator('[data-series]:visible .recall-bar strong')).toHaveText(results);
       }
       await expect(page.locator('[data-publication] a[href^="https://github.com/ddfs430/"]')).toHaveCount(2);
-      for (const destination of ['publications/tf-vpr/', 'projects/major-intel/', 'research/generative-recommendation/',
+      await expect(page.locator('[data-publication="tf-vpr"] h3 a')).toHaveAttribute('href', /publications\/tf-vpr\/\?dataset=SVOX\+Night$/);
+      await expect(page.locator('.intro-copy a[href="#practice"]')).toBeVisible();
+      await expect(page.locator('#practice a[href$="projects/#evaluation"]')).toBeVisible();
+      await expect(page.locator('[data-job-example]')).toHaveCount(0);
+      for (const destination of ['projects/major-intel/', 'research/generative-recommendation/',
         'research/point-cloud-registration/', 'teaching/', 'resume/']) {
         const link = page.locator(`main a[href$="${destination}"]`).first();
         await expect(link).toBeVisible();
         assert.equal(await link.evaluate(a => a.href), new URL(route + destination, base).href);
       }
     }
-    if (!localRoute || localRoute === 'projects/') {
+    if (localRoute === 'projects/') {
       const example = page.locator('#practice [data-job-example]');
       for (const [id, en, cn] of [['city', 'Keep both', '分别保留'], ['missing', 'Check the source', '暂不判断'],
         ['url', 'Merge the two', '合并为一条']]) {
         await example.locator(`[data-job-case="${id}"]`).check();
         await expect(example.locator('[data-job-decision]:visible')).toHaveText(zh ? cn : en);
       }
-    }
-    if (localRoute === 'projects/') {
       await expect(page.locator('main [data-evidence-key]')).toHaveAttribute('data-evidence-key', 'repo:major-intel');
     }
     if (localRoute === 'research/') {
@@ -114,6 +124,7 @@ try {
       await expect(page.locator('.research-topic-link[href$="generative-recommendation/"]')).toBeVisible();
     }
     if (localRoute === 'research/generative-recommendation/') {
+      await expect(page.locator('#capacity')).toContainText('0.2905');
       const comparison = page.locator('[data-semantic-comparison]');
       for (const [id, gap] of [['toys', '0.0511'], ['musical', '0.0103'], ['sports', '0.0246']]) {
         await comparison.locator(`[data-semantic-category="${id}"]`).check();
@@ -139,16 +150,23 @@ try {
       const topic = route.split('/').at(-2);
       await expect(page.locator(`[data-research-figure="${topic}"][data-enhanced="true"]`)).toBeVisible();
     }
-    if (localRoute.startsWith('publications/')) {
+    if (localRoute.startsWith('publications/') && localRoute !== 'publications/') {
       await expect(page.locator('.role-note')).toContainText('ddfs430');
     }
     if (localRoute === 'teaching/') {
       await expect(page.locator('main .lesson-link[hreflang="zh-CN"]')).toHaveCount(5);
+      await expect(page.locator('.lesson a[type="application/pdf"]')).toHaveCount(4);
     }
+    if (localRoute === 'publications/tf-vpr/') await expect(page.locator('#matched tr[data-matched]')).toHaveCount(4);
+    if (localRoute === 'publications/synergistic-learning-active-learning/') await expect(page.locator('#budget')).toContainText('82.47%');
+    if (localRoute === 'blog/') await expect(page.locator('.writing-link').first()).toBeVisible();
     if (localRoute === 'resume/') {
       await expect(page.locator('main a[href*="github.io/university-island/"]')).toBeVisible();
     }
-    if (route.includes('tiger-generative')) await expect(page.locator('.katex').first()).toBeVisible();
+    if (route.startsWith('blog/posts/tiger-')) {
+      await expect(page.locator('.katex').first()).toBeVisible();
+      await expect(page.locator('.katex-error')).toHaveCount(0);
+    }
     if (route === 'missing-release-check/') {
       await page.locator('a[href="/wcx12/"]').first().click();
       await expect(page.locator('.editorial-home [data-recall]')).toHaveAttribute('data-ready', 'true');

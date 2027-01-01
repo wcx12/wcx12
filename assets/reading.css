@@ -85,6 +85,39 @@
 }
 
 .editorial-blog .blog-hero-actions .btn:hover { color: var(--ink); }
+.editorial-blog .blog-index-hero .writing-actions {
+  display: grid;
+  grid-row: 1 / span 3;
+  align-self: center;
+  gap: .5rem;
+}
+.editorial-blog .writing-actions .writing-link {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  gap: .16rem;
+  text-decoration: none;
+  text-align: start;
+  padding: .35rem 0;
+  white-space: normal;
+}
+.writing-link > span:first-child { text-decoration: underline; text-underline-offset: .22em; }
+.editorial-blog .writing-link .writing-length,
+.editorial-blog .writing-link .blog-original-label {
+  color: var(--muted);
+  font: 400 .88rem/1.5 var(--sans);
+}
+@media (max-width: 860px) {
+  .editorial-blog .blog-index-hero .writing-actions {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    display: flex;
+    justify-content: start;
+    flex-wrap: wrap;
+    gap: .35rem 1.5rem;
+    margin-top: .35rem;
+  }
+}
 
 /* Section names already explain what is in each list. Keep the year on archive pages. */
 .editorial-blog :is(.blog-index-stats, .blog-kicker, .blog-section-label[data-blog-i18n],
@@ -345,6 +378,18 @@
 .editorial-blog .blog-disclosure-body { color: var(--ink); }
 .editorial-blog .blog-content table { font: 400 .97rem/1.6 var(--sans); }
 .editorial-blog .blog-content :is(th,td) { border-color: var(--rule); }
+@media screen {
+  .editorial-blog .blog-content table[data-frozen-key] tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--paper);
+    box-shadow: inset -1px 0 var(--rule), inset 0 -1px var(--rule);
+  }
+  .editorial-blog .blog-content table[data-frozen-key] tr > th:first-child {
+    background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+  }
+}
 
 .editorial-blog .blog-post-layout .blog-toc {
   padding: 0;
@@ -375,8 +420,35 @@
   text-transform: none;
   border-block: 1px solid var(--rule);
 }
-.editorial-blog .blog-toc-mobile-body { max-height: none; padding: 1rem .5rem; border-top: 0; }
-.editorial-blog .blog-toc-mobile-body a { min-height: 40px; }
+.editorial-blog .blog-toc-mobile-body { max-height: min(58dvh,32rem); padding: .75rem .5rem; border-top: 0; }
+.editorial-blog .blog-toc-mobile-body a { min-height: 44px; }
+.editorial-blog .reading-place { display: none; }
+.editorial-blog .blog-post-layout .blog-toc-mobile[data-reading-menu] {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--paper);
+}
+.editorial-blog [data-reading-menu] > summary { gap: .8rem; }
+.editorial-blog [data-reading-menu] .reading-place {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 .9rem/1.5 var(--sans);
+  color: var(--muted);
+}
+.editorial-blog [data-reading-menu] .blog-toc-mobile-body {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  box-shadow: 0 16px 20px -18px #192b3260;
+}
+.editorial-blog .blog-content :is(a,button,input,select,summary,[tabindex]) {scroll-margin-top: 4.5rem;}
 .editorial-blog .blog-toc a:focus-visible { outline-offset: -2px; }
 
 .editorial-blog .blog-archive-list { margin-top: 1.5rem; gap: 0; }

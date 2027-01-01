@@ -15,7 +15,8 @@ const hrefs = (html, base) => [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].m
 const main = html => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
 
 test('identity and location retain the confirmed profile without an outdated employment label', () => {
-  assert.equal(profileData.education.major.zh, '数据科学');
+  assert.equal(profileData.education.major.zh, '数据科学与大数据技术');
+  assert.equal(profileData.education.major.en, 'Data Science and Big Data Technology');
   assert.equal(profileData.location.zh, '中国深圳');
   assert.equal(profileData.experience, undefined);
   assert.equal(profileData.currentWork, undefined);
@@ -163,7 +164,7 @@ test('old home bookmarks resolve only to known local topics and existing figure 
 
 test('switching languages retains work anchors and clears a previous anchor after native navigation', () => {
   for (const zh of [false, true]) {
-    for (const [route, anchor] of [['projects/', '#project-major-intel'], ['research/point-cloud-registration/', '#project-FusionTrack'], ['research/vpr/', '#figure']]) {
+    for (const [route, anchor] of [['projects/', '#project-major-intel'], ['projects/', '#my-work'], ['projects/major-intel/', '#mi-title'], ['research/point-cloud-registration/', '#project-FusionTrack'], ['research/vpr/', '#figure']]) {
       const follow = followFragments(zh, route);
       const target = SITE.url + (zh ? '/' : '/zh/') + route;
       assert.deepEqual(follow(anchor), { language: target + anchor, redirects: [] });

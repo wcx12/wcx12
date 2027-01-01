@@ -2,6 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { blogTopicCounts, deriveBlogDiscovery } from './blog-discovery.mjs';
 
+test('equivalent tag collections share an index shortcut but keep their published pages', () => {
+  const sets = [
+    { slug: 'a', tags: ['tiger', 'semantic-id', 'ranking'], date: '2026-07-10' },
+    { slug: 'b', tags: ['tiger', 'semantic-id'], date: '2026-07-11' },
+    { slug: 'c', tags: ['ranking'], date: '2026-07-12' }
+  ];
+  const { indexTagEntries, activeTags } = deriveBlogDiscovery(sets);
+  assert.equal(activeTags.size, 3);
+  assert.deepEqual(indexTagEntries.map(([key]) => key).sort(), ['ranking', 'tiger']);
+});
+
 function posts(count, options = {}) {
   return Array.from({ length: count }, (_, index) => ({
     slug: `post-${index + 1}`,

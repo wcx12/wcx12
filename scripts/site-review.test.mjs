@@ -117,10 +117,10 @@ test('tag statistic equals the available tag links, without counting translation
   const discovery = deriveBlogDiscovery(display);
   const html = blogIndexBody(posts, ctx);
   const links = [...html.matchAll(/href="\/blog\/tags\/([^"]+)\/"/g)];
-  assert.equal(links.length, discovery.activeTagEntries.length);
+  assert.equal(links.length, discovery.indexTagEntries.length);
   if (discovery.showStats) assert.match(html, new RegExp(`<strong>${links.length}</strong> <span data-blog-i18n="stat_topics">`));
   else assert.doesNotMatch(html, /data-blog-i18n="stat_topics"/);
-  for (const [tag, count] of discovery.activeTagEntries) {
+  for (const [tag, count] of discovery.indexTagEntries) {
     assert.ok(count >= 2);
     assert.ok(links.some(([, slug]) => slug === slugify(tag)));
   }
@@ -137,6 +137,25 @@ test('latest writing stays chronological and featured is a badge rather than a d
   assert.doesNotMatch(html, /blog-stat-grid/);
   const regions = ['hero', ...(ordered.length ? ['recent'] : []), ...(deriveBlogDiscovery(display).activeTagEntries.length ? ['topics'] : [])];
   for (const region of regions) assert.ok(html.includes(`data-blog-i18n="hint_${region}"`));
+});
+
+test('translated article headings link back to each other, including repeated titles', async () => {
+  for (const key of ['building-a-research-writing-system', 'tiger-semantic-id-codebook-capacity']) {
+    const pair = posts.filter(post => post.translationKey === key);
+    if (pair.length !== 2) continue;
+    const mappings = await Promise.all(pair.map(async post => {
+      const html = await fs.readFile(path.join(root, 'blog/posts', post.slug, 'index.html'), 'utf8');
+      const headings = [...html.matchAll(/<h[234] id="([^"]+)"([^>]*)>/g)].filter(match => match[1] !== 'related-writing-title');
+      return headings.map(([, id, attrs]) => [id, attrs.match(/data-alternate-fragment="([^"]+)"/)?.[1]]);
+    }));
+    assert.ok(mappings[0].length > 0);
+    assert.deepEqual(mappings[0], mappings[1].map(([id, alternate]) => [alternate, id]));
+  }
+  const renderer = createMarkdownRenderer();
+  const key = 'tiger-semantic-id-codebook-capacity';
+  const translated = content => renderer.render('## A\n\n## A', { translationKey: key }, { translationKey: key, content }).html;
+  assert.match(translated('## B\n\n## B'), /id="a-2" data-alternate-fragment="b-2"/);
+  for (const other of ['## B', '## B\n\n### C']) assert.doesNotMatch(translated(other), /data-alternate-fragment/);
 });
 
 test('Chinese writing-system Markdown links directly to its own source', { skip: !chineseWritingSystem }, () => {
@@ -196,19 +215,26 @@ test('teaching has its own page and does not count as research evidence', async 
   assert.deepEqual(researchRepos, ['FusionTrack']);
 });
 
-test('the same explicitly fictional job examples are readable on the home and engineering pages', async () => {
+test('home gives the team role and the engineering page adds three fictional cases and evaluation criteria', async () => {
   for (const prefix of ['', 'zh/']) {
     const pages = await Promise.all(['index.html', 'projects/index.html'].map(file => fs.readFile(path.join(root, prefix + file), 'utf8')));
     assert.match(pages[0], /id="practice"/);
-    const [home, engineering] = pages.map(html => html.match(/<article\b[^>]*data-job-example[\s\S]*?<\/article>/)?.[0]);
-    assert.ok(home);
-    assert.equal(home, engineering);
-    assert.match(home, prefix ? /虚构/ : /fictional/);
-    const controls = [...home.matchAll(/<input\b[^>]*type="radio"[^>]*data-job-case="([^"]+)"[^>]*>/g)];
+    const [home, engineering] = pages;
+    assert.doesNotMatch(home, /data-job-example/);
+    assert.match(home, /href="projects\/#practice"/);
+    assert.match(home, /href="projects\/#evaluation"/);
+    assert.match(engineering, /data-job-example/);
+    for (const html of pages) {
+      assert.match(html, prefix ? /虚构/ : /fictional/);
+      assert.match(html, prefix ? /向量召回/ : /vector retrieval/);
+    }
+    assert.ok(engineering.indexOf('id="my-work"') < engineering.indexOf('data-job-example'));
+    assert.match(engineering, /id="evaluation"/);
+    const controls = [...engineering.matchAll(/<input\b[^>]*type="radio"[^>]*data-job-case="([^"]+)"[^>]*>/g)];
     assert.deepEqual(controls.map(m => m[1]), ['url', 'city', 'missing']);
     assert.deepEqual(controls.filter(m => /\bchecked\b/.test(m[0])).map(m => m[1]), ['url']);
-    assert.deepEqual([...home.matchAll(/data-job-panel="([^"]+)"/g)].map(m => m[1]), ['url', 'city', 'missing']);
-    const decisions = [...home.matchAll(/data-job-decision>([^<]+)</g)].map(m => m[1]);
+    assert.deepEqual([...engineering.matchAll(/data-job-panel="([^"]+)"/g)].map(m => m[1]), ['url', 'city', 'missing']);
+    const decisions = [...engineering.matchAll(/data-job-decision>([^<]+)</g)].map(m => m[1]);
     assert.deepEqual(decisions, prefix ? ['合并为一条', '分别保留', '暂不判断'] : ['Merge the two', 'Keep both', 'Check the source']);
   }
 });

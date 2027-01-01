@@ -53,6 +53,9 @@ const blogI18n = {
     hero_byline: 'By',
     hero_role: 'Machine Learning Researcher',
     hero_read_latest: 'Read latest',
+    hero_guide: 'TIGER paper guide',
+    hero_experiment: 'My TIGER experiments',
+    edition_language: 'English',
     hero_browse_archive: 'Browse archive',
     stat_published: 'Published',
     stat_topics: 'Browseable tags',
@@ -155,6 +158,9 @@ const blogI18n = {
     hero_byline: '作者',
     hero_role: '机器学习研究者',
     hero_read_latest: '阅读最新',
+    hero_guide: 'TIGER 论文导读',
+    hero_experiment: '我的 TIGER 对照实验',
+    edition_language: '中文版',
     hero_browse_archive: '浏览归档',
     stat_published: '已发布',
     stat_topics: '可浏览标签',
@@ -408,7 +414,8 @@ function applyLanguage(lang = currentLang) {
     node.setAttribute('lang', uiLang);
   });
   document.querySelectorAll('[data-blog-minutes]').forEach((node) => {
-    node.textContent = minuteLabel(node.dataset.blogMinutes);
+    const minutes = currentLang === 'zh' ? node.dataset.blogZhMinutes : null;
+    node.textContent = minuteLabel(minutes || node.dataset.blogMinutes);
     node.setAttribute('lang', uiLang);
   });
   document.querySelectorAll('[data-blog-minutes-long]').forEach((node) => {
@@ -480,6 +487,36 @@ function initReadingContents() {
   });
   if (!entries.size) return;
   const headings = [...entries.keys()];
+  const compact = document.querySelector('.blog-toc-mobile');
+  const place = compact?.querySelector('.reading-place');
+  if (compact && headings.length > 5) {
+    const summary = compact.querySelector('summary');
+    const panel = compact.querySelector('.blog-toc-mobile-body');
+    compact.dataset.readingMenu = '';
+    compact.addEventListener('toggle', () => {
+      if (!compact.open) return;
+      const current = panel.querySelector('a[aria-current]');
+      if (current) {
+        // Move the list itself, never the reading position behind it.
+        panel.scrollTop += current.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 3;
+      }
+    });
+    panel.addEventListener('click', event => {
+      if (event.target.closest('a[href^="#"]') && !event.metaKey && !event.ctrlKey && !event.shiftKey) compact.open = false;
+    });
+    compact.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && compact.open) {
+        compact.open = false;
+        summary.focus({ preventScroll: true });
+      }
+    });
+    compact.addEventListener('focusout', event => {
+      if (event.relatedTarget && !compact.contains(event.relatedTarget)) compact.open = false;
+    });
+    document.addEventListener('pointerdown', event => {
+      if (compact.open && !compact.contains(event.target)) compact.open = false;
+    });
+  }
   let active;
   let pending;
   const update = () => {
@@ -492,6 +529,7 @@ function initReadingContents() {
     if (current === active) return;
     entries.get(active)?.forEach(link => link.removeAttribute('aria-current'));
     active = current;
+    if (place) place.textContent = active.textContent;
     entries.get(active).forEach(link => link.setAttribute('aria-current', 'location'));
     const marker = nav?.querySelector('a[aria-current]');
     if (!marker || nav.matches(':focus-within')) return;
@@ -583,6 +621,32 @@ function decodedHashId() {
   } catch {
     return raw;
   }
+}
+
+// On a long article, a small change in line wrapping above a deep link can
+// move its heading several screens. Do this once, only for a new visit.
+function keepArticleTargetVisible(content) {
+  if (!location.hash || performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+  const target = document.getElementById(decodedHashId());
+  if (!content.contains(target) || !target.matches('h2, h3, h4, figure')) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  const cancel = () => controller.abort();
+  for (const type of ['pointerdown', 'touchstart', 'wheel', 'keydown', 'hashchange', 'pagehide', 'popstate']) {
+    window.addEventListener(type, cancel, { signal, passive: true, capture: true });
+  }
+  const settle = async () => {
+    await document.fonts?.ready;
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      cancel();
+      const top = target.getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      if (Math.abs(top - margin) > 24) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  };
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('load', settle, { once: true, signal });
 }
 
 function openHashDisclosure() {
@@ -1208,6 +1272,27 @@ function initBlogFigureZoom(content) {
   });
 }
 
+// On narrow screens, the configuration often scrolls out of view before the
+// reader reaches the last score. Pin it only if most of the table remains usable.
+function initArticleTables(content) {
+  if (!('ResizeObserver' in window)) return;
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const table = target.closest('table');
+      const key = table.rows[0]?.cells[0];
+      if (!key) continue;
+      const width = table.clientWidth;
+      table.toggleAttribute('data-frozen-key', table.scrollWidth > width + 1 && key.offsetWidth <= width * .48);
+    }
+  });
+  for (const table of content.querySelectorAll(':scope > table')) {
+    const heading = table.previousElementSibling;
+    if (heading?.matches('h2[id], h3[id], h4[id]')) table.setAttribute('aria-labelledby', heading.id);
+    observer.observe(table);
+    if (table.tHead) observer.observe(table.tHead);
+  }
+}
+
 // Only published article roots participate; private-editor previews stay untouched.
 initBlogCovers().catch(() => {
   // In a failed enhancement the original article links and prose are still present.
@@ -1215,7 +1300,9 @@ initBlogCovers().catch(() => {
 });
 const publicBlogContent = document.querySelector('.blog-post-layout > .blog-post-card > .blog-content');
 if (publicBlogContent) {
+  keepArticleTargetVisible(publicBlogContent);
   initReadingContents();
+  initArticleTables(publicBlogContent);
   publicBlogContent.querySelectorAll('#fig-tiger-semantic-id-flow').forEach(initTigerWalkthrough);
   initBlogFigureZoom(publicBlogContent);
 }

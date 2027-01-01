@@ -259,7 +259,7 @@ tuple 生成不给候选商品，只在合法的语义 ID 前缀树中生成 top
 
 Sports 官方基线使用三层 `[256,256,256]` 码本、KMeans 初始化与 straight-through 梯度估计，RQ-VAE 训练 400k step，生成模型训练 10k step。它是后续所有修改的固定参照，而不是我们根据当前结果重新挑选出来的弱基线。
 
-#### 查看完整数据：Sports 官方基线
+### 查看完整数据：Sports 官方基线
 
 | 指标 | 结果 |
 |---|---:|
@@ -277,7 +277,7 @@ Sports 官方基线使用三层 `[256,256,256]` 码本、KMeans 初始化与 str
 
 这一阶段的核心价值不是找到最终方法，而是排除错误解释。balanced KMeans 证明 embedding 几何允许高覆盖；reset 证明 dead code 确实是问题的一部分；但推荐结果证明它们都不是充分条件。
 
-#### 查看完整数据：初始化、探索和 reset
+### 查看完整数据：初始化、探索和 reset
 
 | 方法 | 修改动机 | RQ loss | usage L0/L1/L2 | H(full) | unique / singleton | valid NDCG | test NDCG |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -287,7 +287,7 @@ Sports 官方基线使用三层 `[256,256,256]` 码本、KMeans 初始化与 str
 
 离线 balanced residual KMeans 在 raw-768 和 encoder-32 两种空间都能形成三层 100% usage。初始化时点还达到 `94.35%` unique 和 `89.92%` singleton，最大完整桶仅 24。训练后重新集中，因此主要矛盾在训练动力学，而不是数据无法被分散量化。
 
-#### 结论边界：这一阶段排除了哪些解释
+### 结论边界：这一阶段排除了哪些解释
 
 1. **不是 embedding 天然只有一个簇。** 离线均衡聚类可以覆盖全部 code。
 2. **不是 dead code 唯一造成坍缩。** reset 提高了 usage，却没有恢复下游。
@@ -298,7 +298,7 @@ Sports 官方基线使用三层 `[256,256,256]` 码本、KMeans 初始化与 str
 
 layerwise lr decay 的初衷是让后层面对更稳定的 residual；但旧层过早冻结或只保留很小学习率时，前层自身会退化。active-prefix 的关键变化是：训练新层时，已经激活的前缀层仍能共同适应。
 
-#### 查看完整数据：逐层训练系列
+### 查看完整数据：逐层训练系列
 
 | 方法 | 核心变化 | usage L0/L1/L2 | H(full) | unique / singleton | valid NDCG | test NDCG |
 |---|---|---:|---:|---:|---:|---:|
@@ -308,7 +308,7 @@ layerwise lr decay 的初衷是让后层面对更稳定的 residual；但旧层�
 
 layerwise+reset 的后两层 usage 都是 100%，下游却是这组里最差之一。这再次说明“每层都用满”并不代表完整路径均衡，也不代表 decoder 能学。
 
-#### 控制实验：延长生成模型训练为什么没有改变结论
+### 控制实验：延长生成模型训练为什么没有改变结论
 
 我们固定同一个 active-prefix RQ-VAE，从原 10k decoder best checkpoint 继续训练，并恢复 optimizer state。20k 内没有任何新 checkpoint 超过原 best，最终 valid/test 仍是 `0.2749/0.2353`。
 
@@ -318,7 +318,7 @@ layerwise+reset 的后两层 usage 都是 100%，下游却是这组里最差之�
 
 soft regularizer 的目标是用可导概率近似真实 assignment。它在工程上有效，也带来真实 NDCG 增益；问题在于真实 SID 由 hard argmin 决定，而软概率可以在边界附近看起来均匀。
 
-#### 技术细节：soft 分布正则的精确定义
+### 技术细节：soft 分布正则的精确定义
 
 对 item $i$ 和第 $l$ 层 code $k$，先计算归一化距离 $\widetilde d_{ik}^{(l)}$，再定义温度为 $\tau$ 的 soft assignment：
 
@@ -357,7 +357,7 @@ $$
 
 代码对 row-std normalization 的定义是：先减去每个 item 的最小距离，再除以该 item 对全部 code 距离的标准差。它解决的是距离尺度问题，不改变 hard argmin。
 
-#### 技术细节：500-step 数值尺度探针
+### 技术细节：500-step 数值尺度探针
 
 | 探针 | eval total | usage L0/L1/L2 | 观察 |
 |---|---:|---:|---|
@@ -371,7 +371,7 @@ $$
 
 这些探针只用于找数值尺度，没有 decoder，不能作为推荐结果比较。
 
-#### 查看完整数据：全局正则、前缀正则与 soft/hard 错位
+### 查看完整数据：全局正则、前缀正则与 soft/hard 错位
 
 global soft 100k 把 Sports L0 usage 从 `0.4%` 提高到 `24.6%`，H(full) 从 `9.330` 提高到 `10.683`，valid/test NDCG 从 `0.2376/0.2122` 提高到 `0.2633/0.2301`。
 
@@ -397,7 +397,7 @@ gentle 完整训练得到 L0 usage `29.3%`、H(full) `10.766`、unique/singleton
 
 hard-ST 的核心不是把 entropy weight 继续增大，而是改变正则前向计算使用的 assignment。训练时的统计量与最终 SID 都看同一个 hard argmin，梯度则通过 soft probability 近似传播。
 
-#### 技术细节：hard-ST 的前向与反向
+### 技术细节：hard-ST 的前向与反向
 
 令 soft assignment 为 $q_{ik}$，hard argmin one-hot 为
 
@@ -426,7 +426,7 @@ $$
 
 这正是 hard-forward / soft-backward：正则损失前向统计真实 hard bucket，反向仍能更新距离和 codebook。它是一个梯度估计器，不是 hard argmin 的真实导数。
 
-#### 查看完整数据：hard-ST 短探针与完整训练
+### 查看完整数据：hard-ST 短探针与完整训练
 
 10k 探针已经达到：usage `98.4%/94.9%/96.9%`、H(full) `10.939`、unique `74.11%`、singleton `60.79%`、最大完整桶 38。
 
@@ -444,7 +444,7 @@ $$
 
 相对 global soft，valid/test NDCG 从 `0.2633/0.2301` 提高到 `0.3228/0.2835`；相对 active-prefix，test NDCG 从 `0.2353` 提高到 `0.2835`。
 
-#### 结论边界：hard-ST 对照能够证明什么
+### 结论边界：hard-ST 对照能够证明什么
 
 hard-ST 与官方基线并不是只差一个布尔开关：官方 RQ 预算为 400k，hard-ST 主矩阵为 100k；hard-ST 还使用全局和前缀正则及对应参数。因此它能支持“整套 hard-ST 训练方案更好”，不能把全部增益精确归因于 straight-through hard assignment 单项。
 
@@ -460,7 +460,7 @@ $$
 
 只改变容量放在前层、中层还是后层。这样能排除“某组只是纸面组合空间更大”，但不能排除不同输出头和量化几何带来的端到端差异。
 
-#### 实验设计：为什么先做两个短容量探针
+### 实验设计：为什么先做两个短容量探针
 
 | 10k 探针 | usage L0/L1/L2 | H(full) | 有效完整路径 | unique / singleton | 最大完整桶 |
 |---|---:|---:|---:|---:|---:|
@@ -469,7 +469,7 @@ $$
 
 `[128,256,512]` 同时提高 H(full)、unique 和 singleton，因此进入完整链路。短探针没有 decoder，只承担算力筛选作用。
 
-#### 查看完整数据：Sports 六组同总容量结果
+### 查看完整数据：Sports 六组同总容量结果
 
 | 容量排列 | RQ total / recon | 有效分支 $B_0/B_1/B_2$ | H(full) | 有效完整路径 | unique / singleton | valid NDCG | test NDCG |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -486,7 +486,7 @@ $$
 - 后置的 reconstruction 最低，却不是 winner。
 - `[512,128,256]` 与 `[512,256,128]` 有相同首层，后者更好，说明中层分叉不能被忽略。
 
-#### 结论边界：容量排列同时改变了哪些因素
+### 结论边界：容量排列同时改变了哪些因素
 
 改变 $K_l$ 至少改变三件事：
 
@@ -500,7 +500,7 @@ $$
 
 中度前置的三层本来按 `L0 -> L1 -> L2` 生成。顺序消融完全复用 RQ-VAE 和 item-to-SID，只把 decoder 输入输出顺序改成 `L2 -> L1 -> L0`。
 
-#### 查看完整数据：Sports 正序与反序
+### 查看完整数据：Sports 正序与反序
 
 | decoder 顺序 | valid NDCG@10 | test NDCG@10 | dynamic preference | dynamic constraint | dynamic conflict |
 |---|---:|---:|---:|---:|---:|
@@ -509,7 +509,7 @@ $$
 
 因为 SID、碰撞和 RQ 表示完全固定，这里的差异比跨容量比较更接近“预测顺序”的因果效应。它仍然依赖当前 T5 decoder 和训练协议，不能自动外推到任意生成架构。
 
-#### 查看完整数据：五个数据集的顺序复现
+### 查看完整数据：五个数据集的顺序复现
 
 | 数据集 | 正序 valid NDCG | 反序 valid NDCG | 绝对下降 | 正序 test NDCG | 反序 test NDCG |
 |---|---:|---:|---:|---:|---:|
@@ -521,7 +521,7 @@ $$
 
 正序在五个 validation 和五个冻结 test 上都更高。Musical 的差距最小，说明方向性是稳定规律，效应强度仍受数据集调节。
 
-#### 评价协议：Sports 商品级与 tuple 指标对照
+### 评价协议：Sports 商品级与 tuple 指标对照
 
 | Sports 配置 | item test NDCG@10 | tuple test NDCG@10 |
 |---|---:|---:|
@@ -537,7 +537,7 @@ $$
 
 跨数据集实验使用相同 seed2024、相同 validation-only 选择规则和相同四个核心容量配置。Toys、Office 先预注册运行，Video、Musical 在观察结果前作为剩余可行 Amazon 类目预注册。
 
-#### 查看完整数据：五个数据集的规模
+### 查看完整数据：五个数据集的规模
 
 | 数据集 | users | items | interactions | train interactions | 平均交互/用户 | 交互/item |
 |---|---:|---:|---:|---:|---:|---:|
@@ -547,7 +547,7 @@ $$
 | Video_Games | `44,409` | `14,862` | `396,755` | `307,937` | `8.934` | `26.70` |
 | Musical_Instruments | `23,759` | `9,137` | `197,639` | `150,121` | `8.318` | `21.63` |
 
-#### 查看完整数据：四种容量配置的验证集与测试集 NDCG@10
+### 查看完整数据：四种容量配置的验证集与测试集 NDCG@10
 
 | 数据集 | 后置 `[128,256,512]` | 等宽 `[256,256,256]` | 中度前置 `[512,256,128]` | 极端前置 `[1024,256,64]` | validation winner |
 |---|---:|---:|---:|---:|---|
@@ -564,7 +564,7 @@ $$
 
 Video 的冻结 test 数值偏向中度前置，但选择规则不能在看过 test 后改写，所以最终仍保留 validation 选出的极端前置。
 
-#### 查看完整数据：五个数据集的 20 组有效路径
+### 查看完整数据：五个数据集的 20 组有效路径
 
 覆盖率定义为 $N_{\mathrm{eff}}/N$，不是实际 unique SID 比例。
 
@@ -593,7 +593,7 @@ Video 的冻结 test 数值偏向中度前置，但选择规则不能在看过 t
 
 如果只看有效路径，极端前置几乎处处更好；如果看 NDCG，它只在 Video 成为 winner。总路径数因此是必要诊断量，不是模型选择目标。
 
-#### 技术细节：唯一 ID、singleton、最大桶和覆盖率
+### 技术细节：唯一 ID、singleton、最大桶和覆盖率
 
 设实际出现过的完整 SID 集合为 $\mathcal S_{\mathrm{obs}}$，每个完整 SID 桶内有 $n_s$ 个 item。
 
@@ -628,7 +628,7 @@ $$
 
 五个官方基线的第一层有效分支都远低于名义 256。Toys 和 Video 的后两层码本利用率可以达到 100%，仍不能否定首层坍缩，因为大量后层码字可能只是在极少数早期前缀下展开。
 
-#### 查看完整数据：官方基线与 hard-ST 等宽方案的五数据集对照
+### 查看完整数据：官方基线与 hard-ST 等宽方案的五数据集对照
 
 | 数据集 | 官方有效分支 $B_0/B_1/B_2$ | 官方 H(full) | 官方有效路径 | 官方/Hard-ST unique | 官方/Hard-ST valid NDCG | 官方/Hard-ST test NDCG |
 |---|---:|---:|---:|---:|---:|---:|
@@ -640,7 +640,7 @@ $$
 
 hard-ST 等宽在五个数据集上同时提高 unique SID、validation NDCG 和冻结 test NDCG。这支持“官方 recipe 的浅层坍缩具有跨数据集重复性”，但仍是整套 recipe 对照，不是单组件因果估计。
 
-#### 查看完整数据：碰撞如何抬高 tuple-test
+### 查看完整数据：碰撞如何抬高 tuple-test
 
 | 数据集 | 官方/Hard-ST 非 singleton item | 官方/Hard-ST item test NDCG | 官方/Hard-ST tuple test NDCG |
 |---|---:|---:|---:|
@@ -657,7 +657,7 @@ Toys、Office、Musical 上，官方模型的 item 排序更差，tuple NDCG 却
 
 Musical 不是整体表现差。它的最佳 valid NDCG `0.3882` 高于 Sports、Toys 和 Office。所谓“反例”，只指容量排列的相对排序与多数数据集不同。
 
-#### 查看完整数据：Musical 三个关键配置
+### 查看完整数据：Musical 三个关键配置
 
 | Musical 配置 | valid NDCG | RQ reconstruction | 有效分支 $B_0/B_1/B_2$ | H(full) | 有效路径 | unique SID |
 |---|---:|---:|---:|---:|---:|---:|
@@ -667,7 +667,7 @@ Musical 不是整体表现差。它的最佳 valid NDCG `0.3882` 高于 Sports�
 
 极端前置在有效路径和 unique 上都更高，却在 validation NDCG 上最低。这是“总路径越多越好”最清楚的反例。
 
-#### 技术细节：总熵相近时，层间分配仍可完全不同
+### 技术细节：总熵相近时，层间分配仍可完全不同
 
 后置配置的熵链分解为
 
@@ -711,7 +711,7 @@ $$
 
 两组总信息量接近，但极端前置把大部分信息压到第一层，后两层条件增量迅速耗尽。它可以生成更多 unique SID，却不再形成同样强的“粗分后继续细化”结构。
 
-#### 证据解释：生成模型的分层损失说明了什么
+### 证据解释：生成模型的分层损失说明了什么
 
 | Musical 配置 | hierarchy-0 loss | hierarchy-1 loss | hierarchy-2 loss | total loss |
 |---|---:|---:|---:|---:|
@@ -722,7 +722,7 @@ $$
 
 容量越前置，L0 分类越难，L1/L2 越容易。这与“后层条件分支枯竭”一致。但总 loss 最低的是中度前置，NDCG winner 却是后置，因此 token-level likelihood 也不是排序质量的充分代理。
 
-#### 结论边界：数据量还不是 Musical 反例的充分解释
+### 结论边界：数据量还不是 Musical 反例的充分解释
 
 Musical 确实最小：150,121 条 train interactions、9,137 个 item。但现有跨数据集对照无法把规模确认为唯一原因：
 
@@ -741,7 +741,7 @@ Musical 确实最小：150,121 条 train interactions、9,137 个 item。但现�
 
 真正检验规模效应，需要把 Video 下采样到 Musical 的 train interactions，同时保持 Video 的 item/metadata 结构，再重复容量矩阵。
 
-#### 补充线索：商品类目层级透露了什么
+### 补充线索：商品类目层级透露了什么
 
 我们把 Amazon metadata 类目树当作一个后验代理，观察目录粗层是否集中、深层是否继续展开。这不是训练标签，也不是证明，只是帮助提出机制假设。
 
@@ -765,7 +765,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 
 ## 哪些结论已经站住，哪些仍只是解释
 
-#### 证据分级：当前五个数据集稳定支持的结论
+### 证据分级：当前五个数据集稳定支持的结论
 
 | 命题 | 直接证据 |
 |---|---|
@@ -776,7 +776,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 | 容量分配具有任务依赖性 | 3 个中度前置 winner、1 个极端前置、1 个后置 |
 | tuple 指标受碰撞乐观偏差影响 | 三数据集出现 item 更差但 tuple 更高 |
 
-#### 证据分级：只得到部分支持的命题
+### 证据分级：只得到部分支持的命题
 
 | 命题 | 当前判断 | 缺少的证据 |
 |---|---|---|
@@ -785,7 +785,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 | Musical 由后层分支衰减过快导致 | 合理机制候选 | oracle-prefix、层损失和 prefix-entropy 干预 |
 | 小数据更偏好后置容量 | 现有结果不足 | 匹配领域结构的下采样实验 |
 
-#### 证据分级：已经被削弱的简单规则
+### 证据分级：已经被削弱的简单规则
 
 - 让更多 code 被使用，推荐自然提高。
 - unique SID 或有效路径越多，NDCG 必然越高。
@@ -798,7 +798,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 
 下一轮不应继续无目的扩大容量网格。最有信息量的是固定尽可能多的部分，只干预一个机制。
 
-#### 后续验证：六个按优先级排列的最小实验
+### 后续验证：六个按优先级排列的最小实验
 
 1. **Oracle-prefix decoder，不重训 RQ。** 推理时先强制正确 $S_0$，再强制正确 $(S_0,S_1)$。若极端前置在给定正确 prefix 后迅速追平，主要瓶颈是早期路由错误传播。
 2. **固定 SID，只改 L0 loss weight 或 label smoothing。** 如果极端前置恢复，说明宽 L0 的 decoder 可学性贡献较大，而不是 tokenizer 信息量本身不足。
@@ -825,7 +825,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 4. **商品级指标是主结论依据。** tuple 指标把命中同一语义 ID 也算作成功，存在碰撞带来的乐观偏差，因此只作诊断。
 5. **所有主矩阵使用同一个随机种子。** 这保证了当前矩阵内部可比，但也构成本文最重要的统计局限。
 
-#### 方法边界：哪些差异不能被归因给单个开关
+### 方法边界：哪些差异不能被归因给单个开关
 
 官方基线的 RQ-VAE 训练预算为 400k step，hard-ST 主矩阵为 100k step；hard-ST 还同时使用了全局和前缀分布正则。因此，本文能够支持“整套 hard-ST 训练方案优于未改动的官方配置”，但不能把全部增益精确归因于 straight-through hard assignment 这一个改动。
 

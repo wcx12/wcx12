@@ -21,12 +21,18 @@ body:not(.editorial-blog) .blog-progress{display:none}
 .intro-copy p.intro-role{margin:.5rem 0 1.4rem;font-size:1.08rem}
 .intro-copy:lang(zh) p:not(.intro-role,.intro-education){font:400 1.06rem/1.86 var(--sans)}
 .intro-links,.study-links,.more-work{display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(18px,2vw,30px);margin-top:.3rem}
-.intro-links a,.folio-heading a,.study-links a,.practice-more,.more-work a{display:inline-flex;align-items:center;min-height:44px;font:600 .98rem/1.5 var(--sans);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 50%,transparent)}
+.intro-links a,.folio-heading a,.study-links a,.more-work a{display:inline-flex;align-items:center;min-height:44px;font:600 .98rem/1.5 var(--sans);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 50%,transparent)}
 .recall{margin:0;min-width:0;font:400 .95rem/1.63 var(--sans)}
 .recall p{margin:0;text-wrap:pretty}
+.measure{white-space:nowrap;font-variant-numeric:tabular-nums}
 .recall h2{font:560 clamp(1.58rem,2.22vw,1.9rem)/1.26 var(--serif);letter-spacing:-.016em;color:var(--ink);margin:.36rem 0 .66rem;text-wrap:pretty}
 .recall:lang(zh) h2{font-weight:700;line-height:1.43}
-.recall-kicker{font-weight:600;color:var(--accent)}
+.intro-copy p a,.recall-detail{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.intro-copy p a:hover,.recall-detail:hover{color:var(--rust)}
+.recall-detail{display:block;width:fit-content;font-weight:600;padding-block:.6rem}
+.intro-copy p a{font-weight:600}
+.folio[id]{scroll-margin-top:5.5rem}
+.work-meta{display:flex;gap:.35rem .75rem;flex-wrap:wrap;align-items:baseline;font-size:.9rem}
 .recall-info,.recall figcaption{color:var(--muted)}
 .recall-settings,.recall summary{min-height:44px;margin:.65rem 0 .9rem;border-bottom:1px solid var(--rule)}
 .recall-settings{display:flex;gap:clamp(12px,2vw,32px);align-items:center;flex-wrap:wrap}
@@ -69,7 +75,7 @@ body:not(.editorial-blog) .blog-progress{display:none}
 .folio-heading a{font-size:.93rem}
 .folio h3{font:550 clamp(1.35rem,2.1vw,1.78rem)/1.26 var(--serif);margin:0;color:var(--ink);text-wrap:pretty;letter-spacing:-.014em}
 :lang(zh) .folio :is(h2,h3){font-weight:700;line-height:1.45}
-.paper-row,.practice-layout,.work-line{display:grid;grid-template-columns:minmax(0,23%) minmax(0,1fr);gap:4%;align-items:baseline;padding:1.7rem 0}
+.paper-row,.work-line{display:grid;grid-template-columns:minmax(0,23%) minmax(0,1fr);gap:4%;align-items:baseline;padding:1.7rem 0}
 .paper-row+.paper-row,.work-line+.work-line{border-top:1px solid var(--rule)}
 .paper-aside{color:var(--muted);font-size:.94rem;line-height:1.7;overflow-wrap:anywhere}
 .paper-aside strong{color:var(--ink);display:block;font:600 1.35rem/1.28 var(--serif);margin-bottom:.25rem}
@@ -81,8 +87,7 @@ body:not(.editorial-blog) .blog-progress{display:none}
 .paper-primary .study-note b{color:var(--accent);font-weight:650;margin-right:.4rem}
 .paper-primary h3 a{color:inherit;text-decoration:none}
 .study-links{margin-top:.5rem}
-.study-links a,.practice-more,.more-work a{font-size:.93rem}
-.practice-more{margin-top:.85rem}
+.study-links a,.more-work a{font-size:.93rem}
 .work-line{text-decoration:none;padding:1.35rem 0}
 .work-line h3{font-size:1.45rem}
 .work-line time,.more-work{color:var(--muted);font-size:.93rem}
@@ -93,7 +98,7 @@ body:not(.editorial-blog) .blog-progress{display:none}
   .intro h1{font-size:clamp(2.65rem,6vw,3.55rem)}
   .intro-copy p{font-size:1.14rem}
   .alignment-key{position:static;display:flex;justify-content:center;gap:20px}
-  .paper-row,.practice-layout,.work-line{grid-template-columns:minmax(0,1fr);gap:.8rem}
+  .paper-row,.work-line{grid-template-columns:minmax(0,1fr);gap:.8rem}
   .paper-aside{display:flex;align-items:center;gap:.1rem .75rem;flex-wrap:wrap}
   .paper-aside strong{margin:0}
 }
@@ -110,7 +115,7 @@ body:not(.editorial-blog) .blog-progress{display:none}
   .alignment{width:min(100%,30rem);margin:auto}
   .alignment-control{gap:6px;font-size:.85rem;margin-top:5px}
   .alignment-control button{min-height:44px}
-  .paper-row,.practice-layout{padding:1.4rem 0 .9rem}
+  .paper-row{padding:1.4rem 0 .9rem}
   .paper-aside{font-size:.86rem}
   .paper-aside strong{font-size:1.17rem}
   .folio{margin-bottom:2rem;padding-top:1.2rem}

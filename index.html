@@ -40,21 +40,21 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="theme-init.js?v=de0f5eb009bf"></script>
-  <link rel="stylesheet" href="site-tokens.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="content.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="blog/assets/blog.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="site-nav.css?v=de0f5eb009bf" />
-  <link rel="stylesheet" href="site-motion.css?v=de0f5eb009bf" />
+  <script src="theme-init.js?v=eb644ec604dd"></script>
+  <link rel="stylesheet" href="site-tokens.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="content.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="blog/assets/blog.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="site-nav.css?v=eb644ec604dd" />
+  <link rel="stylesheet" href="site-motion.css?v=eb644ec604dd" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","@id":"https://wcx12.github.io/wcx12/#profile","url":"https://wcx12.github.io/wcx12/","name":"Chenxu Wang (wcx12) | Machine Learning Research & Engineering","description":"Chenxu Wang (wcx12) studies visual place recognition, medical image classification and generative recommendation. Explore papers, experiments and retrieval systems.","inLanguage":"en","mainEntity":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/","alternateName":"wcx12","email":"mailto:c2675668@gmail.com","identifier":{"@type":"PropertyValue","propertyID":"ORCID","value":"0009-0005-6139-4327","url":"https://orcid.org/0009-0005-6139-4327"},"alumniOf":{"@type":"CollegeOrUniversity","name":"Beijing Institute of Technology"},"homeLocation":{"@type":"Place","name":"Shenzhen, China"},"sameAs":["https://github.com/wcx12","https://orcid.org/0009-0005-6139-4327"],"givenName":"Chenxu","familyName":"Wang","knowsAbout":["Visual place recognition","Medical image classification","Generative recommendation","Point-cloud registration","Information retrieval"]},"primaryImageOfPage":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/assets/og-home.png","width":1200,"height":630,"caption":"wcx12 machine learning research portfolio"}}</script>
 <link rel="me" href="https://github.com/wcx12" />
       <link rel="me" href="https://orcid.org/0009-0005-6139-4327" />
       <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://wcx12.github.io/wcx12/#website","url":"https://wcx12.github.io/wcx12/","name":"wcx12","alternateName":"wcx12 Research Portfolio","inLanguage":["en","zh-CN"],"publisher":{"@id":"https://wcx12.github.io/wcx12/#person"}}</script>
-  <link rel="stylesheet" href="assets/editorial.css?v=de0f5eb009bf" />
+  <link rel="stylesheet" href="assets/editorial.css?v=eb644ec604dd" />
 
 
 
-  <link rel="stylesheet" href="assets/job-example.css?v=de0f5eb009bf" />
+
 
 
   <noscript><style>#blogLangToggle,#blogThemeSelect,.code-copy,#blogProgress{display:none!important}</style></noscript>
@@ -82,8 +82,8 @@
       <div class="intro-copy">
         <h1>Chenxu Wang</h1>
         <p class="intro-role"><span lang="zh-CN">王晨旭</span> · Shenzhen, China</p>
-        <p>I study vision and generative recommendation. My two first-author papers in <cite>Neurocomputing</cite> explore place recognition and medical imaging.</p>
-        <p>I work on retrieval systems and study how item codes and duplicate records affect rankings.</p>
+        <p>I study <a href="#selected-research">visual recognition and generative recommendation</a>. My two first-author papers in <cite>Neurocomputing</cite> explore place recognition and medical image classification with limited labels.</p>
+        <p>On a <a href="#practice">job search and matching</a> team, I worked on vector retrieval, match explanations and duplicate listings.</p>
         <p class="intro-education">Beijing Institute of Technology · 2022–2026</p>
         <nav class="intro-links" aria-label="Contact and profile">
           <a href="mailto:c2675668@gmail.com">Email</a>
@@ -93,11 +93,10 @@
         </nav>
       </div>
       <figure class="recall" data-recall aria-labelledby="recall-title">
-    <p class="recall-kicker">TF-VPR · Paper explainer</p>
     <h2 id="recall-title">When does graph attention help?</h2>
-    <p class="recall-info">Recall@1 measures how often the first match shows the right place. Both descriptors have the same dimensions, 17 × 768.</p>
+    <p class="recall-info">How often does the first result show the right place? We tested TF-VPR with and without graph attention (GAM), keeping the descriptor size at <span class="measure">17 × 768</span>.</p>
     <div class="recall-settings" role="group" aria-label="Compare datasets" hidden>
-      <button type="button" data-set="0" aria-pressed="true" aria-controls="recall-results">Night</button><button type="button" data-set="1" aria-pressed="false" aria-controls="recall-results">Sun</button><button type="button" data-set="2" aria-pressed="false" aria-controls="recall-results">Rain</button><button type="button" data-set="3" aria-pressed="false" aria-controls="recall-results">MSLS-val</button>
+      <button type="button" data-set="0" data-benchmark="SVOX Night" aria-pressed="true" aria-controls="recall-results">Night</button><button type="button" data-set="1" data-benchmark="SVOX Sun" aria-pressed="false" aria-controls="recall-results">Sun</button><button type="button" data-set="2" data-benchmark="SVOX Rain" aria-pressed="false" aria-controls="recall-results">Rain</button><button type="button" data-set="3" data-benchmark="MSLS-val" aria-pressed="false" aria-controls="recall-results">MSLS-val</button>
     </div>
     <div id="recall-results" data-recall-results aria-live="polite" aria-atomic="true"><div data-series="0">
       <div class="recall-bar">
@@ -145,16 +144,18 @@
       </div>
       <p data-delta>MSLS-val · Up 0.3 percentage points.</p>
     </div></details>
-    <figcaption><a href="https://doi.org/10.1016/j.neucom.2026.133399">Wang et al., 2026, Table 5</a> · CAM + CLS vs CAM + GAM + CLS</figcaption>
+    <figcaption><a href="https://doi.org/10.1016/j.neucom.2026.133399">Wang et al., 2026, Table 5</a> · CAM + CLS vs CAM + GAM + CLS
+      <a class="recall-detail" data-dataset-link href="publications/tf-vpr/?dataset=SVOX+Night#matched">Compare all four results</a>
+    </figcaption>
   </figure>
     </header>
 
-    <section class="folio research-picks">
+    <section class="folio research-picks" id="selected-research">
       <div class="folio-heading"><h2>Selected research</h2><a href="publications/">All publications</a></div>
       <article class="paper-row" data-publication="tf-vpr">
       <div class="paper-aside"><strong>TF-VPR</strong>First author · 2026 <cite>Neurocomputing</cite></div>
       <div class="paper-primary">
-        <h3><a href="publications/tf-vpr/">How can we compare place recognition models without fine-tuning?</a></h3>
+        <h3><a href="publications/tf-vpr/" data-dataset-link>How can we compare place recognition models without fine-tuning?</a></h3>
         <p>We used the same datasets, feature extraction procedure and evaluation protocol across models. Graph attention improved recall at night, but made no difference in sunlight on SVOX.</p>
         <p class="study-note"><b>My role</b> I helped develop the research question and methods, curated and analysed data, and wrote the first draft.</p>
         <div class="study-links"><a href="https://doi.org/10.1016/j.neucom.2026.133399">Paper</a><a href="https://github.com/ddfs430/TF-VPR">Companion code · ddfs430</a></div>
@@ -173,8 +174,8 @@
       <div class="paper-aside"><strong>Generative recommendation</strong>Exploratory study</div>
       <div class="paper-primary">
         <h3><a href="research/generative-recommendation/">Do more distinct item codes improve recommendations?</a></h3>
-        <p>On Amazon Sports &amp; Outdoors, the original TIGER setup used just one of 256 first-level codes. In a follow-up experiment, expanding the first level from 512 to 1,024 gave more items unique identifiers, yet test NDCG@10 fell from 0.3070 to 0.2905.</p>
-        <p class="study-note"><b>Scope</b> The two later configurations have equal total capacity. The study covers five Amazon categories and one random seed.</p>
+        <p>In my TIGER experiments on Amazon Sports &amp; Outdoors, I doubled the size of the first codebook and halved the last. The share of items with an unshared code rose from 67.75% to 74.47%, yet test NDCG@10 fell from 0.3070 to 0.2905.</p>
+        <p class="study-note"><b>Scope</b> Both configurations allow the same number of possible codes. I tested five Amazon categories with one random seed.</p>
         <div class="study-links"><a href="blog/posts/tiger-semantic-id-codebook-capacity-en/">Experiment notes</a><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html">Original TIGER paper</a></div>
       </div>
     </article>
@@ -191,80 +192,32 @@
 
     <section class="folio" id="practice">
       <div class="folio-heading"><h2>Retrieval in practice</h2><a href="projects/">Engineering</a></div>
-      <div class="practice-layout">
-        <div class="paper-aside"><strong>Data quality</strong>Illustrative example</div>
-        <div>
-          <article class="job-example" data-job-example>
-    <h3>Two listings. One job or two?</h3>
-    <p class="job-intro">Duplicate listings crowd out other internships. Merge too eagerly and a real opportunity disappears. Compare these fictional listings from a bookshop.</p>
-    <fieldset class="job-cases">
-      <legend class="sr-only">Choose a second listing</legend>
-      <label>
-        <input type="radio" name="job-case" value="url" data-job-case="url" checked>
-        <span>New URL</span>
-      </label><label>
-        <input type="radio" name="job-case" value="city" data-job-case="city">
-        <span>New city</span>
-      </label><label>
-        <input type="radio" name="job-case" value="missing" data-job-case="missing">
-        <span>No ID</span>
-      </label>
-    </fieldset>
-    <div class="job-outcomes" aria-live="polite" aria-atomic="true">
-      <div data-job-panel="url">
-        <div class="job-pair"><div class="job-listing">
-    <span>Saved listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Hangzhou · ID Q-17</div>
-    <small>Original page · /early</small>
-  </div><div class="job-listing">
-    <span>New listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Hangzhou · ID Q-17</div>
-    <small>Original page redirects to /new</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>Merge the two</strong> The employer, posting ID and city match. The redirect confirms that only the address changed. Keep the new link.</p>
-      </div><div data-job-panel="city">
-        <div class="job-pair"><div class="job-listing">
-    <span>Saved listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Hangzhou · ID Q-17</div>
-    <small>Original page · /early</small>
-  </div><div class="job-listing">
-    <span>New listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Suzhou · ID Q-26</div>
-    <small>Suzhou branch · /suzhou</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>Keep both</strong> The branches reused the same wording, but the cities and posting IDs differ. Merging the listings would hide an opening in Suzhou.</p>
-      </div><div data-job-panel="missing">
-        <div class="job-pair"><div class="job-listing">
-    <span>Saved listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Hangzhou · ID Q-17</div>
-    <small>Original page · /early</small>
-  </div><div class="job-listing">
-    <span>New listing</span>
-    <strong>Bay Books · Data intern</strong>
-    <div>Hangzhou · No ID given</div>
-    <small>Repost without a source link</small>
-  </div></div>
-        <p class="job-result"><strong data-job-decision>Check the source</strong> The city and title match, but the shop may be hiring again. Check the original posting and its date before merging.</p>
+      <article class="paper-row">
+      <div class="paper-aside"><strong>Job matching</strong>Team project · 2026</div>
+      <div class="paper-primary">
+        <h3><a href="projects/">When do two listings describe the same job?</a></h3>
+        <p>A repost can crowd another job out of the top results. Two branches can also advertise different openings with identical wording. Which details justify a merge?</p>
+        <p class="study-note"><b>My role</b> I helped build vector retrieval, linked match explanations to the original listings and checked duplicates across sources.</p>
+        <div class="study-links"><a href="projects/#practice">Try three fictional listings</a><a href="projects/#evaluation">How to test the results</a></div>
       </div>
-    </div>
-    <p class="job-note">This checks whether two listings refer to the same opening. Measuring recommendation quality takes a separate test of which jobs the search retrieves and how it ranks them.</p>
-  </article>
-          <a class="practice-more" href="projects/major-intel/">Another prototype · When should major-intel ask a follow-up question?</a>
-        </div>
+    </article>
+      <article class="paper-row">
+      <div class="paper-aside"><strong>major-intel</strong>Public prototype</div>
+      <div class="paper-primary">
+        <h3><a href="projects/major-intel/">When should a search tool ask a follow-up question?</a></h3>
+        <p>A student gives an exam score but leaves out the province. Two offline examples show how the tool decides whether it has enough information to query the admissions database.</p>
+
+        <div class="study-links"><a href="projects/major-intel/">Follow the two queries</a></div>
       </div>
+    </article>
     </section>
     <section class="folio">
       <div class="folio-heading"><h2>Selected writing</h2><a href="blog/">All writing</a></div>
       <a class="work-line" href="blog/posts/tiger-generative-retrieval-reading/">
-        <time datetime="2026-08-30">2026-08-30</time>
+        <span class="work-meta"><time datetime="2026-08-30">2026-08-30</time> <span>中文原文</span></span>
         <h3 lang="zh">TIGER：从语义 ID 到生成式推荐</h3>
       </a><a class="work-line" href="blog/posts/building-a-research-writing-system/">
-        <time datetime="2026-07-10">2026-07-10</time>
+        <span class="work-meta"><time datetime="2026-07-10">2026-07-10</time></span>
         <h3 lang="en">Building a Research Writing System for My Homepage</h3>
       </a>
     </section>
@@ -283,10 +236,10 @@
       <a href="https://orcid.org/0009-0005-6139-4327" target="_blank" rel="me noreferrer" aria-label="View ORCID record 0009-0005-6139-4327">ORCID</a>
     </nav>
   </footer>
-<script type="module" src="assets/landing.js?v=de0f5eb009bf"></script>
+<script type="module" src="assets/landing.js?v=eb644ec604dd"></script>
 
 
-  <script type="module" src="blog/assets/blog.js?v=de0f5eb009bf"></script>
-  <script type="module" src="site-motion.js?v=de0f5eb009bf"></script>
+  <script type="module" src="blog/assets/blog.js?v=eb644ec604dd"></script>
+  <script type="module" src="site-motion.js?v=eb644ec604dd"></script>
 </body>
 </html>
