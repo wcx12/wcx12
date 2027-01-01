@@ -41,7 +41,7 @@ socialImageAlt: "TIGER 语义 ID 码本坍缩与层级容量分配研究"
 - **码字（codeword）**：码本中的一个具体条目，例如第一层的第 12 号条目。
 - **语义 ID（Semantic ID）**：一个商品在所有层上的码字组合，例如 `(12, 87, 203)`。
 
-TIGER 使用的量化器是 RQ-VAE。RQ 是 residual quantization，也就是**残差量化**：第一层先近似商品向量，第二层只编码第一层没有解释掉的误差，第三层再编码前两层剩余的误差。这种做法源自 [RQ-VAE 的 CVPR 2022 工作](https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html)。TIGER 使用 [Sentence-T5](https://aclanthology.org/2022.findings-acl.146/) 生成商品文本向量，再把 RQ-VAE 得到的离散序列用于推荐。
+TIGER 使用的量化器是 RQ-VAE。RQ 是 residual quantization，也就是**残差量化**：第一层先近似商品向量，第二层只编码第一层没有解释掉的误差，第三层再编码前两层剩余的误差。这种做法源自 [RQ-VAE 的 CVPR 2022 工作](https://arxiv.org/abs/2203.01941)。TIGER 使用 [Sentence-T5](https://aclanthology.org/2022.findings-acl.146/) 生成商品文本向量，再把 RQ-VAE 得到的离散序列用于推荐。
 
 可以把三层语义 ID 想成地址。第一层决定大区域，第二层在区域内继续分叉，第三层找到更细的位置。这个比喻并不要求每层真的对应人工类目，但它准确描述了自回归预测的条件关系：模型必须先预测第一层，后两层才能在这个前缀下继续选择。
 
@@ -834,7 +834,7 @@ Video 的 metadata 在粗层已经较分散，极端前置可以直接编码更�
 ## 参考资料
 
 1. [Recommender Systems with Generative Retrieval](https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html)，NeurIPS 2023。TIGER 与语义 ID 推荐框架的原始论文。
-2. [Autoregressive Image Generation Using Residual Quantization](https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html)，CVPR 2022。RQ-VAE 与残差量化生成框架的原始论文。
+2. [Autoregressive Image Generation Using Residual Quantization](https://arxiv.org/abs/2203.01941)，CVPR 2022。RQ-VAE 与残差量化生成框架的原始论文。
 3. [Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models](https://aclanthology.org/2022.findings-acl.146/)，Findings of ACL 2022。TIGER 使用的文本向量编码器来源。
 4. [Amazon Review Data 2018](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/index.html)，UCSD McAuley Lab。本文五个实验类目的公开数据来源。
 

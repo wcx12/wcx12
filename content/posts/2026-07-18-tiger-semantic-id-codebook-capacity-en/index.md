@@ -41,7 +41,7 @@ Three terms are easy to confuse here:
 - **Codeword**: one concrete entry in a codebook, such as entry 12 in the first layer.
 - **Semantic ID**: the combination of an item's codewords across all layers, such as `(12, 87, 203)`.
 
-The quantizer used by TIGER is an RQ-VAE. RQ means residual quantization: the first layer approximates the item vector, the second layer encodes only the error left unexplained by the first layer, and the third layer encodes the residual error left by the first two layers. This approach comes from the [CVPR 2022 RQ-VAE work](https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html). TIGER uses [Sentence-T5](https://aclanthology.org/2022.findings-acl.146/) to produce item text vectors, then uses the discrete sequences obtained from RQ-VAE for recommendation.
+The quantizer used by TIGER is an RQ-VAE. RQ means residual quantization: the first layer approximates the item vector, the second layer encodes only the error left unexplained by the first layer, and the third layer encodes the residual error left by the first two layers. This approach comes from the [CVPR 2022 RQ-VAE work](https://arxiv.org/abs/2203.01941). TIGER uses [Sentence-T5](https://aclanthology.org/2022.findings-acl.146/) to produce item text vectors, then uses the discrete sequences obtained from RQ-VAE for recommendation.
 
 You can think of a three-layer semantic ID as an address. The first layer chooses a broad region, the second branches within that region, and the third finds a finer location. This analogy does not require each layer to correspond to a human-defined category, but it accurately describes the conditional relationship in autoregressive prediction: the model must predict the first layer before the later layers can choose under that prefix.
 
@@ -834,7 +834,7 @@ In addition, the main matrix currently uses only seed2024, and all datasets come
 ## References
 
 1. [Recommender Systems with Generative Retrieval](https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html), NeurIPS 2023. The original paper for TIGER and the semantic-ID recommendation framework.
-2. [Autoregressive Image Generation Using Residual Quantization](https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html), CVPR 2022. The original paper for RQ-VAE and residual-quantization generation.
+2. [Autoregressive Image Generation Using Residual Quantization](https://arxiv.org/abs/2203.01941), CVPR 2022. The original paper for RQ-VAE and residual-quantization generation.
 3. [Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models](https://aclanthology.org/2022.findings-acl.146/), Findings of ACL 2022. The source of the text-vector encoder used by TIGER.
 4. [Amazon Review Data 2018](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/index.html), UCSD McAuley Lab. The public data source for the five experimental categories in this article.
 

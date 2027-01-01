@@ -45,16 +45,16 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=eb644ec604dd"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../content.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../assets/blog.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=eb644ec604dd" />
+  <script src="../../../theme-init.js?v=53a408b05aee"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../content.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../assets/blog.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=53a408b05aee" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"当推荐系统开始‘写’商品：TIGER 的语义 ID 为什么会坍缩","description":"从首层 256 个码字只剩 1 个的异常出发，在五个 Amazon 类目上分析 TIGER 的码本坍缩、hard-ST 修复与任务依赖的层级容量分配。","datePublished":"2026-07-18","dateModified":"2026-07-18","inLanguage":"zh","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity/","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"},"mainEntityOfPage":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity/","keywords":["generative-recommendation","semantic-id","rq-vae","tiger"],"image":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity/media/social-card.png?v=696a34f9f89e","width":1200,"height":630,"caption":"TIGER 语义 ID 码本坍缩与层级容量分配研究"}}</script>
-<link rel="stylesheet" href="../../assets/katex.min.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../assets/editorial.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../assets/reading.css?v=eb644ec604dd" />
+<link rel="stylesheet" href="../../assets/katex.min.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../assets/reading.css?v=53a408b05aee" />
 
 
 
@@ -125,7 +125,7 @@
 <li><strong>码字（codeword）</strong>：码本中的一个具体条目，例如第一层的第 12 号条目。</li>
 <li><strong>语义 ID（Semantic ID）</strong>：一个商品在所有层上的码字组合，例如 <code>(12, 87, 203)</code>。</li>
 </ul>
-<p>TIGER 使用的量化器是 RQ-VAE。RQ 是 residual quantization，也就是<strong>残差量化</strong>：第一层先近似商品向量，第二层只编码第一层没有解释掉的误差，第三层再编码前两层剩余的误差。这种做法源自 <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html" target="_blank" rel="noreferrer">RQ-VAE 的 CVPR 2022 工作</a>。TIGER 使用 <a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5</a> 生成商品文本向量，再把 RQ-VAE 得到的离散序列用于推荐。</p>
+<p>TIGER 使用的量化器是 RQ-VAE。RQ 是 residual quantization，也就是<strong>残差量化</strong>：第一层先近似商品向量，第二层只编码第一层没有解释掉的误差，第三层再编码前两层剩余的误差。这种做法源自 <a href="https://arxiv.org/abs/2203.01941" target="_blank" rel="noreferrer">RQ-VAE 的 CVPR 2022 工作</a>。TIGER 使用 <a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5</a> 生成商品文本向量，再把 RQ-VAE 得到的离散序列用于推荐。</p>
 <p>可以把三层语义 ID 想成地址。第一层决定大区域，第二层在区域内继续分叉，第三层找到更细的位置。这个比喻并不要求每层真的对应人工类目，但它准确描述了自回归预测的条件关系：模型必须先预测第一层，后两层才能在这个前缀下继续选择。</p>
 <h2 id="问题从哪里出现" data-alternate-fragment="where-the-problem-appears">问题从哪里出现</h2>
 <p>如果三层码本各有 256 个码字，名义上可以组合出</p>
@@ -1665,7 +1665,7 @@ N_{\mathrm{eff}}
 <h2 id="参考资料" data-alternate-fragment="references">参考资料</h2>
 <ol>
 <li><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html" target="_blank" rel="noreferrer">Recommender Systems with Generative Retrieval</a>，NeurIPS 2023。TIGER 与语义 ID 推荐框架的原始论文。</li>
-<li><a href="https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html" target="_blank" rel="noreferrer">Autoregressive Image Generation Using Residual Quantization</a>，CVPR 2022。RQ-VAE 与残差量化生成框架的原始论文。</li>
+<li><a href="https://arxiv.org/abs/2203.01941" target="_blank" rel="noreferrer">Autoregressive Image Generation Using Residual Quantization</a>，CVPR 2022。RQ-VAE 与残差量化生成框架的原始论文。</li>
 <li><a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models</a>，Findings of ACL 2022。TIGER 使用的文本向量编码器来源。</li>
 <li><a href="https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/index.html" target="_blank" rel="noreferrer">Amazon Review Data 2018</a>，UCSD McAuley Lab。本文五个实验类目的公开数据来源。</li>
 </ol>
@@ -1723,7 +1723,7 @@ N_{\mathrm{eff}}
 
 
 
-  <script type="module" src="../../assets/blog.js?v=eb644ec604dd"></script>
-  <script type="module" src="../../../site-motion.js?v=eb644ec604dd"></script>
+  <script type="module" src="../../assets/blog.js?v=53a408b05aee"></script>
+  <script type="module" src="../../../site-motion.js?v=53a408b05aee"></script>
 </body>
 </html>

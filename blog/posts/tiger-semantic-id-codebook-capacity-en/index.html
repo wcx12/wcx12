@@ -45,16 +45,16 @@
   <link rel="alternate" type="application/rss+xml" title="Research Fieldnotes" href="https://wcx12.github.io/wcx12/rss.xml" />
   <link rel="sitemap" type="application/xml" href="https://wcx12.github.io/wcx12/sitemap.xml" />
   <link rel="preload" href="../../../assets/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-  <script src="../../../theme-init.js?v=eb644ec604dd"></script>
-  <link rel="stylesheet" href="../../../site-tokens.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../content.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../assets/blog.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../site-nav.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../site-motion.css?v=eb644ec604dd" />
+  <script src="../../../theme-init.js?v=53a408b05aee"></script>
+  <link rel="stylesheet" href="../../../site-tokens.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../content.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../assets/blog.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../site-nav.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../site-motion.css?v=53a408b05aee" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"When Recommenders Start to 'Write' Items: Why TIGER's Semantic IDs Collapse","description":"Starting from the anomaly that only 1 of 256 first-layer codewords survives, this article analyzes TIGER codebook collapse, the hard-ST fix, and task-dependent hierarchical capacity allocation across five Amazon categories.","datePublished":"2026-07-18","dateModified":"2026-07-18","inLanguage":"en","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity-en/","author":{"@type":"Person","@id":"https://wcx12.github.io/wcx12/#person","name":"Chenxu Wang","url":"https://wcx12.github.io/wcx12/"},"mainEntityOfPage":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity-en/","keywords":["generative-recommendation","semantic-id","rq-vae","tiger"],"image":{"@type":"ImageObject","url":"https://wcx12.github.io/wcx12/blog/posts/tiger-semantic-id-codebook-capacity-en/media/social-card.png?v=696a34f9f89e","width":1200,"height":630,"caption":"Study of TIGER semantic ID codebook collapse and hierarchical capacity allocation"}}</script>
-<link rel="stylesheet" href="../../assets/katex.min.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../assets/editorial.css?v=eb644ec604dd" />
-  <link rel="stylesheet" href="../../../assets/reading.css?v=eb644ec604dd" />
+<link rel="stylesheet" href="../../assets/katex.min.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../assets/editorial.css?v=53a408b05aee" />
+  <link rel="stylesheet" href="../../../assets/reading.css?v=53a408b05aee" />
 
 
 
@@ -125,7 +125,7 @@
 <li><strong>Codeword</strong>: one concrete entry in a codebook, such as entry 12 in the first layer.</li>
 <li><strong>Semantic ID</strong>: the combination of an item’s codewords across all layers, such as <code>(12, 87, 203)</code>.</li>
 </ul>
-<p>The quantizer used by TIGER is an RQ-VAE. RQ means residual quantization: the first layer approximates the item vector, the second layer encodes only the error left unexplained by the first layer, and the third layer encodes the residual error left by the first two layers. This approach comes from the <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html" target="_blank" rel="noreferrer">CVPR 2022 RQ-VAE work</a>. TIGER uses <a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5</a> to produce item text vectors, then uses the discrete sequences obtained from RQ-VAE for recommendation.</p>
+<p>The quantizer used by TIGER is an RQ-VAE. RQ means residual quantization: the first layer approximates the item vector, the second layer encodes only the error left unexplained by the first layer, and the third layer encodes the residual error left by the first two layers. This approach comes from the <a href="https://arxiv.org/abs/2203.01941" target="_blank" rel="noreferrer">CVPR 2022 RQ-VAE work</a>. TIGER uses <a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5</a> to produce item text vectors, then uses the discrete sequences obtained from RQ-VAE for recommendation.</p>
 <p>You can think of a three-layer semantic ID as an address. The first layer chooses a broad region, the second branches within that region, and the third finds a finer location. This analogy does not require each layer to correspond to a human-defined category, but it accurately describes the conditional relationship in autoregressive prediction: the model must predict the first layer before the later layers can choose under that prefix.</p>
 <h2 id="where-the-problem-appears" data-alternate-fragment="问题从哪里出现">Where The Problem Appears</h2>
 <p>If each of the three codebooks has 256 codewords, the nominal number of possible semantic IDs is</p>
@@ -1665,7 +1665,7 @@ N_{\mathrm{eff}}
 <h2 id="references" data-alternate-fragment="参考资料">References</h2>
 <ol>
 <li><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html" target="_blank" rel="noreferrer">Recommender Systems with Generative Retrieval</a>, NeurIPS 2023. The original paper for TIGER and the semantic-ID recommendation framework.</li>
-<li><a href="https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html" target="_blank" rel="noreferrer">Autoregressive Image Generation Using Residual Quantization</a>, CVPR 2022. The original paper for RQ-VAE and residual-quantization generation.</li>
+<li><a href="https://arxiv.org/abs/2203.01941" target="_blank" rel="noreferrer">Autoregressive Image Generation Using Residual Quantization</a>, CVPR 2022. The original paper for RQ-VAE and residual-quantization generation.</li>
 <li><a href="https://aclanthology.org/2022.findings-acl.146/" target="_blank" rel="noreferrer">Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models</a>, Findings of ACL 2022. The source of the text-vector encoder used by TIGER.</li>
 <li><a href="https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/index.html" target="_blank" rel="noreferrer">Amazon Review Data 2018</a>, UCSD McAuley Lab. The public data source for the five experimental categories in this article.</li>
 </ol>
@@ -1723,7 +1723,7 @@ N_{\mathrm{eff}}
 
 
 
-  <script type="module" src="../../assets/blog.js?v=eb644ec604dd"></script>
-  <script type="module" src="../../../site-motion.js?v=eb644ec604dd"></script>
+  <script type="module" src="../../assets/blog.js?v=53a408b05aee"></script>
+  <script type="module" src="../../../site-motion.js?v=53a408b05aee"></script>
 </body>
 </html>

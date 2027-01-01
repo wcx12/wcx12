@@ -843,6 +843,6 @@ TIGER 的特点是把物品表示与生成式检索结合起来：RQ-VAE 将内�
 ## 参考资料
 
 - [Recommender Systems with Generative Retrieval，NeurIPS 2023](https://proceedings.neurips.cc/paper_files/paper/2023/hash/20dcab0f14046a5c6b02b61da9f13229-Abstract-Conference.html)
-- [Autoregressive Image Generation Using Residual Quantization，CVPR 2022](https://openaccess.thecvf.com/content/CVPR2022/html/Lee_Autoregressive_Image_Generation_Using_Residual_Quantization_CVPR_2022_paper.html)
+- [Autoregressive Image Generation Using Residual Quantization，CVPR 2022](https://arxiv.org/abs/2203.01941)
 - [Sentence-T5: Scalable Sentence Encoders from Pre-trained Text-to-Text Models](https://aclanthology.org/2022.findings-acl.146/)
 - [后续实验：TIGER 的语义 ID 为什么会坍缩](../tiger-semantic-id-codebook-capacity/)
