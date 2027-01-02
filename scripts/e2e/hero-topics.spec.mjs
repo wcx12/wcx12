@@ -50,6 +50,7 @@ for (const prefix of ['', 'zh/']) {
     await expect(page.locator('[data-vpr-select]')).toHaveValue('MSLS-val');
     await page.goBack();
     await expect(dataset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-recall]')).toHaveAttribute('data-scene', 'city');
     await expect(page.locator('[data-series]:visible strong')).toHaveText(['57.4%', '57.7%']);
     await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - position)).toBeLessThan(4);
     await page.locator('.site-menu-toggle').click();
@@ -60,8 +61,10 @@ for (const prefix of ['', 'zh/']) {
     await expect(dataset).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(dataset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-recall]')).toHaveAttribute('data-scene', 'city');
     await page.goto((prefix || './') + '?dataset=unknown');
     await expect(page.locator('[data-set="0"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-recall]')).toHaveAttribute('data-scene', 'night');
     await expect(page.locator('#blogLangLink')).not.toHaveAttribute('href', /unknown/);
   });
 
@@ -71,6 +74,13 @@ for (const prefix of ['', 'zh/']) {
     await page.goto(prefix || './');
     await expect(page.locator('body.editorial-home')).toBeVisible();
     await expect(page.locator('main h1')).toHaveCount(1);
+    // The wide comparison shares a grid with the bio. A transparent figure
+    // over that column still looks right but intercepts every pointer click.
+    const contacts = page.locator('.intro-links a');
+    await expect(contacts).toHaveCount(4);
+    for (const link of await page.locator('.intro-copy a').all()) {
+      await link.click({ trial: true, timeout: 5000 });
+    }
     const notes = 'blog/posts/tiger-semantic-id-codebook-capacity' + (prefix ? '/' : '-en/');
     for (const path of ['projects/major-intel/', 'publications/tf-vpr/', 'research/point-cloud-registration/', 'research/generative-recommendation/', 'teaching/', notes]) {
       const link = page.locator(`main a[href$="${path}"]`).first();
@@ -87,13 +97,14 @@ for (const prefix of ['', 'zh/']) {
     await expect(figure).toContainText('17 × 768');
     await expect(figure.locator('a[href*="10.1016/j.neucom.2026.133399"]')).toBeVisible();
     await expect(figure.locator('[data-set="0"]')).toHaveAttribute('aria-pressed', 'true');
-    for (const [id, before, after, summary] of [
-      [1, '61.7%', '61.7%', '61.7%'], [2, '57.1%', '57.6%', '0.5'],
-      [3, '57.4%', '57.7%', '0.3'], [0, '38.2%', '40.7%', '2.5']
+    for (const [id, scene, before, after, summary] of [
+      [1, 'sun', '61.7%', '61.7%', '61.7%'], [2, 'rain', '57.1%', '57.6%', '0.5'],
+      [3, 'city', '57.4%', '57.7%', '0.3'], [0, 'night', '38.2%', '40.7%', '2.5']
     ]) {
       const button = figure.locator(`[data-set="${id}"]`);
       await button.press(id % 2 ? 'Space' : 'Enter');
       await expect(button).toBeFocused();
+      await expect(figure).toHaveAttribute('data-scene', scene);
       await expect(button).toHaveAttribute('aria-pressed', 'true');
       await expect(figure.locator('[data-set][aria-pressed="true"]')).toHaveCount(1);
       const series = figure.locator('[data-series]:visible');
@@ -103,6 +114,36 @@ for (const prefix of ['', 'zh/']) {
       await expect(series.locator('[data-delta]')).toContainText(summary);
     }
     expect(errors).toEqual([]);
+  });
+
+  test(`scene controls stay in reach and do not jump as the comparison changes (${language})`, async ({ page }) => {
+    for (const [width, height] of [[1366, 768], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(prefix || './');
+      await page.evaluate(() => document.fonts.ready);
+      const figure = page.locator('[data-recall]');
+      const controls = figure.locator('[data-set]');
+      const picture = figure.locator('.plate-svg');
+      await expect(picture).toBeInViewport({ ratio: 0.99 });
+      await expect(controls).toHaveCount(4);
+      for (const button of await controls.all()) await expect(button).toBeInViewport({ ratio: 0.99 });
+      const position = () => controls.evaluateAll(items =>
+        items.map(item => item.getBoundingClientRect().top + window.scrollY));
+      const initial = await position();
+      const scenes = new Set();
+      for (const button of await controls.all()) {
+        await button.click();
+        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        const top = await position();
+        top.forEach((y, i) => expect(Math.abs(y - initial[i])).toBeLessThan(2));
+        if (width === 390) {
+          const visual = await picture.screenshot({ animations: 'disabled' });
+          scenes.add(visual.toString('base64'));
+        }
+      }
+      // Compare pictures alone. Changing a caption or a bar must not satisfy this check.
+      if (width === 390) expect(scenes.size).toBe(4);
+    }
   });
 
   test(`the registration topic lets readers align the same scan by keyboard (${language})`, async ({ page }, info) => {
@@ -203,10 +244,15 @@ for (const prefix of ['', 'zh/']) {
       }
       await page.goto(prefix || './');
     }
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await expect(page.locator('main h1')).toBeVisible();
+    for (const [width, scale] of [[390, 150], [320, 200], [820, 200], [981, 150]]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(value => { document.documentElement.style.fontSize = value + '%'; }, scale);
+      await expect(page.locator('main h1')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `${width}px, ${scale}% text`).toBe(true);
+      expect(await figure.evaluate(node => node.scrollWidth <= node.clientWidth + 1),
+        `comparison at ${width}px, ${scale}% text`).toBe(true);
+    }
   });
 
   test(`homepage figure is accessible under reduced motion in ${language}`, async ({ page }) => {
@@ -226,15 +272,170 @@ for (const prefix of ['', 'zh/']) {
   });
 }
 
+test('Tab follows the visible home columns and the stacked layout after rotation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 667 });
+  // Some WebKit installations tab through controls only. Detect the platform
+  // setting outside the site so a broken link on the home page cannot hide it.
+  await page.setContent('<button>start</button><a href="#next">next</a><button>end</button>');
+  await page.locator('button').first().focus();
+  await page.keyboard.press('Tab');
+  const tabsToLinks = await page.locator('a').evaluate(node => node === document.activeElement);
+  await page.goto('zh/?dataset=SVOX+Rain');
+  const intro = page.locator('.intro');
+  const lead = intro.locator('.intro-lead a');
+  const practice = intro.locator('a[href="#practice"]');
+  const rain = intro.locator('[data-set="2"]');
+  await expect(rain).toHaveAttribute('aria-pressed', 'true');
+  const figureFirst = () => practice.evaluate(link =>
+    Boolean(document.querySelector('[data-recall]').compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING));
+  await expect.poll(figureFirst).toBe(true);
+  await lead.focus();
+  const order = ['[data-set="0"]', '[data-set="1"]', '[data-set="2"]', '[data-set="3"]'];
+  if (tabsToLinks) order.push('.recall-detail', '.recall figcaption a', 'a[href="#practice"]', '.intro-links a:first-child');
+  for (const selector of order) {
+    await page.keyboard.press('Tab');
+    await expect(intro.locator(selector)).toBeFocused();
+  }
+  await page.keyboard.press('Shift+Tab');
+  await expect(tabsToLinks ? practice : rain).toBeFocused();
+  if (!tabsToLinks) await practice.focus();
+  await expect(practice).toBeFocused();
+  await page.setViewportSize({ width: 1220, height: 790 });
+  await expect.poll(figureFirst).toBe(false);
+  await expect(practice).toBeFocused();
+  if (tabsToLinks) {
+    await lead.focus();
+    await page.keyboard.press('Tab');
+    await expect(practice).toBeFocused();
+  }
+  await page.setViewportSize({ width: 760, height: 900 });
+  await expect.poll(figureFirst).toBe(true);
+  await expect(practice).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(intro.locator(tabsToLinks ? '.recall figcaption a' : '[data-set="3"]')).toBeFocused();
+  await expect(rain).toHaveAttribute('aria-pressed', 'true');
+  await expect(intro.locator('.intro-links')).toHaveCount(1);
+});
+
 test('home leaves all four benchmark comparisons readable if the enhancement fails', async ({ page }) => {
   await page.route('**/assets/landing.js*', route => route.abort());
   await page.goto('./');
   const figure = page.locator('[data-recall]');
+  await expect(figure.locator('.plate-svg')).toBeVisible();
+  await expect(figure).toHaveAttribute('data-scene', 'night');
   await expect(figure.locator('[data-set]:visible')).toHaveCount(0);
   await expect(figure.locator('[data-series]:visible')).toHaveCount(1);
   await figure.locator('details[data-recall-all] summary').press('Enter');
   await expect(figure.locator('[data-series]:visible')).toHaveCount(4);
   await expect(figure.locator('[data-series="3"] [data-delta]')).toContainText('MSLS-val');
+  await page.goto('zh/?dataset=SVOX+Sun');
+  await expect(figure).toHaveAttribute('data-scene', 'sun');
+  await expect(figure.locator('[data-series]:visible strong')).toHaveText(['61.7%', '61.7%']);
+  await figure.locator('details[data-recall-all] summary').press('Enter');
+  await expect(figure.locator('[data-series]:visible')).toHaveCount(4);
+});
+
+test('a choice made before shared navigation loads survives startup and follows every paper link', async ({ page }) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/site-motion.js*', async route => {
+    await gate;
+    await route.continue();
+  });
+  const figure = page.locator('[data-recall]');
+  const targets = page.locator('#blogLangLink, a[data-dataset-link]');
+  const checkDestinations = async dataset => {
+    const params = await targets.evaluateAll(links => links.map(link =>
+      Object.fromEntries(new URL(link.href).searchParams)));
+    expect(params).toEqual([{ dataset }, { dataset }, { dataset }]);
+  };
+  try {
+    await page.goto('zh/?dataset=SVOX+Rain&unrelated=test', { waitUntil: 'commit' });
+    await expect(figure).toHaveAttribute('data-ready', 'true');
+    await checkDestinations('SVOX Rain');
+    const length = await page.evaluate(() => history.length);
+    await figure.locator('[data-set="1"]').press('Enter');
+    await expect(figure).toHaveAttribute('data-scene', 'sun');
+    expect(new URL(page.url()).searchParams.get('dataset')).toBe('SVOX Sun');
+    expect(await page.evaluate(() => history.length)).toBe(length);
+    await checkDestinations('SVOX Sun');
+  } finally {
+    release();
+  }
+  await page.waitForLoadState('load');
+  await expect(figure).toHaveAttribute('data-scene', 'sun');
+  await checkDestinations('SVOX Sun');
+  await page.locator('.recall-detail').click();
+  await expect(page.locator('[data-vpr-select]')).toHaveValue('SVOX Sun');
+  await page.goBack();
+  await expect(figure.locator('[data-set="1"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('print exposes every comparison and keeps the two source listings separate', async ({ page }) => {
+  // The wider layout places the two records in named grid areas on screen.
+  // When printed they need to occupy different cells even at that breakpoint.
+  for (const prefix of ['', 'zh/']) {
+    await page.setViewportSize({ width: 1024, height: 1040 });
+    await page.goto(prefix || './');
+    const recall = page.locator('[data-recall]');
+    await recall.locator('[data-set="2"]').click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(recall.locator('[data-set]:visible')).toHaveCount(0);
+    await expect(recall.locator('[data-series]:visible')).toHaveCount(4);
+    await page.emulateMedia({ media: 'screen' });
+    await expect(recall.locator('[data-series]:visible')).toHaveAttribute('data-series', '2');
+    await page.goto(prefix + 'projects/');
+    await page.locator('[data-job-case="city"]').check();
+    await page.emulateMedia({ media: 'print' });
+    const panels = page.locator('[data-job-panel]:visible');
+    await expect(panels).toHaveCount(3);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [703, 794, 1024]) {
+      await page.setViewportSize({ width, height: 1040 });
+      const collisions = await panels.evaluateAll(list => list.flatMap(panel => {
+        const [a, b] = Array.from(panel.querySelectorAll('.job-listing'), node => node.getBoundingClientRect());
+        const separate = a?.width && b?.width &&
+          (Math.min(a.right, b.right) <= Math.max(a.left, b.left) + 1 ||
+           Math.min(a.bottom, b.bottom) <= Math.max(a.top, b.top) + 1);
+        return separate ? [] : [panel.dataset.jobPanel];
+      }));
+      expect(collisions, prefix + 'projects/ at ' + width + 'px').toEqual([]);
+    }
+    await page.emulateMedia({ media: 'screen' });
+    await expect(page.locator('[data-job-panel]:visible')).toHaveAttribute('data-job-panel', 'city');
+  }
+});
+
+test('the two point clouds use the colors of their own legend after a theme change', async ({ page }) => {
+  await page.goto('research/point-cloud-registration/?alignment=0');
+  const figure = page.locator('[data-alignment]');
+  await expect(figure).toHaveAttribute('data-ready', 'true');
+  await expect(figure.locator('input')).toHaveValue('0');
+  for (const theme of ['neon', 'warm', 'mono']) {
+    await page.locator('#blogThemeSelect').selectOption(theme);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    const readings = await figure.evaluate(node => {
+      const canvas = node.querySelector('canvas');
+      // At zero alignment each scan occupies its own side of the canvas.
+      // Exclude the middle and translucent edges where rounding blends colors.
+      const width = Math.floor(canvas.width * 0.4);
+      const context = canvas.getContext('2d');
+      return Array.from(node.querySelectorAll('.alignment-key span'), (key, side) => {
+        const swatch = getComputedStyle(key, '::before').backgroundColor;
+        const rgb = swatch.match(/\d+/g).slice(0, 3).map(Number);
+        const { data } = context.getImageData(side ? canvas.width - width : 0, 0, width, canvas.height);
+        let total = 0, matching = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 200) continue;
+          total++;
+          if (rgb.every((color, c) => Math.abs(data[i + c] - color) < 6)) matching++;
+        }
+        return { swatch, coverage: total ? matching / total : 0 };
+      });
+    });
+    expect(new Set(readings.map(item => item.swatch)).size).toBe(2);
+    for (const item of readings) expect(item.coverage, theme + ' ' + item.swatch).toBeGreaterThan(0.85);
+  }
 });
 
 test('the registration topic retains the static scan if its optional module fails', async ({ page }) => {
@@ -249,6 +450,15 @@ test('the registration topic retains the static scan if its optional module fail
   expect(blocked).toBe(true);
   await expect(page.locator('[data-alignment] canvas')).toBeVisible();
   await expect(page.locator('[data-alignment] input')).not.toBeVisible();
+  const scan = page.locator('[data-alignment]');
+  await expect(scan).not.toHaveAccessibleName(/slider/i);
+  await expect(scan.locator('canvas')).not.toHaveAccessibleName(/slider/i);
+  await expect(scan.locator('figcaption a')).toHaveText('Stanford Computer Graphics Laboratory');
+  await page.locator('#blogThemeSelect').selectOption('warm');
+  const swatches = await scan.locator('.alignment-key span').evaluateAll(keys =>
+    keys.map(key => getComputedStyle(key, '::before').backgroundColor));
+  // The fixed two-color WebP cannot track the active site's accent.
+  expect(swatches).toEqual(['rgb(0, 105, 104)', 'rgb(199, 77, 26)']);
   await expect(page.locator('[data-research-figure="point-cloud-registration"]')).toBeVisible();
 });
 
@@ -267,8 +477,11 @@ test('a delayed scan does not push the selected work below the reading position'
   const link = page.locator('#project-FusionTrack h3');
   const position = () => link.evaluate(node => node.getBoundingClientRect().top + scrollY);
   const before = await position();
+  const scan = page.locator('[data-alignment]');
+  await expect(scan).not.toHaveAccessibleName(/slider/i);
   release();
   await expect(page.locator('[data-alignment] input')).toBeVisible();
+  await expect(scan).toHaveAccessibleName(/slider/i);
   expect(Math.abs(await position() - before)).toBeLessThan(2);
 });
 

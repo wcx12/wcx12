@@ -115,6 +115,52 @@ test('major-intel keyboard controls and both outcomes remain accessible in every
   }
 });
 
+test('changing the admissions input keeps the next step and the following text in place', async ({ page }) => {
+  for (const prefix of ['zh/', '']) {
+    await page.goto(prefix + 'projects/major-intel/');
+    await page.evaluate(() => document.fonts.ready);
+    for (const [width, scale] of [[320, 100], [480, 100], [768, 100], [1366, 100], [320, 150], [768, 200]]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+      const shifts = await page.locator('[data-major-story]').evaluate(story => {
+        const input = story.querySelector('[data-story-context]');
+        const next = story.querySelector('[data-story-next]');
+        const reading = document.querySelector('.mi-reading');
+        const positions = [];
+        for (const checked of [false, true]) {
+          if (checked !== input.checked) input.click();
+          for (const step of story.querySelectorAll('[data-story-step]')) {
+            step.click();
+            positions.push([next, reading].map(el => el.getBoundingClientRect().top + window.scrollY));
+          }
+        }
+        return positions.flatMap(pair => pair.map((y, index) => Math.abs(y - positions[0][index])));
+      });
+      expect(Math.max(...shifts), prefix + ' at ' + width + 'px, ' + scale + '%').toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test('major-intel prints both outcomes and returns to the selected step', async ({ page }) => {
+  await page.setViewportSize({ width: 703, height: 1062 });
+  for (const prefix of ['zh/', '']) {
+    await page.goto(prefix + 'projects/major-intel/');
+    const story = page.locator('[data-major-story]');
+    await story.locator('[data-story-context]').setChecked(true);
+    await story.locator('[data-story-step="2"]').click();
+    await page.emulateMedia({ media: 'print' });
+    await expect(story.locator('button:visible, input:visible')).toHaveCount(0);
+    const printed = await story.innerText();
+    for (const term of ['needs_clarification', 'planned', 'rank_to_major_match', '580']) {
+      expect(printed).toContain(term);
+    }
+    await page.emulateMedia({ media: 'screen' });
+    await expect(story.locator('[data-story-context]')).toBeChecked();
+    await expect(story.locator('[data-story-panel="2"]')).toBeVisible();
+    await expect(story.locator('[data-story-panel]:visible')).toHaveCount(1);
+  }
+});
+
 test('major-intel retains all three explanations without client scripting', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
   try {

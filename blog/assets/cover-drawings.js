@@ -5,7 +5,7 @@ export function drawCover({ ctx, kind, zh, palette: p, phase = -1 }) {
   ctx.lineJoin = ctx.lineCap = 'round';
   ctx.textBaseline = 'middle';
   const label = (text, x, y, size, color = p.ink, align = 'center', weight = 500) => {
-    ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+    ctx.font = `${weight} ${size}px "Space Grotesk", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif`;
     ctx.textAlign = align;
     ctx.fillStyle = color;
     ctx.fillText(text, x, y);

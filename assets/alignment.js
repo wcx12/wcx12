@@ -18,8 +18,11 @@ function mount(points) {
   const render = () => {
     const t = Number(control.value) / 100;
     const delta = 1 - t;
-    const mono = document.documentElement.dataset.theme === 'mono';
-    const palettes = mono ? [[22, 22, 22], [94,94,94]] : [[0, 105, 104], [199, 77, 26]];
+    const styles = getComputedStyle(figure);
+    const palettes = [
+      styles.getPropertyValue('--align-ref').trim() || '#1e3670',
+      styles.getPropertyValue('--align-scan').trim() || '#b0451f'
+    ];
     const adjusted = t === 1;
     ctx.clearRect(0, 0, width, height);
     // Depth and normals come from the scan. Offset and rotation are illustrative.
@@ -30,9 +33,8 @@ function mount(points) {
       const co = Math.cos(theta), si = Math.sin(theta);
       const cx = width * .493 + (side - .5) * 487 * delta;
       const cy = height * .505 + (side - .5) * 37 * delta;
-      const [r,g,b] = palettes[side];
       brush.clearRect(0, 0, width, height);
-      brush.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+      brush.fillStyle = palettes[side];
       for (let i=0; i<points.length; i+=6) {
         const nx = (points[i+3]-128) / 127, ny = (points[i+4]-128) / 127, nz = (points[i+5]-128) / 127;
         const facing = c * nz - s * nx;

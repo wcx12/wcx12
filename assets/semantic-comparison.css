@@ -69,3 +69,10 @@
   .sid-choices { gap:0 .4rem;justify-content:space-between; }
   .sid-choices label { font-size:.87rem; }
 }
+@media (forced-colors:active) {
+  .sid-choices input:checked + span { border-bottom:3px double Highlight; }
+  .sid-choices input:focus-visible + span { outline:2px dashed CanvasText;outline-offset:2px; }
+  .sid-track { forced-color-adjust:none;box-sizing:border-box;background:Canvas;border:1px solid CanvasText; }
+  .sid-track rect { fill:Highlight; }
+  .sid-row + .sid-row .sid-track rect { fill:CanvasText; }
+}

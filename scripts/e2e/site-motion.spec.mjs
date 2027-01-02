@@ -1,5 +1,47 @@
 import { test, expect } from '@playwright/test';
 
+test('opening a shared scene does not animate from the wrong weather while the module loads', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    window.sceneTransitions = [];
+    document.addEventListener('transitionrun', event => {
+      if (event.target.closest('.plate-svg')) window.sceneTransitions.push(event.propertyName);
+    }, true);
+  });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/landing.js*', async route => {
+    await gate;
+    await route.continue();
+  });
+  const frames = () => page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  const figure = page.locator('[data-recall]');
+  try {
+    await page.goto('zh/?dataset=SVOX+Sun', { waitUntil: 'commit' });
+    await figure.locator('.plate-svg').waitFor({ state: 'attached' });
+    await frames();
+    if (await figure.locator('.plate-svg').isVisible()) {
+      expect(await figure.getAttribute('data-scene')).toBe('sun');
+    }
+  } finally {
+    release();
+  }
+  await page.waitForLoadState('load');
+  await expect(figure.locator('.plate-svg')).toBeVisible();
+  await expect(figure).toHaveAttribute('data-scene', 'sun');
+  await expect(figure.locator('[data-series]:visible strong')).toHaveText(['61.7%', '61.7%']);
+  expect(await figure.locator('[data-series]').evaluateAll(rows => rows.map(row => row.dataset.series)))
+    .toEqual(['0', '1', '2', '3']);
+  await frames();
+  expect(await page.evaluate(() => window.sceneTransitions)).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await figure.locator('[data-set="2"]').press('Enter');
+  await expect(figure).toHaveAttribute('data-scene', 'rain');
+  await frames();
+  expect(await page.evaluate(() => window.sceneTransitions)).toEqual([]);
+});
+
 test('global motion preference survives navigation and yields to the system preference', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('zh/');

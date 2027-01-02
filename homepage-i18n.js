@@ -6,7 +6,7 @@ export const homepageSeo = {
     "locale": "en_US",
     "alternateLocale": "zh_CN",
     "imagePath": "assets/og-home.png",
-    "imageAlt": "wcx12 machine learning research portfolio",
+    "imageAlt": "Chenxu Wang (王晨旭) studies visual recognition and generative recommendation. The illustration on the right shows a seaside street at night under a red moon.",
     "profileName": "Chenxu Wang (wcx12) | Machine Learning Research & Engineering",
     "websiteName": "wcx12 Research Portfolio",
     "knowsAbout": [
@@ -24,7 +24,7 @@ export const homepageSeo = {
     "locale": "zh_CN",
     "alternateLocale": "en_US",
     "imagePath": "assets/og-home-zh.png",
-    "imageAlt": "wcx12 机器学习研究主页",
+    "imageAlt": "王晨旭（Chenxu Wang）研究视觉识别与生成式推荐。右侧插画描绘红月下的海边街巷。",
     "profileName": "Chenxu Wang (wcx12) | 机器学习研究者",
     "websiteName": "wcx12 研究主页",
     "knowsAbout": [

@@ -1,28 +1,32 @@
 .job-example {
   container-type:inline-size;
-  max-width:52rem;
+  max-width:none;
   min-width:0;
   margin:0;
   font:400 1rem/1.68 var(--sans);
   color:var(--ink);
   overflow-wrap:anywhere;
 }
+.job-lead { display:grid;gap:.25rem;margin-bottom:.15rem; }
 .job-example h3 {
-  font:550 clamp(1.35rem,2.1vw,1.78rem)/1.3 var(--serif);
+  font:600 clamp(1.04rem,1.5vw,1.2rem)/1.4 var(--sans);
   margin:0;
-  letter-spacing:-.014em;
+  letter-spacing:-.005em;
+  color:var(--ink);
   text-wrap:pretty;
 }
-.job-example:lang(zh) h3 { font-weight:700;line-height:1.45; }
-.job-example p { margin:.8rem 0 0;text-wrap:pretty; }
-.job-example:lang(zh) p { line-height:1.86; }
-.job-example:lang(en) .job-intro { font:400 1.15rem/1.55 var(--serif); }
-.job-example .job-note { color:var(--muted);font-size:.93rem; }
+.job-example:lang(zh) h3 { font-weight:700;line-height:1.55; }
+.job-example p { margin:0;text-wrap:pretty; }
+.job-example:lang(zh) p { line-height:1.8; }
+.job-example .job-intro { font:400 .94rem/1.65 var(--sans);color:var(--muted);max-width:46rem; }
+.job-example:lang(en) .job-intro { font:400 1rem/1.55 var(--serif); }
+.job-example .job-note { color:var(--muted);font-size:.86rem;margin-top:1rem;max-width:46rem; }
+
 .job-cases {
   display:none;
   padding:0;
-  margin:.6rem 0 1rem;
-  gap:0 clamp(.9rem,3vw,1.6rem);
+  margin:.15rem 0 .4rem;
+  gap:0 clamp(.9rem,2.6vw,1.6rem);
   flex-wrap:wrap;
   border:0;
   border-bottom:1px solid var(--rule);
@@ -32,7 +36,7 @@
   position:relative;
   display:flex;
   align-items:stretch;
-  font:600 .95rem/1.4 var(--sans);
+  font:600 .94rem/1.4 var(--sans);
   color:var(--muted);
 }
 .job-cases label span {
@@ -40,6 +44,7 @@
   align-items:center;
   min-height:44px;
   border-bottom:2px solid transparent;
+  margin-bottom:-1px;
 }
 .job-cases input {
   position:absolute;
@@ -53,13 +58,57 @@
 .job-cases input:hover + span { color:var(--ink); }
 .job-cases input:checked + span { color:var(--accent);border-color:currentColor; }
 .job-cases input:focus-visible + span { outline:2px solid var(--rust);outline-offset:2px; }
-.job-outcomes { display:grid;gap:1.25rem; }
-.job-pair { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem; }
-.job-listing { padding:1rem 1.25rem;background:var(--soft-bg); }
-.job-listing + .job-listing { background:color-mix(in srgb,var(--rust) 6%,var(--paper)); }
-.job-listing strong { display:block;font-size:1.08rem;margin:.25rem 0; }
-.job-listing span,.job-listing small { display:block;color:var(--muted);font-size:.87rem; }
-.job-result strong { margin-inline-end:.5em;color:var(--accent); }
+
+.job-outcomes { display:grid;gap:0; }
+.job-outcomes [data-job-panel] { min-width:0; }
+
+/* Phone first: verdict and mark, then the two sheets of evidence. */
+.job-figure { margin:0 auto .55rem;max-width:15rem; }
+.job-thread-svg { display:block;width:100%;height:auto; }
+.job-example .job-result { max-width:46rem;font:400 1rem/1.66 var(--sans); }
+.job-example:lang(en) .job-result { font:400 1.08rem/1.55 var(--serif); }
+.job-example:lang(zh) .job-result { line-height:1.8; }
+.job-example .job-result strong { margin-inline-end:.4em;color:var(--accent);font-weight:700; }
+
+.job-compare { display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;margin-top:.85rem; }
+.job-listing {
+  min-width:0;
+  padding-top:.5rem;
+  border-top:1px solid color-mix(in srgb,var(--ink) 42%,var(--rule));
+}
+.job-listing-head { display:flex;flex-wrap:wrap;align-items:center;gap:.45rem; }
+.job-sheet {
+  display:inline-grid;place-items:center;flex:none;
+  width:1.45rem;height:1.45rem;border:1.5px solid currentColor;border-radius:1px;
+  font:700 .8rem/1 var(--serif);
+}
+.job-listing[data-sheet="A"] .job-sheet { color:var(--accent); }
+.job-listing[data-sheet="B"] .job-sheet { color:var(--rust); }
+.job-listing-label { font:600 .76rem/1.4 var(--sans);letter-spacing:.07em;color:var(--muted); }
+.job-example:lang(zh) .job-listing-label { letter-spacing:.04em; }
+.job-employer { display:block;margin:.3rem 0 .1rem;font:600 1.02rem/1.4 var(--serif);color:var(--ink); }
+.job-example:lang(zh) .job-employer { font-weight:700;line-height:1.5; }
+.job-example .job-line { margin:.05rem 0 0;font-size:.95rem;line-height:1.6;color:var(--ink); }
+.job-example .job-source { color:var(--muted);font-size:.87rem; }
+.job-val[data-mark="same"] { color:var(--ink);font-weight:600;border-bottom:2px solid color-mix(in srgb,var(--accent) 38%,transparent); }
+.job-val[data-mark="diff"] { color:var(--rust);font-weight:600;border-bottom:2px solid color-mix(in srgb,var(--rust) 62%,transparent); }
+.job-val[data-mark="missing"] { color:var(--muted);font-weight:500;border-bottom:1.5px dashed color-mix(in srgb,var(--muted) 75%,transparent); }
+.job-val[data-mark="link"] { color:var(--accent);font-weight:600; }
+
+/* Engraved mark: paper sheets A/B, connecting wires and the stamped seal. */
+.jm-paper { fill:color-mix(in srgb,var(--accent) 4%,var(--paper));stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round; }
+.jm-fold { fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round; }
+.jm-letter { font:700 17px var(--serif); }
+.jm-leaf[data-sheet="A"] .jm-letter { fill:var(--accent); }
+.jm-leaf[data-sheet="B"] .jm-letter { fill:var(--rust); }
+.jm-wire-strong { fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round; }
+.jm-wire-dash { fill:none;stroke:var(--rust);stroke-width:1.6;stroke-dasharray:4 3.5;stroke-linecap:round; }
+.jm-split { fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3;opacity:.65; }
+.jm-seal-disc { fill:var(--rust); }
+.jm-seal-cut { fill:none;stroke:var(--paper);stroke-width:1.1;stroke-dasharray:2 2.2; }
+.jm-seal-glyph { fill:none;stroke:var(--paper);stroke-width:1.6;stroke-linecap:round; }
+.jm-open-ring { fill:none;stroke:var(--rust);stroke-width:1.6;stroke-dasharray:3.5 3; }
+.jm-open-mark { font:700 15px var(--sans);fill:var(--rust); }
 
 /* All three cases remain readable in print and in browsers without :has().
    Overlaying the cases keeps the surrounding text still when the reader switches. */
@@ -75,13 +124,48 @@
   }
 }
 @container (max-width:36rem) {
-  .job-pair { grid-template-columns:1fr;gap:.5rem; }
-  .job-listing { padding:.65rem 1rem;line-height:1.55; }
-  .job-listing strong { font-size:1rem;margin:.1rem 0; }
-  .job-result strong { display:block; }
-  .job-cases label { font-size:.9rem; }
+  .job-example .job-result strong { display:block;margin-inline-end:0; }
+  .job-listing-head { gap:.4rem; }
+}
+@container (min-width:30rem) {
+  .job-compare { grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4rem; }
+  .job-figure { max-width:17rem; }
+}
+/* Wide screens: the saved sheet, the engraved mark and the new sheet face each other. */
+@container (min-width:44rem) {
+  .job-outcomes [data-job-panel] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(10rem,16rem) minmax(0,1fr);
+    grid-template-areas:"saved mark new" "result result result";
+    column-gap:clamp(1.25rem,2.8vw,2.25rem);
+    row-gap:.2rem;
+    align-items:start;
+  }
+  .job-outcomes .job-figure { grid-area:mark;align-self:center;max-width:none;margin:0; }
+  .job-outcomes .job-result { grid-area:result;margin-top:1rem; }
+  .job-outcomes .job-compare { display:contents; }
+  .job-outcomes .job-listing[data-sheet="A"] { grid-area:saved; }
+  .job-outcomes .job-listing[data-sheet="B"] { grid-area:new; }
 }
 @media print {
-  .job-outcomes { margin-top:1rem; }
-  .job-outcomes [data-job-panel] { break-inside:avoid; }
+  .job-outcomes { margin-top:.75rem; }
+  .job-outcomes [data-job-panel] { display:block;grid-template-areas:none;break-inside:avoid; }
+  .job-outcomes [data-job-panel] + [data-job-panel] { margin-top:1.4rem;padding-top:1rem;border-top:1px solid #ccc; }
+  .job-outcomes .job-compare { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none;gap:1rem;margin-top:.75rem; }
+  /* The wide container query names grid areas for the screen; paper lays both sheets out in two plain columns. */
+  .job-outcomes .job-compare .job-listing[data-sheet="A"],
+  .job-outcomes .job-compare .job-listing[data-sheet="B"] { grid-area:auto !important; }
+  .job-outcomes .job-compare .job-listing { break-inside:avoid; }
+  .job-outcomes .job-figure { grid-area:auto;max-width:12rem;margin:0 0 .5rem;break-inside:avoid; }
+  .job-thread-svg { print-color-adjust:exact;-webkit-print-color-adjust:exact; }
+  .jm-paper { fill:#fff; }
+}
+@media (forced-colors:active){
+  .job-thread-svg{
+    forced-color-adjust:none;
+    background:#fffefa;
+    --ink:#182236;--muted:#4d5a70;--accent:#1e3670;--rust:#a6411d;--paper:#fffefa;
+  }
+  .job-cases input:checked + span{border-bottom:3px double Highlight;}
+  .job-cases input:focus-visible + span{outline:2px dashed CanvasText;outline-offset:2px;}
 }

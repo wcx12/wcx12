@@ -7,6 +7,7 @@ import { teachingBody, pointCloudStudy, contributionNote } from './portfolio-sec
 import { renderLanding } from './landing.mjs';
 import { renderProjectStory } from './project-story.mjs';
 import { paperResult, renderResearchFigure } from './research-figures.mjs';
+import { researchPlate } from './research-plates.mjs';
 import { notesStudioBody } from './notes-studio-shell.mjs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -1653,11 +1654,17 @@ function blogCoverSlot(post) {
   return kind ? `<div class="blog-cover-slot" data-cover-kind="${kind}" aria-hidden="true"></div>` : '';
 }
 
-export function cardHtml(ctx, post, { visible = true, original = false, featured = false } = {}) {
+// Visible post titles keep the term “语义 ID” on one line. Escape the title first,
+// then wrap only the literal phrase; the text itself and all metadata stay unchanged.
+function titleHtml(title) {
+  return escapeHtml(title).replace(/从语义 ID|到生成式推荐|语义 ID/gi, (phrase) => `<span class="blog-title-nowrap">${phrase}</span>`);
+}
+
+export function cardHtml(ctx, post, { visible = true, original = false, featured = false, lead = false } = {}) {
   const tags = post.tags.slice(0, 4).map((tag) => `<span class="blog-tag">${escapeHtml(tag)}</span>`).join('');
   const lang = String(post.lang || SITE.lang).slice(0, 2);
   return `
-    <a class="blog-card" href="${postHref(ctx, post)}" lang="${escapeHtml(post.lang || SITE.lang)}" data-post-card data-post-group="${escapeHtml(postTranslationKey(post))}" data-post-lang="${escapeHtml(lang)}"${visible ? '' : ' hidden'}>
+    <a class="blog-card${lead ? ' blog-card--lead' : ''}" href="${postHref(ctx, post)}" lang="${escapeHtml(post.lang || SITE.lang)}" data-post-card data-post-group="${escapeHtml(postTranslationKey(post))}" data-post-lang="${escapeHtml(lang)}"${visible ? '' : ' hidden'}>
       ${blogCoverSlot(post)}
       <div class="blog-card-meta">
         <span data-blog-date="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</span>
@@ -1666,7 +1673,7 @@ export function cardHtml(ctx, post, { visible = true, original = false, featured
         ${featured ? '<span class="blog-featured-label" data-blog-i18n="section_featured_label">Featured</span>' : ''}
         ${original ? originalLanguageHtml(lang) : ''}
       </div>
-      <h3>${escapeHtml(post.title)}</h3>
+      <h3>${titleHtml(post.title)}</h3>
       <p>${escapeHtml(post.description)}</p>
       <div class="blog-tag-row">${tags}</div>
     </a>
@@ -1683,13 +1690,14 @@ export function originalLanguageHtml(lang, language = 'en') {
   return `<span class="blog-original-label" lang="${language}" data-blog-i18n="${isZh ? 'original_zh' : 'original_en'}">${language === 'zh' ? (isZh ? '中文原文' : '英文原文') : (isZh ? 'Chinese original' : 'English original')}</span>`;
 }
 
-export function variantCardsHtml(ctx, posts, post) {
+export function variantCardsHtml(ctx, posts, post, { lead = false } = {}) {
   const variants = variantsForPost(posts, post);
   const selected = selectLanguagePosts(variants, 'en')[0];
   return variants.map((variant) => cardHtml(ctx, variant, {
     visible: variant === selected,
     original: variants.length === 1,
-    featured: variants.some((candidate) => candidate.featured)
+    featured: variants.some((candidate) => candidate.featured),
+    lead
   })).join('');
 }
 
@@ -1699,8 +1707,22 @@ function renderTags(ctx, tags, activeTags = new Set()) {
     : `<span class="blog-tag">${escapeHtml(tag)}</span>`).join('');
 }
 
+// A refreshed preview can keep its public filename. Give just that PNG a
+// new cache key without invalidating the other cards on unrelated edits.
+const previewVersions = new Map();
+async function readPreviewVersions() {
+  const directory = path.join(rootDir, 'assets');
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    if (!entry.isFile() || !/^og-[\w-]+\.png$/.test(entry.name)) continue;
+    const data = await fs.readFile(path.join(directory, entry.name));
+    previewVersions.set('assets/' + entry.name, createHash('sha256').update(data).digest('hex').slice(0, 12));
+  }
+}
+
 function resolveSocialImage(value) {
   const image = String(value || 'assets/og-home.png').trim();
+  const version = previewVersions.get(image);
+  if (version) return absoluteUrl(image) + '?v=' + version;
   return /^https?:\/\//i.test(image) ? image : absoluteUrl(image);
 }
 
@@ -1858,7 +1880,7 @@ function renderShell({
   <meta name="color-scheme" content="light" />
   <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 ${languageAlternates}
-  <link rel="icon" type="image/svg+xml" href="${ctx.link('favicon.svg')}" />
+  <link rel="icon" type="image/svg+xml" href="${versionedAssetLink(ctx, 'favicon.svg')}" />
   <meta property="og:title" content="${escapeHtml(pageTitle)}" />
   <meta property="og:description" content="${escapeHtml(pageDescription)}" />
   <meta property="og:type" content="${escapeHtml(pageType)}" />
@@ -1881,13 +1903,11 @@ ${articleMetadata ? `${articleMetadata}\n` : ''}  <meta name="twitter:card" cont
   <script src="${versionedAssetLink(ctx, 'theme-init.js')}"></script>
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-tokens.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'content.css')}" />
-  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'blog/assets/blog.css')}" />
-  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-nav.css')}" />
+${isHome ? '' : `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'blog/assets/blog.css')}" />\n`}  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-nav.css')}" />
   <link rel="stylesheet" href="${versionedAssetLink(ctx, 'site-motion.css')}" />
   <script type="application/ld+json">${safeMetadata}</script>
 ${extraHead.trim()}
-  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/editorial.css')}" />
-${isBlogPage && !privateWorkspace ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/reading.css')}" />` : ''}
+${isBlogPage && !privateWorkspace ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/reading.css')}" />` : `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/editorial.css')}" />`}
 ${currentSection === 'profile' ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/cv.css')}" />` : ''}
 ${body.includes('data-research-figure') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/figures.css')}" />` : ''}
 ${body.includes('data-job-example') ? `  <link rel="stylesheet" href="${versionedAssetLink(ctx, 'assets/job-example.css')}" />` : ''}
@@ -2136,10 +2156,19 @@ export function createMarkdownRenderer({ publishedSlugs = null } = {}) {
     });
   }
 
+  md.renderer.rules.title_text = (tokens, idx) => titleHtml(tokens[idx].content);
   const defaultHeadingOpen = md.renderer.rules.heading_open || ((tokens, idx, options, env, self) => self.renderToken(tokens, idx, options));
   md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
     const level = Number(tokens[idx].tag.slice(1));
     const title = tokens[idx + 1]?.content || '';
+    // Keep "语义 ID" unbroken in plain Chinese article headings without touching
+    // headings that contain emphasis, code, formulas or links.
+    const inline = tokens[idx + 1];
+    if (env.post && /^zh/i.test(env.post.lang || '') && inline?.type === 'inline'
+      && inline.children?.length === 1 && inline.children[0].type === 'text'
+      && inline.children[0].content.includes('语义 ID')) {
+      inline.children[0].type = 'title_text';
+    }
     const id = headingId(title, env.headingCounts);
     tokens[idx].attrSet('id', id);
     const alternate = tokens[idx].meta?.alternateFragment;
@@ -2321,6 +2350,7 @@ function versionedAssetLink(ctx, relativePath) {
 
 async function computeAssetVersion(posts) {
   const files = [
+    'favicon.svg',
     'site-tokens.css',
     'content.css',
     'site-nav.css',
@@ -2331,14 +2361,17 @@ async function computeAssetVersion(posts) {
     'site-data.js',
     'profile-data.js',
     'scripts/landing.mjs',
+    'scripts/landing-plate.mjs',
     'scripts/job-example.mjs',
     'scripts/semantic-comparison.mjs',
     'scripts/portfolio-sections.mjs',
+    'scripts/lesson-plates.mjs',
     'assets/job-example.css',
     'assets/semantic-comparison.css',
     'assets/portfolio-sections.css',
     'assets/landing.js',
     'scripts/research-figures.mjs',
+    'scripts/research-plates.mjs',
     'scripts/project-story.mjs',
     'assets/editorial.css',
     'assets/reading.css',
@@ -2469,7 +2502,7 @@ export function blogIndexBody(posts, ctx) {
           <a class="blog-tag" href="${ctx.link('blog/archive/index.html')}" data-blog-i18n="nav_archive">Archive</a>` : ''}
         </div>
       </div>
-      <div class="blog-grid">${recent.map((post) => variantCardsHtml(ctx, posts, post)).join('')}</div>
+      <div class="blog-grid">${recent.map((post, index) => variantCardsHtml(ctx, posts, post, { lead: index === 0 })).join('')}</div>
     </section>` : `
     <section id="recent-writing" class="blog-section blog-empty-state" aria-labelledby="empty-writing-title">
       <p class="blog-section-label" data-blog-i18n="empty_label">Notebook</p>
@@ -2482,7 +2515,7 @@ export function blogIndexBody(posts, ctx) {
       <p class="blog-kicker" data-blog-i18n="hero_kicker">Research · Engineering · Reflection</p>
       <h1 data-blog-i18n="hero_title">Research Fieldnotes</h1>
       <p data-blog-i18n="hero_desc">Research notes, experiments, and engineering practice.</p>
-      <p class="blog-hero-author"><span data-blog-i18n="hero_byline">By</span> <a href="${ctx.link('resume/index.html')}" rel="author" data-blog-nav-en="${ctx.link('resume/index.html')}" data-blog-nav-zh="${ctx.link('zh/resume/index.html')}">Chenxu Wang</a></p>
+      <p class="blog-hero-author"><span data-blog-i18n="hero_byline">By</span> <a href="${ctx.link('resume/index.html')}" rel="author" data-blog-nav-en="${ctx.link('resume/index.html')}" data-blog-nav-zh="${ctx.link('zh/resume/index.html')}">Chenxu Wang</a> <a class="blog-rss-link" href="${ctx.link('rss.xml')}" type="application/rss+xml" rel="alternate">RSS</a></p>
       ${hintHtml('hint_hero')}
 ${displayPosts.length > 1 ? `      <div class="blog-hero-actions writing-actions">
         ${guide ? writingLink(latest, 'hero_guide', 'TIGER paper guide') : writingLink(latest, 'hero_read_latest', 'Read latest')}
@@ -2583,8 +2616,8 @@ async function renderPost(post, posts, renderer, options = {}) {
           </section>` : '';
   const postNavigation = newer || older ? `<nav class="blog-prev-next" aria-label="Post navigation">
             ${hintHtml('hint_prev_next')}
-            ${newer ? `<a href="${postHref(ctx, newer)}"><span data-blog-i18n="nav_newer">Newer</span>${escapeHtml(newer.title)}</a>` : '<span></span>'}
-            ${older ? `<a href="${postHref(ctx, older)}"><span data-blog-i18n="nav_older">Older</span>${escapeHtml(older.title)}</a>` : '<span></span>'}
+            ${newer ? `<a href="${postHref(ctx, newer)}"><span class="blog-prev-next-label" data-blog-i18n="nav_newer">Newer</span>${titleHtml(newer.title)}</a>` : '<span></span>'}
+            ${older ? `<a href="${postHref(ctx, older)}"><span class="blog-prev-next-label" data-blog-i18n="nav_older">Older</span>${titleHtml(older.title)}</a>` : '<span></span>'}
           </nav>` : '';
   const postFooter = relatedSection || postNavigation
     ? `<footer class="blog-post-footer">${relatedSection}${postNavigation}</footer>`
@@ -2596,7 +2629,7 @@ async function renderPost(post, posts, renderer, options = {}) {
 ${preview ? `        <div class="blog-preview-banner" role="status">${post.publicationState === 'scheduled' ? `Scheduled for ${escapeHtml(post.date)}` : 'Draft preview'} - not part of the public site</div>\n` : ''}
         <header class="blog-post-header">
           <p class="blog-kicker">${escapeHtml(post.category)}</p>
-          <h1 class="blog-post-title">${escapeHtml(post.title)}</h1>
+          <h1 class="blog-post-title">${titleHtml(post.title)}</h1>
           <div class="blog-meta">
             <a class="blog-author" href="${ctx.link(post.lang.startsWith('zh') ? 'zh/resume/index.html' : 'resume/index.html')}" rel="author" data-blog-nav-en="${ctx.link('resume/index.html')}" data-blog-nav-zh="${ctx.link('zh/resume/index.html')}">${escapeHtml(SITE.author)}</a>
             <span data-blog-date="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</span>
@@ -2775,7 +2808,7 @@ export function blogArchiveBody(posts, ctx) {
         <ul class="blog-archive-list">
           ${items.map((post) => variantsForPost(posts, post).map((variant) => {
             const lang = String(variant.lang || SITE.lang).slice(0, 2);
-            return `<li lang="${escapeHtml(variant.lang || SITE.lang)}" data-post-row data-post-group="${escapeHtml(postTranslationKey(variant))}" data-post-lang="${escapeHtml(lang)}"${variant === post ? '' : ' hidden'}><a href="${postHref(ctx, variant)}">${escapeHtml(variant.title)}</a> <span class="muted"><span data-blog-date="${escapeHtml(variant.date)}">${escapeHtml(formatDate(variant.date))}</span><span>${escapeHtml(variant.category)}</span></span>${variantsForPost(posts, post).length === 1 ? originalLanguageHtml(lang) : ''}</li>`;
+            return `<li lang="${escapeHtml(variant.lang || SITE.lang)}" data-post-row data-post-group="${escapeHtml(postTranslationKey(variant))}" data-post-lang="${escapeHtml(lang)}"${variant === post ? '' : ' hidden'}><a href="${postHref(ctx, variant)}">${titleHtml(variant.title)}</a> <span class="muted"><span data-blog-date="${escapeHtml(variant.date)}">${escapeHtml(formatDate(variant.date))}</span><span>${escapeHtml(variant.category)}</span></span>${variantsForPost(posts, post).length === 1 ? originalLanguageHtml(lang) : ''}</li>`;
           }).join('')).join('')}
         </ul>
       </section>
@@ -3496,21 +3529,21 @@ async function renderProjects(language) {
   })));
   const title = t('Engineering', '工程实践');
   const description = t('How many different jobs appear in the first ten results? In a job search project, I had to distinguish new openings from reposts and check the evidence behind each match.', '排在前十的招聘信息里，有几个不同的岗位？做岗位检索时，我需要分清新机会和旧公告的转载，还要核对每条匹配理由的依据。');
+  const lead = t('In a job search project, I had to tell new openings from reposts and check the evidence behind each match.', '做岗位检索项目时，我需要分清新机会和旧公告的转载，还要核对每条匹配理由的依据。');
   const body = `
-    <header class="research-header">
+    <header class="research-header research-header-compact">
       <h1>${t('Retrieval in practice', '检索与匹配')}</h1>
-      <p>${description}</p>
+      <p>${lead}</p>
       <div class="blog-hero-actions">
         <a class="btn btn-outline" href="#practice">${t('Compare listings', '对照公告')}</a>
         <a class="btn btn-outline" href="#evaluation">${t('Evaluate retrieval', '检索评测')}</a>
         ${evidence.length ? `<a class="btn btn-outline" href="#project-major-intel">${t('Admissions prototype', '高考志愿检索原型')}</a>` : ''}
       </div>
     </header>
-    <section class="research-section" data-portfolio-section aria-labelledby="my-work">
+    <section class="research-section research-role-brief" data-portfolio-section aria-labelledby="my-work">
       <div class="research-section-head"><h2 id="my-work">${t('My role on the team', '我的分工')}</h2><span>${t('Second half of 2026', '2026 年下半年')}</span></div>
       <div class="practice-notes">
         <p>${t('I structured job descriptions and helped build vector retrieval to find openings that fit a person’s preferences. As matches arrived, I displayed them in the app and linked each explanation to the original job description.', '我把职位描述整理成岗位画像，参与开发向量召回模块，按求职偏好查找候选岗位。在小程序里，我接入异步匹配任务，逐条展示返回的结果，让求职者可以从匹配理由回到原始岗位信息。')}</p>
-        <p>${t('Reposts complicate evaluation. If a copy appears in the training set and another in the test set, a field extractor may appear to handle unseen listings better than it does. I grouped copies by their original posting before splitting the data.', '评测字段提取时，同一份公告可能有多个转载版本。如果一个版本用于训练，另一个版本用于测试，就可能高估模型处理新公告的能力。我先按原始公告分组，再以组为单位划分训练集和测试集。')}</p>
       </div>
     </section>
     <section id="practice" class="research-section" data-portfolio-section aria-labelledby="records-title">
@@ -3520,6 +3553,7 @@ async function renderProjects(language) {
     <section id="evaluation" class="research-section" data-portfolio-section aria-labelledby="test-title">
       <div class="research-section-head"><h2 id="test-title">${t('What would I test?', '怎样验证检索结果？')}</h2></div>
       <dl class="publication-research-notes">
+        <div><dt>${t('Grouping copies', '原公告分组')}</dt><dd>${t('Reposts complicate evaluation. If a copy appears in the training set and another in the test set, a field extractor may appear to handle unseen listings better than it does. I grouped copies by their original posting before splitting the data.', '评测字段提取时，同一份公告可能有多个转载版本。如果一个版本用于训练，另一个版本用于测试，就可能高估模型处理新公告的能力。我先按原始公告分组，再以组为单位划分训练集和测试集。')}</dd></div>
         <div><dt>${t('Field extraction', '字段提取')}</dt><dd>${t('Check the city, posting ID and application deadline against the source. Count fields missing from the source separately from fields that were misread or overlooked.', '对照原公告逐项核实城市、岗位编号和截止日期。公告没有给出、模型没有提取、提取错误，这三种情况分开统计。')}</dd></div>
         <div><dt>${t('Retrieval', '候选召回')}</dt><dd>${t('For a given query, mark the openings that meet its constraints. Count how many the search finds and review every omission. A missing field alone cannot rule out a match.', '先为同一条求职意向标出所有符合条件的岗位，再看系统找到了多少，逐个排查遗漏原因。字段缺失时保留疑问，避免直接判为不符合。')}</dd></div>
         <div><dt>${t('Ranking', '结果排序')}</dt><dd>${t('Compare the top ten results before and after merging duplicates. Did distinct, relevant openings move up? Check whether any genuine options disappeared.', '对照去重前后的前十条结果，检查不同的合适岗位有没有排得更靠前，以及误合并是否让求职者错过机会。')}</dd></div>
@@ -3614,16 +3648,17 @@ async function renderResearchIndex(posts, language) {
   })).filter(group => group.topics.length);
   const topics = groups.flatMap(group => group.topics);
   const topicLink = ({ child, evidence, tier }) => `<a class="research-topic-link" data-topic-tier="${escapeHtml(tier)}" href="${ctx.link(`${researchRoute(language, `${child.id}/`)}index.html`)}">
+    ${researchPlate(child.id)}
     <span class="research-topic-copy"><strong>${escapeHtml(localized(child.title, language))}</strong><span>${escapeHtml(localized(child.description, language))}</span></span>
     <span class="research-topic-count">${escapeHtml(summarizeTopicEvidence(evidence, language))}</span>
   </a>`;
   const topicGroup = ({id, label, topics: entries}) => `
-    <section class="research-section research-topic-group" aria-labelledby="${id}-topics-title">
+    <section class="research-section research-topic-group" data-toc="${escapeHtml(id)}" aria-labelledby="${id}-topics-title">
       <div class="research-section-head"><h2 id="${id}-topics-title">${escapeHtml(label)}</h2><span>${entries.length}</span></div>
       <div class="research-topic-list">${entries.map(topicLink).join('')}</div>
     </section>`;
   const body = `
-    <header class="research-header">
+    <header class="research-header research-contents-header">
       <p class="blog-kicker">${isZh ? '研究' : 'Research'}</p>
       <h1>${isZh ? '研究方向' : 'Research'}</h1>
       <p>${isZh ? '我研究如何从图像中辨认地点、用少量标注训练分类器，以及如何用一串编码找到合适的商品。' : 'I study how to recognise places, learn from a small set of labelled images and retrieve items by generating their codes.'}</p>
@@ -3876,13 +3911,13 @@ async function renderPublications(language) {
     value: publication
   }));
   const body = `
-    <header class="research-header">
+    <header class="research-header research-contents-header">
       <p class="blog-kicker">${isZh ? '出版方链接记录' : 'Publisher-linked records'}</p>
       <h1>${isZh ? '论文' : 'Publications'}</h1>
       <p>${isZh ? '两篇第一作者论文，配套代码由合作者开发。' : 'Two first-author papers with companion code developed by my co-authors.'}</p>
       <a class="btn btn-outline" href="${ctx.link(`${researchRoute(language)}index.html`)}">${isZh ? '浏览研究方向' : 'Browse research topics'}</a>
     </header>
-    <section class="research-section" aria-labelledby="publication-list-title">
+    <section class="research-section publications-archive" aria-labelledby="publication-list-title">
       <div class="research-section-head"><h2 id="publication-list-title">${isZh ? '论文记录' : 'Paper records'}</h2><span>${evidence.length}</span></div>
       <div class="research-evidence-list">${evidence.map((item) => evidenceHtml(ctx, item, language)).join('')}</div>
     </section>`;
@@ -4119,6 +4154,7 @@ async function main() {
   }
 
   assetVersion = await computeAssetVersion(posts);
+  await readPreviewVersions();
   const renderer = createMarkdownRenderer({ publishedSlugs: new Set(posts.map((post) => post.slug)) });
   const backup = await createGeneratedSiteBackup();
   try {

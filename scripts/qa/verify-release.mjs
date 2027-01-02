@@ -41,23 +41,25 @@ try {
   const home = await fs.readFile(path.join(artifact, 'index.html'), 'utf8');
   report.expectedFingerprint = home.match(/[?&]v=([a-f0-9]+)/)?.[1];
   assert.ok(report.expectedFingerprint);
-  const resources = ['site-tokens.css', 'site-nav.css', 'site-motion.js', 'site-motion.css',
+  const resources = ['favicon.svg', 'site-tokens.css', 'content.css', 'site-nav.css', 'site-motion.js', 'site-motion.css',
     'theme-init.js', 'site-data.js', 'research-config.json', 'assets/editorial.css', 'assets/alignment.js', 'assets/bunny.bin',
-    'assets/landing.js', 'assets/job-example.css', 'assets/semantic-comparison.css', 'assets/portfolio-sections.css',
+    'assets/bunny-still.webp', 'assets/landing.js', 'assets/job-example.css', 'assets/semantic-comparison.css', 'assets/portfolio-sections.css',
+    ...(await fs.readdir(path.join(artifact, 'publications/citations'))).filter(file => /\.(bib|ris)$/.test(file)).map(file => 'publications/citations/' + file),
     ...(await fs.readdir(path.join(artifact, 'assets'))).filter(file => /^og-[\w-]+\.png$/.test(file)).map(file => 'assets/' + file),
-    'assets/fonts/newsreader-latin.woff2', 'assets/figures.js',
+    'assets/fonts/newsreader-latin.woff2', 'assets/fonts/space-grotesk-latin.woff2',
+    'assets/fonts/jetbrains-mono-latin.woff2', 'assets/figures.js',
     'assets/figures.css', 'assets/project-story.js', 'assets/project-story.css',
     'assets/reading.css', 'assets/cv.css', 'blog/assets/blog.js', 'blog/assets/blog.css',
     'blog/assets/cover-drawings.js', 'blog/assets/katex.min.css', 'blog/assets/katex.min.js',
     'blog/assets/auto-render.min.js', 'blog/assets/markdown-it.min.js', 'blog/assets/js-yaml.min.js',
-    'blog/drafts/index.html', 'sitemap.xml', '404.html'];
+    'blog/drafts/index.html', 'rss.xml', 'sitemap.xml', '404.html'];
   for (const file of [...allRoutes.map(route => `${route}index.html`), ...resources]) {
     const url = new URL(file, base);
     const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(30000) });
     const actual = Buffer.from(await response.arrayBuffer());
     const expected = await fs.readFile(path.join(artifact, file));
     const byteMatch = actual.equals(expected);
-    const isText = /\.(?:html|xml|css|js|json)$/.test(file);
+    const isText = /\.(?:html|xml|svg|css|js|json|bib|ris)$/.test(file);
     const row = { file, status: response.status, actualHash: hash(actual), expectedHash: hash(expected),
       byteMatch, normalizedMatch: byteMatch || (isText && normalized(actual.toString()) === normalized(expected.toString())) };
     report.files.push(row);
@@ -85,17 +87,36 @@ try {
     }
     await expect(page.locator('h1')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+    // Inline artwork shares one fragment namespace. A repeated gradient or a
+    // missing clip path can render the wrong image despite a successful fetch.
+    const brokenFragments = await page.evaluate(() => {
+      const ids = new Map();
+      for (const node of document.querySelectorAll('[id]')) ids.set(node.id, (ids.get(node.id) || 0) + 1);
+      const refs = new Set();
+      for (const el of document.querySelectorAll('main svg, main svg *')) {
+        if (el.id) refs.add(el.id);
+        for (const { name, value } of el.attributes) {
+          if (/NaN|Infinity|undefined/.test(value)) throw Error(`Invalid SVG ${el.localName} ${name} on ${location.pathname}`);
+          if ((name === 'href' || name === 'xlink:href') && value.startsWith('#')) refs.add(value.slice(1));
+          for (const [, fragment] of value.matchAll(/url\(['"]?#([^)'"\s]+)['"]?\)/g)) refs.add(fragment);
+        }
+      }
+      return [...refs].filter(id => ids.get(id) !== 1);
+    });
+    assert.deepEqual(brokenFragments, [], `${route}: missing or duplicate SVG fragments: ${brokenFragments}`);
     const zh = route.startsWith('zh/');
     const localRoute = route.replace(/^zh\//, '');
     if (!localRoute) {
       const recall = page.locator('[data-recall]');
       await expect(recall).toHaveAttribute('data-ready', 'true');
       await expect(page.locator('[data-alignment]')).toHaveCount(0);
-      for (const [id, results] of [[1, ['61.7%', '61.7%']], [2, ['57.1%', '57.6%']],
-        [3, ['57.4%', '57.7%']], [0, ['38.2%', '40.7%']]]) {
+      await expect(recall.locator('.plate-svg')).toBeVisible();
+      for (const [id, scene, results] of [[1, 'sun', ['61.7%', '61.7%']], [2, 'rain', ['57.1%', '57.6%']],
+        [3, 'city', ['57.4%', '57.7%']], [0, 'night', ['38.2%', '40.7%']]]) {
         const setting = recall.locator(`[data-set="${id}"]`);
         await setting.click();
         await expect(setting).toHaveAttribute('aria-pressed', 'true');
+        await expect(recall).toHaveAttribute('data-scene', scene);
         await expect(recall.locator('[data-series]:visible .recall-bar strong')).toHaveText(results);
       }
       await expect(page.locator('[data-publication] a[href^="https://github.com/ddfs430/"]')).toHaveCount(2);
@@ -121,6 +142,7 @@ try {
     }
     if (localRoute === 'research/') {
       await expect(page.locator('.research-topic-link')).toHaveCount(4);
+      await expect(page.locator('.research-topic-link [data-research-plate] svg:visible')).toHaveCount(4);
       await expect(page.locator('.research-topic-link[href$="generative-recommendation/"]')).toBeVisible();
     }
     if (localRoute === 'research/generative-recommendation/') {
@@ -155,11 +177,17 @@ try {
     }
     if (localRoute === 'teaching/') {
       await expect(page.locator('main .lesson-link[hreflang="zh-CN"]')).toHaveCount(5);
+      await expect(page.locator('main .lesson [role="img"][aria-label] svg:visible')).toHaveCount(5);
       await expect(page.locator('.lesson a[type="application/pdf"]')).toHaveCount(4);
     }
     if (localRoute === 'publications/tf-vpr/') await expect(page.locator('#matched tr[data-matched]')).toHaveCount(4);
     if (localRoute === 'publications/synergistic-learning-active-learning/') await expect(page.locator('#budget')).toContainText('82.47%');
-    if (localRoute === 'blog/') await expect(page.locator('.writing-link').first()).toBeVisible();
+    if (localRoute === 'blog/') {
+      await expect(page.locator('.writing-link').first()).toBeVisible();
+      const feed = page.locator('main a[type="application/rss+xml"]');
+      await expect(feed).toBeVisible();
+      assert.equal(await feed.evaluate(a => a.href), new URL('rss.xml', base).href);
+    }
     if (localRoute === 'resume/') {
       await expect(page.locator('main a[href*="github.io/university-island/"]')).toBeVisible();
     }

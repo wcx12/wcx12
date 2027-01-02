@@ -198,6 +198,35 @@ figure.ref-figure {
   .ref-figure .rf-picker { margin-bottom: .85rem; }
 }
 
+@media (forced-colors:active) {
+  .ref-figure svg.rf-training,
+  .ref-figure svg.rf-cloud {
+    forced-color-adjust:none;
+    background:#fffefa;
+    --rf-paper:#fffefa;
+    --rf-ink:#182236;
+    --rf-muted:#4d5a70;
+    --rf-accent:#1e3670;
+    --rf-rust:#a6411d;
+    --rf-guide:rgba(77,90,112,.55);
+  }
+  .ref-figure .rf-toggle button { text-decoration: none; }
+  .ref-figure .rf-toggle button[aria-pressed="true"],
+  .ref-figure .rf-toggle button[aria-pressed="true"]:hover {
+    background:ButtonFace;
+    color:ButtonText;
+    border-color:Highlight;
+    outline:2px solid Highlight;
+    outline-offset:-3px;
+    text-decoration-line:underline;
+    text-decoration-style:double;
+    text-decoration-thickness:2px;
+    text-underline-offset:.25em;
+  }
+  .ref-figure :is(button, select, input):focus-visible,
+  .ref-figure .rf-toggle button[aria-pressed="true"]:focus-visible { outline:2px dashed CanvasText; outline-offset:3px; }
+}
+
 @media print {
   .ref-figure .rf-adjust, .ref-figure .rf-toggle { display: none; }
   .ref-figure select { appearance: none; border: none; padding: 0; }

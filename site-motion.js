@@ -86,6 +86,9 @@ function resolveLocation() {
   }
   if (!alternate) return;
   const url = new URL(alternate);
+  // An early home selection may already be in the parsed link. The current
+  // history entry below owns this parameter, including a return to no choice.
+  if (isHome) url.searchParams.delete('dataset');
   if (location.hash) {
     try {
       const target = document.getElementById?.(decodeURIComponent(location.hash.slice(1)));

@@ -104,12 +104,15 @@ for (const [language, html] of Object.entries(home)) {
     assert.ok(scripts.some(src => src.includes('site-motion.js?')));
     assert.ok(styles.some(href => href.includes('assets/editorial.css?')));
     assert.ok(styles.some(href => href.includes('site-tokens.css?')));
+    assert.ok(!styles.some(href => href.includes('blog/assets/blog.css')), 'home needs only its own and shared styles');
     assert.ok(html.indexOf('theme-init.js?') > 0 && html.indexOf('theme-init.js?') < html.indexOf('site-tokens.css?'));
     for (const asset of all) {
       assert.match(asset, /^(?:\.\.?\/)?[\w./-]+\.(?:js|css)\?v=[a-f0-9]{12}$/);
       assert.doesNotMatch(asset, /(?:hero-|featured-posters|research-scanner|research-canvas|repo-map|topic-|vendor\/three|homepage-bootstrap|homepage-i18n|site-data)/);
     }
     assert.equal(new Set(all.map(href => href.split('?v=')[1])).size, 1);
+    const icon = html.match(/<link[^>]+rel="icon"[^>]+href="([^"]+)"/)?.[1];
+    assert.equal(icon?.split('/').pop(), 'favicon.svg?v=' + all[0].split('?v=')[1]);
     assert.doesNotMatch(html, /fonts\.(?:googleapis|gstatic)\.com|rel="modulepreload"[^>]+(?:research-|topic-|three)/i);
     const bytes = await Promise.all(scripts.map(async src => {
       const file = new URL(src, new URL(zh ? '../zh/' : '../', import.meta.url));

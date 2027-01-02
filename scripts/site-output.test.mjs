@@ -122,6 +122,12 @@ function expectedTopicEvidence(child, language = 'en') {
   ];
 }
 
+function blogCards(source) {
+  return matches(source, /<a\b[^>]*\bclass="([^"]+)"[^>]*>/g)
+    .map(([, classes]) => classes.split(/\s+/))
+    .filter(classes => classes.includes('blog-card'));
+}
+
 function blogVariants(source) {
   return matches(source, /<(?:a|li)\b[^>]*data-post-group="([^"]+)"[^>]*>/g).map(([tag, group]) => ({
     group,
@@ -184,6 +190,7 @@ function structuredImageUrl(metadata) {
 async function expectedAssetVersion() {
   const { posts } = await loadPosts(rootDir);
   const files = [
+    'favicon.svg',
     'site-tokens.css',
     'content.css',
     'site-nav.css',
@@ -194,14 +201,17 @@ async function expectedAssetVersion() {
     'site-data.js',
     'profile-data.js',
     'scripts/landing.mjs',
+    'scripts/landing-plate.mjs',
     'scripts/job-example.mjs',
     'scripts/semantic-comparison.mjs',
     'scripts/portfolio-sections.mjs',
+    'scripts/lesson-plates.mjs',
     'assets/job-example.css',
     'assets/semantic-comparison.css',
     'assets/portfolio-sections.css',
     'assets/landing.js',
     'scripts/research-figures.mjs',
+    'scripts/research-plates.mjs',
     'scripts/project-story.mjs',
     'assets/alignment.js',
     'assets/cv.css',
@@ -413,6 +423,10 @@ test('major pages use representative social cards in metadata and structured dat
     const imageUrl = new URL(socialImage);
     const relativeImage = decodeURIComponent(imageUrl.pathname.replace(/^\/wcx12\//, ''));
     const image = await fs.readFile(path.join(rootDir, relativeImage));
+    if (relativeImage.startsWith('assets/og-')) {
+      const version = createHash('sha256').update(image).digest('hex').slice(0, 12);
+      assert.equal(imageUrl.searchParams.get('v'), version, `${relative}: stale social image version`);
+    }
     assert.equal(image.subarray(1, 4).toString('ascii'), 'PNG', `${relative}: social card is not a PNG`);
     assert.equal(image.readUInt32BE(16), 1200, `${relative}: social card width must be 1200`);
     assert.equal(image.readUInt32BE(20), 630, `${relative}: social card height must be 630`);
@@ -457,7 +471,7 @@ test('single-post blog avoids duplicate discovery sections', async () => {
   assert.doesNotMatch(source, /class="blog-stat-grid"/, 'single-post blog should lead directly into its only article');
   assert.match(source, /class="blog-section blog-latest-section"/, 'the only article should remain immediately discoverable');
   assert.doesNotMatch(source, /class="blog-hero-actions"|href="archive\//, 'single-post mode must not duplicate its only discovery route');
-  assert.equal((source.match(/class="blog-card"/g) || []).length, 1, 'the only article must appear exactly once');
+  assert.equal(blogCards(source).length, 1, 'the only article must appear exactly once');
   const articleSource = await fs.readFile(path.join(rootDir, 'blog', 'posts', posts[0].slug, 'index.html'), 'utf8');
   assert.doesNotMatch(articleSource, /href="\.\.\/\.\.\/tags\//, 'single-use tags should not lead to thin collection pages');
   for (const tag of posts[0].tags) assert.ok(articleSource.includes(`<span class="blog-tag">${escapeHtml(tag)}</span>`));
@@ -512,9 +526,11 @@ test('editorial styles are shared and page-specific reading assets are scoped to
     const source = await fs.readFile(file, 'utf8');
     const relative = path.relative(rootDir, file).replace(/\\/g, '/');
     assert.match(source, /href="(?:\.\.\/)*content\.css\?v=[a-f0-9]{12}"/, `${relative}: compact shared stylesheet is missing`);
-    assert.match(source, /href="(?:\.\.\/)*assets\/editorial\.css\?v=[a-f0-9]{12}"/, `${relative}: editorial stylesheet is missing`);
+    const writing = relative.startsWith('blog/') && !relative.startsWith('blog/drafts/');
+    if (!writing) assert.match(source, /href="(?:\.\.\/)*assets\/editorial\.css\?v=[a-f0-9]{12}"/, `${relative}: editorial stylesheet is missing`);
     const scopedAssets = [
-      ['reading.css', relative.startsWith('blog/') && !relative.startsWith('blog/drafts/')],
+      ['editorial.css', !writing],
+      ['reading.css', writing],
       ['cv.css', /^(?:zh\/)?resume\//.test(relative)],
       ['project-story.css', /^(?:zh\/)?projects\/major-intel\//.test(relative)],
       ['job-example.css', source.includes('data-job-example')],
@@ -612,6 +628,10 @@ test('blog region hints remain native disclosures in compact generated bodies', 
     const posts = catalog.slice(0, count);
     const discovery = deriveBlogDiscovery(posts);
     const source = blogIndexBody(posts, ctx);
+    const cards = blogCards(source);
+    assert.equal(cards.length, Math.min(6, count), 'each recent article has a single card in an untranslated collection');
+    assert.deepEqual(cards.map(classes => classes.includes('blog-card--lead')),
+      cards.map((_, index) => index === 0), 'only the most recent article leads the collection');
     assertBlogHints(source, {
       hint_hero: 1,
       ...(count ? { hint_recent: 1 } : {}),

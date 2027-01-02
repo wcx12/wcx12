@@ -1,3 +1,4 @@
+/* major-intel walkthrough: an illustrated letterpress guide whose plate follows the native controls. */
 .mi-story {
   max-width: 52rem;
   margin-inline: auto;
@@ -14,110 +15,284 @@
 .mi-story .mi-head a, .mi-story .mi-links, .mi-example {
   font-family: var(--sans, system-ui, sans-serif);
 }
+
+/* ---------- Press sheet shell ---------- */
 .mi-example {
-  margin: 2.25rem 0 2.75rem;
-  border-block: 1px solid var(--rule);
-  padding: 1.5rem 0 1.25rem;
+  --mi-indigo: var(--accent);
+  --mi-seal: var(--rust);
+  margin: 2rem 0 2.5rem;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+  padding: 1.15rem 0 1.25rem;
 }
+.mi-example > h2 { text-wrap: balance; }
+.mi-example > h2::before {
+  content: "";
+  display: inline-block;
+  width: .5em;
+  height: .5em;
+  margin-right: .45em;
+  background: var(--mi-seal);
+  transform: translateY(-.03em);
+}
+
+.mi-layout {
+  display: grid;
+  grid-template-areas: "controls" "plate" "panels" "advance";
+  margin-top: .85rem;
+}
+.mi-controls { grid-area: controls; min-width: 0; }
+.mi-panels { grid-area: panels; min-width: 0; }
+.mi-advance { grid-area: advance; min-width: 0; }
+.mi-plate {
+  grid-area: plate;
+  min-width: 0;
+  align-self: center;
+  margin: .35rem 0 .8rem;
+}
+.mi-plate svg { display: block; width: 100%; height: auto; }
+
+/* ---------- The plate ---------- */
+.mi-diagram text { font-family: var(--serif, Georgia, serif); font-variant-numeric: lining-nums; }
+.mi-diagram .mi-route { fill: none; stroke: var(--mi-indigo); stroke-width: 5; stroke-linecap: round; }
+.mi-diagram .mi-ghost { fill: none; stroke: var(--rule); stroke-width: 2.5; stroke-dasharray: 7 8; stroke-linecap: round; }
+.mi-diagram .mi-lever { fill: none; stroke: var(--mi-seal); stroke-width: 5; stroke-linecap: round; }
+.mi-diagram .mi-fine path { fill: none; stroke: var(--mi-indigo); stroke-width: 2.6; stroke-linejoin: round; }
+.mi-diagram .mi-fine .mi-sand { fill: var(--mi-indigo); stroke: none; }
+.mi-diagram .mi-line { fill: none; stroke: var(--rule); stroke-width: 2.6; stroke-linecap: round; }
+.mi-diagram .mi-halo rect {
+  fill: color-mix(in srgb, var(--mi-indigo) 7%, transparent);
+  stroke: color-mix(in srgb, var(--mi-indigo) 42%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+  opacity: 0;
+  transition: opacity .2s var(--ease-out, ease);
+}
+.mi-example:has([data-story-step="1"][aria-pressed="true"]) .mi-halo-1 rect,
+.mi-example:has([data-story-step="2"][aria-pressed="true"]) .mi-halo-2 rect,
+.mi-example:has([data-story-step="3"][aria-pressed="true"]) .mi-halo-3 rect { opacity: 1; }
+
+.mi-diagram .mi-state-full { display: none; }
+.mi-example:has([data-story-context]:checked) .mi-diagram .mi-state-full { display: inline; }
+.mi-example:has([data-story-context]:checked) .mi-diagram .mi-state-short { display: none; }
+
+/* ---------- Native controls as press furniture ---------- */
 .mi-example .mi-context {
   display: flex;
   align-items: center;
-  gap: .55rem;
-  width: fit-content;
-  margin-block: .65rem;
-  min-height: 44px;
+  gap: .65rem;
+  width: 100%;
+  margin: 0 0 .6rem;
+  min-height: 46px;
+  padding: .42rem .75rem .42rem .65rem;
+  border: 1.5px solid var(--ink);
+  border-left: 5px solid var(--mi-seal);
+  background: var(--paper);
   cursor: pointer;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mi-example .mi-context:hover { background: color-mix(in srgb, var(--mi-seal) 7%, var(--paper)); }
+.mi-example .mi-context:has(input:checked) {
+  color: var(--mi-indigo);
+  border-color: var(--mi-indigo);
+  background: color-mix(in srgb, var(--mi-indigo) 8%, var(--paper));
 }
 .mi-example input {
-  accent-color: var(--accent);
-  width: 1.15rem;
-  height: 1.15rem;
+  accent-color: var(--mi-seal);
+  width: 1.2rem;
+  height: 1.2rem;
   flex: none;
   margin: 0;
 }
-.mi-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mi-example .mi-context:has(input:checked) input { accent-color: var(--mi-indigo); }
+
+.mi-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
 .mi-example button {
-  font: 600 .95rem/1.4 var(--sans, system-ui, sans-serif);
+  font: 600 clamp(.82rem, 2.6vw + .3rem, .95rem)/1.35 var(--sans, system-ui, sans-serif);
   color: var(--muted);
   background: none;
-  padding: .4rem;
+  padding: .4rem .25rem;
   border: 0;
   min-height: 44px;
   border-radius: 0;
   cursor: pointer;
 }
-.mi-example .mi-steps button { border-bottom: 2px solid var(--rule); }
-.mi-example .mi-steps button[aria-pressed=true] {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
+.mi-example .mi-steps button + button { border-left: 1px solid var(--rule); }
+.mi-example .mi-steps button:hover { color: var(--ink); background: color-mix(in srgb, var(--mi-indigo) 8%, transparent); }
+.mi-example .mi-steps button[aria-pressed=true] { color: var(--paper); background: var(--mi-indigo); }
+.mi-example .mi-steps button[aria-pressed=true]:hover { color: var(--paper); background: var(--mi-indigo); }
+.mi-example :is(button, input):focus-visible { outline: 2.5px solid var(--mi-indigo); outline-offset: 2px; }
+.mi-example .mi-steps button:focus-visible { outline-color: var(--ink); }
+
+/* ---------- Guide page: tabs, panels and footer share one border ---------- */
+.mi-panels {
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+  background: var(--paper);
+  container: mi-panels / inline-size;
 }
-.mi-example .mi-steps button:hover { color: var(--ink); }
-.mi-example :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mi-advance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  padding: .55rem .65rem .55rem .9rem;
+  border: 1.5px solid var(--ink);
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: .92rem;
+}
+.mi-example .mi-advance button {
+  min-width: min(7rem, 100%);
+  max-width: 100%;
+  min-height: 44px;
+  margin-left: auto;
+  padding: .45rem 1rem;
+  color: var(--paper);
+  background: var(--mi-indigo);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 22%, transparent);
+  font-size: .95rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mi-advance [data-story-progress] { flex: 0 0 auto; white-space: nowrap; }
+.mi-example .mi-advance button:hover { background: var(--ink); }
+.mi-example .mi-advance button:active { box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+
+/* With scripts on, all three panels share one grid cell so the footer never jumps.
+   Hidden panels stay in the grid (invisible, out of the a11y tree) so the tallest step sets the height. */
+.mi-example:has([data-story-step][aria-pressed]) .mi-panels { display: grid; }
+.mi-example:has([data-story-step][aria-pressed]) .mi-panels > [data-story-panel] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.mi-example:has([data-story-step][aria-pressed]) .mi-panels > [data-story-panel][hidden] {
+  display: grid !important;
+  visibility: hidden;
+}
+/* Inside each step, the two conditional versions share one grid cell, so toggling never moves anything. */
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > * { grid-column: 1; min-width: 0; }
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > h3 { grid-row: 1; }
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > dl,
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > div[data-story-case],
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > .mi-query[data-story-case] { grid-row: 2; }
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > p[data-story-case]:not(.mi-query) { grid-row: 3; }
+.mi-example:has([data-story-step][aria-pressed]) [data-story-panel] > [data-story-case][hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.mi-example:has([data-story-step][aria-pressed]) .mi-slots dd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.mi-example:has([data-story-step][aria-pressed]) .mi-slots dd > span { grid-area: 1 / 1; min-width: 0; }
+.mi-example:has([data-story-step][aria-pressed]) .mi-slots dd > span[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+/* Without scripts every panel is shown in sequence. */
+.mi-example:has(.mi-steps[hidden]) .mi-panels,
+.mi-example:has(.mi-advance[hidden]) .mi-panels { border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.mi-panels > [data-story-panel]:not([hidden]) ~ [data-story-panel]:not([hidden]) { border-top: 1px solid var(--rule); }
+.mi-example:has(.mi-advance[hidden]) .mi-panels > [data-story-panel]:last-child { border-bottom: 0; }
+
 .mi-example [data-story-panel] {
-  min-height: 13rem;
-  padding-block: 1.5rem 1rem;
+  min-height: 0;
+  padding: .9rem .85rem 1rem;
 }
 .mi-example h3 {
-  margin: 0 0 .75rem;
-  font-size: .92rem;
+  margin: 0 0 .55rem;
+  font-size: .9rem;
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: .02em;
   color: var(--muted);
 }
 .mi-example .mi-query {
-  font-size: clamp(1.35rem, 4vw, 1.9rem);
-  line-height: 1.45;
-  margin-bottom: .75rem;
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(1.3rem, 3.6vw, 1.78rem);
+  line-height: 1.4;
+  margin-bottom: .5rem;
   font-weight: 600;
+  letter-spacing: -.01em;
 }
-.mi-example .mi-query span { color: var(--accent); }
+.mi-example .mi-query span { color: var(--mi-indigo); }
+
+/* Four letterpress condition cards; empty sockets echo the plate. */
 .mi-slots {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: .75rem 0 1rem;
-  gap: .75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin: .5rem 0 .7rem;
 }
-.mi-example .mi-slots dt { color: var(--muted); font-size: .88rem; }
+.mi-example .mi-slots > div {
+  min-width: 0;
+  padding: .32rem .55rem .4rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.mi-example .mi-slots > div:has(.mi-missing:not([hidden])) {
+  border: 1.5px dashed var(--mi-seal);
+  background: color-mix(in srgb, var(--mi-seal) 6%, var(--paper));
+}
+.mi-example .mi-slots > div:has(.mi-missing[hidden]) {
+  border: 1.5px solid var(--mi-indigo);
+  background: color-mix(in srgb, var(--mi-indigo) 6%, var(--paper));
+}
+.mi-example .mi-slots dt { color: var(--muted); font-size: .82rem; line-height: 1.4; }
 .mi-example .mi-slots dd {
-  font-size: clamp(1.07rem, 2vw, 1.3rem);
+  margin: .08rem 0 0;
+  font-size: clamp(1.05rem, 2vw, 1.18rem);
+  line-height: 1.3;
   font-weight: 600;
-  color: var(--accent);
-  margin: .2rem 0 0;
+  color: var(--mi-indigo);
 }
+.mi-example .mi-missing { color: var(--mi-seal); }
+
 .mi-example .mi-status {
-  display: block;
-  width: fit-content;
-  background: none;
-  padding: 0;
-  margin: .8rem 0;
-  font-size: clamp(1.03rem, 3.2vw, 1.4rem);
-  color: var(--accent);
+  display: inline-block;
+  width: auto;
+  margin: .55rem 0 .65rem;
+  padding: .1rem .5rem .14rem;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--mi-indigo) 7%, transparent);
+  font-family: var(--font-code, monospace);
+  font-size: clamp(.96rem, 2.6vw, 1.14rem);
+  line-height: 1.5;
+  color: var(--mi-indigo);
 }
-.mi-example .mi-missing { color: var(--rust); }
-.mi-advance {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-}
-.mi-advance button {
-  min-width: 7.5rem;
-  color: var(--paper);
-  background: var(--accent);
-  border-radius: 4px;
-  padding: .55rem 1rem;
-}
-.mi-advance button:hover { background: var(--ink); }
+.mi-example .mi-status.mi-missing { background: color-mix(in srgb, var(--mi-seal) 7%, transparent); }
+
 .mi-example figcaption {
-  margin-top: 1rem;
+  margin-top: .85rem;
   font-size: .9rem;
   line-height: 1.6;
   color: var(--muted);
 }
-.mi-reading { max-width: 68ch; }
+.mi-example noscript p {
+  margin-top: .75rem;
+  font-size: .95rem;
+}
+
+/* Print-only comparison table: absent from the screen layout, present in the printed page. */
+.mi-print { display: none; }
+
+/* ---------- Essay below the figure ---------- */
+.mi-reading { max-width: 68ch; margin-top: 2.25rem; }
 .mi-reading p { margin-top: 1rem; font-size: 1.075rem; line-height: 1.8; }
 .mi-reading details { margin: 1.75rem 0; border-block: 1px solid var(--rule); }
 .mi-reading summary { cursor: pointer; padding: .85rem 0; font-weight: 600; }
@@ -134,9 +309,130 @@
 .mi-links { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
 .mi-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* ---------- Wide layout: plate beside the working column ---------- */
+@media (min-width: 48rem) {
+  .mi-layout {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    grid-template-areas: "plate controls" "plate panels" "plate advance";
+    column-gap: 2.25rem;
+    align-items: start;
+    margin-top: 1rem;
+  }
+  .mi-plate { margin: 0; }
+  .mi-example:has([data-story-step][aria-pressed]) .mi-panels > [data-story-panel] { padding: 1rem 1rem 1.05rem; }
+  .mi-example .mi-slots > div { padding-inline: .45rem; }
+  .mi-example .mi-slots dd { font-size: 1.08rem; }
+}
+
+/* Column count follows the actual panel width relative to the text size. */
+@container mi-panels (min-width: 24rem) {
+  .mi-slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+}
+
 @media (max-width: 40rem) {
-  .mi-example { margin-block: 1.65rem; }
-  .mi-example button { font-size: .87rem; padding-inline: .125rem; }
-  .mi-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mi-example [data-story-panel] { min-height: 18rem; padding-block: 1rem; }
+  .mi-example { margin-block: 1.5rem; padding-top: 1rem; }
+  .mi-example .mi-context { margin-bottom: .5rem; }
+  .mi-example [data-story-panel] { padding: .8rem .8rem .9rem; }
+  .mi-plate { margin: .2rem 0 .65rem; }
+  .mi-example figcaption { margin-top: .75rem; }
+}
+
+/* ---------- Calm motion ---------- */
+html[data-motion="off"] .mi-example *,
+html[data-motion="off"] .mi-diagram .mi-halo rect { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .mi-example *, .mi-diagram .mi-halo rect { transition: none !important; animation: none !important; }
+}
+
+@media (forced-colors:active) {
+  .mi-diagram{
+    forced-color-adjust:none;
+    background:#fffefa;
+    --ink:#182236;--paper:#fffefa;--accent:#1e3670;--rust:#a6411d;--rule:#d5dbe6;
+    --mi-indigo:#1e3670;--mi-seal:#a6411d;
+  }
+  .mi-diagram .mi-ghost,.mi-diagram .mi-line{stroke:#7a8599}
+  .mi-example .mi-steps button { text-decoration: none; }
+  .mi-example .mi-steps button[aria-pressed=true],
+  .mi-example .mi-steps button[aria-pressed=true]:hover{
+    background:ButtonFace;color:ButtonText;
+    outline:2px solid Highlight;outline-offset:-3px;
+    text-decoration-line:underline;text-decoration-style:double;
+    text-decoration-thickness:2px;text-underline-offset:4px;
+  }
+  .mi-example .mi-steps button:focus-visible,
+  .mi-example .mi-steps button[aria-pressed=true]:focus-visible{outline:2px dashed CanvasText;outline-offset:2px}
+}
+
+/* ---------- Paper: one readable black-and-white brief ---------- */
+@media print {
+  @page { margin: 13mm 14mm; }
+  .mi-story { max-width: none; color: #000; }
+  .mi-story a { color: #000; text-decoration: underline; }
+  .mi-story .mi-head a { font-size: 9pt; }
+  .mi-story h1 { margin: .1em 0 .08em; font-size: 24pt; letter-spacing: -.01em; }
+  .mi-story .mi-head p { max-width: none; margin-top: 1mm; font-size: 10.5pt; line-height: 1.45; }
+
+  .mi-example {
+    margin: 3mm 0 3.5mm;
+    padding: 2.5mm 0 0;
+    border-top: 1.2pt solid #000;
+    border-bottom: 0;
+  }
+  .mi-example > h2 { margin: 0 0 2mm; font-size: 13pt; line-height: 1.25; }
+  .mi-example > h2::before { display: none; }
+  .mi-layout { display: block; margin-top: 0; }
+  .mi-controls, .mi-plate, .mi-panels, .mi-advance,
+  .mi-example noscript, .mi-reading details { display: none !important; }
+
+  .mi-print { display: block; color: #000; font-size: 9.4pt; line-height: 1.45; }
+  .mi-print h3 { margin: 0 0 1.4mm; font-size: 10.5pt; color: #000; }
+  .mi-print table { width: 100%; border-collapse: collapse; table-layout: fixed; break-inside: avoid; }
+  .mi-print th, .mi-print td {
+    border: .75pt solid #000;
+    padding: 1.4mm 1.8mm;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    font-weight: 400;
+  }
+  .mi-print thead th { font-weight: 700; font-size: 8.4pt; }
+  .mi-print tbody th { font-weight: 700; }
+  .mi-print th:nth-child(1) { width: 24%; }
+  .mi-print th:nth-child(2) { width: 14%; }
+  .mi-print th:nth-child(3) { width: 22%; }
+  .mi-print th:nth-child(4) { width: 40%; }
+  .mi-print code { font-size: 8.4pt; }
+  .mi-print td:nth-child(3) code { white-space: nowrap; }
+  .mi-print-facts { margin: 1.8mm 0 0; }
+  .mi-print-cmd { margin: 1.6mm 0 0; }
+  .mi-print pre {
+    margin: .8mm 0 0;
+    padding: 1.6mm 2mm;
+    border: .75pt solid #000;
+    white-space: pre-wrap;
+    font-size: 8.2pt;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+  .mi-example figcaption { margin-top: 1.8mm; color: #000; font-size: 8.8pt; line-height: 1.4; }
+
+  .mi-reading { max-width: none; margin-top: 2.5mm; }
+  .mi-reading h2 { margin: 0 0 1mm; font-size: 12.5pt; break-after: avoid; }
+  .mi-reading p { margin-top: 1.4mm; font-size: 9.8pt; line-height: 1.5; }
+  .mi-links {
+    display: block;
+    margin-top: 2.5mm;
+    padding-top: 1.8mm;
+    border-top: .75pt solid #000;
+  }
+  .mi-links a { display: block; min-height: 0; font-size: 9pt; text-decoration: none; line-height: 1.5; }
+  .mi-links a::after {
+    content: " " attr(href);
+    font-family: var(--font-code, monospace);
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .mi-reading, .mi-print { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

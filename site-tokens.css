@@ -18,8 +18,8 @@
 @font-face{font-family:Newsreader;src:url("./assets/fonts/newsreader-latin.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
 :root,:root[data-theme]{
   color-scheme:light;
-  --paper:#fffefa;--ink:#192b32;--muted:#526569;--rule:#d1dcd9;
-  --accent:#076d63;--rust:#a6411d;
+  --paper:#fffefa;--ink:#182236;--muted:#4d5a70;--rule:#d5dbe6;
+  --accent:#1e3670;--rust:#a6411d;
   --sans:"Space Grotesk","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
   --serif:Newsreader,Georgia,"Songti SC","Noto Serif CJK SC","SimSun",serif;
   --font-reading:var(--serif);--font-ui:var(--sans);

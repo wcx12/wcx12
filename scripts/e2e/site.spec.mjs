@@ -76,6 +76,85 @@ test('mobile navigation is keyboard operable in both languages and closes withou
   }
 });
 
+test('mobile navigation keeps its labels and targets on screen at double text size', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 560 });
+  for (const route of ['./', 'zh/teaching/']) {
+    await page.goto(route);
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      await document.fonts.ready;
+    });
+    const toggle = page.locator('.site-menu-toggle');
+    await expect(toggle).toBeInViewport({ ratio: 0.99 });
+    await toggle.press('Enter');
+    const items = page.locator('.site-navigation :is(a, select):visible');
+    expect(await items.count()).toBeGreaterThanOrEqual(7);
+    for (const item of await items.all()) {
+      // A menu can extend below a short screen, but an off-screen left
+      // edge is unreachable even when the document has no horizontal scroll.
+      const box = await item.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(-0.5);
+      expect(box.x + box.width).toBeLessThanOrEqual(320.5);
+    }
+    await page.locator('#blogLangLink').press('Escape');
+    await expect(toggle).toBeFocused();
+  }
+});
+
+test('long headings, math, contact links and lesson controls fit a phone with enlarged type', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const failures = [];
+  for (const route of ['teaching/', 'resume/', 'blog/', article]) {
+    await page.goto(route);
+    await page.evaluate(async () => {
+      document.documentElement.style.fontSize = '200%';
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+    });
+    const sizes = await page.evaluate(() => {
+      const extra = document.documentElement.scrollWidth - innerWidth;
+      const outside = [];
+      for (const node of document.querySelectorAll(
+        '.lesson-toggle, .profile-email-address, .blog-post-title, .blog-card-title-link, .blog-title-nowrap'
+      )) {
+        const rect = node.getBoundingClientRect();
+        if (rect.width && (rect.x < -1 || rect.right > innerWidth + 1)) outside.push(node.className);
+      }
+      return { extra, outside };
+    });
+    if (sizes.extra > 1 || sizes.outside.length) failures.push({ route, ...sizes });
+  }
+  expect(failures).toEqual([]);
+});
+
+test.describe('the illustrated maths notes without scripting', () => {
+  test.use({ javaScriptEnabled: false });
+  test('each diagram has a localised explanation and still links to the original material', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const prefix of ['', 'zh/']) {
+      await page.goto(prefix + 'teaching/');
+      const lessons = page.locator('main .lesson');
+      await expect(lessons).toHaveCount(5);
+      const explanations = new Set();
+      for (const lesson of await lessons.all()) {
+        const diagram = lesson.getByRole('img');
+        await expect(diagram).toBeVisible();
+        await expect(diagram).toHaveAccessibleName(prefix ? /[\u4e00-\u9fff]/ : /[a-z]{4}/);
+        explanations.add(await diagram.getAttribute('aria-label'));
+        await expect(lesson.locator('a.lesson-link')).toHaveAttribute('hreflang', 'zh-CN');
+      }
+      expect(explanations.size).toBe(5);
+      const notes = lessons.locator('a[type="application/pdf"]');
+      expect(await notes.evaluateAll(links => links.map(link => link.hash)))
+        .toEqual(['#page=18', '#page=3', '#page=3', '#page=5']);
+      const answer = lessons.last().locator('details');
+      await answer.locator('summary').press('Enter');
+      await expect(answer.locator('p')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  });
+});
+
 test('failed client scripts still leave static destinations, contact and article content', async ({ page }) => {
   const failed = [];
   await page.route('**/*', route => {
@@ -192,6 +271,84 @@ test('small blog lists one result per article and language switches to its trans
   await menu(page);
   await page.locator('#blogLangLink').click();
   await expect(page).toHaveURL(/building-a-research-writing-system\/$/);
+});
+
+test('the Chinese title keeps its technical term together in the index and the article', async ({ page }) => {
+  const cases = [
+    ['blog/', '[data-post-card]:visible h3', '从语义 ID 到生成式推荐'],
+    [article, 'h1', '从语义 ID 到生成式推荐'],
+    ['blog/posts/tiger-semantic-id-codebook-capacity/', '.blog-content h3', '唯一语义 ID 和有效路径']
+  ];
+  for (const [route, selector, phrase] of cases) {
+    await page.goto(route);
+    const title = page.locator(selector).filter({ hasText: phrase });
+    await expect(title).toHaveCount(1);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      const lines = await title.evaluate(node => {
+        // Measure rendered glyphs, independent of markup and enhancement of the cover.
+        const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        const term = '语义 ID';
+        const start = node.textContent.indexOf(term);
+        const ys = [];
+        let offset = 0;
+        while (walker.nextNode()) {
+          const text = walker.currentNode;
+          for (let i = 0; i < text.length; i++, offset++) {
+            if (offset < start || offset >= start + term.length || text.data[i] === ' ') continue;
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const rect = range.getBoundingClientRect();
+            ys.push(rect.top + rect.height / 2);
+          }
+        }
+        return { glyphs: ys.length, spread: Math.max(...ys) - Math.min(...ys), line: parseFloat(getComputedStyle(node).lineHeight) };
+      });
+      expect(lines.glyphs).toBe(4);
+      expect(lines.spread, route + ' at ' + width + 'px').toBeLessThan(lines.line / 2);
+    }
+  }
+});
+
+test('printed TIGER comparisons retain their last columns on A4 paper', async ({ page }) => {
+  // A4 minus the 12 mm margins on both sides, at 96 CSS pixels per inch.
+  await page.setViewportSize({ width: 703, height: 1062 });
+  await page.emulateMedia({ media: 'print' });
+  for (const suffix of ['', '-en']) {
+    await page.goto('blog/posts/tiger-semantic-id-codebook-capacity' + suffix + '/');
+    await page.evaluate(() => document.fonts.ready);
+    const tables = page.locator('.blog-content table');
+    expect(await tables.count()).toBeGreaterThan(0);
+    const clipped = await tables.evaluateAll(nodes => nodes.flatMap((table, index) => {
+      const rect = table.getBoundingClientRect();
+      const farEdge = Math.max(...Array.from(table.rows, row => row.cells[row.cells.length - 1].getBoundingClientRect().right));
+      return !rect.width || table.scrollWidth > table.clientWidth + 2 ||
+        farEdge > Math.min(rect.right, innerWidth) + 2 ? [index] : [];
+    }));
+    expect(clipped, page.url()).toEqual([]);
+    const brokenValues = await tables.evaluateAll(nodes => {
+      // A table can fit the page and still put the last digit on its own line.
+      const split = [];
+      const range = document.createRange();
+      for (const table of nodes) {
+        const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) {
+          const text = walker.currentNode;
+          if (text.parentElement.closest('math, .katex, [aria-hidden="true"]')) continue;
+          for (const { index, 0: value } of text.data.matchAll(/\d+\.\d+%?|\d+%/g)) {
+            range.setStart(text, index);
+            range.setEnd(text, index + value.length);
+            const lines = Array.from(range.getClientRects()).filter(rect => rect.width > 0);
+            if (lines.some(rect => Math.abs(rect.top - lines[0].top) > 4)) split.push(value);
+          }
+        }
+      }
+      return split;
+    });
+    expect(brokenValues, page.url()).toEqual([]);
+  }
 });
 
 test('no JavaScript keeps papers, writing, contact and wide tables usable', async ({ browser, baseURL }) => {
